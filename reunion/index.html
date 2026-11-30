@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>동창회 참여 신청</title>
+<style>
+*{box-sizing:border-box}
+:root{--frame:#b0c7da;--panel:#eef4f7;--ink:#2b3a4a;--title:#416b84;--gray:#5e6e7e;--orange:#cf7f3e;--orange-soft:#fbe9d8;--line:#dce5eb}
+[hidden]{display:none!important}
+body{margin:0;background:var(--frame);font:17px/1.65 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
+main{max-width:620px;margin:24px auto;background:#fff;border-radius:18px;padding:24px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--line);padding-bottom:16px}
+header b{color:var(--orange);font-size:22px}
+header span{color:var(--gray);font-size:15px;white-space:nowrap}
+h1{text-align:center;font-size:27px;letter-spacing:-.5px;color:var(--title);line-height:1.35;margin:22px 0 12px}
+h2{font-size:20px;color:var(--title);margin:22px 0 8px}
+p{line-height:1.7}
+.muted{color:var(--gray);font-size:15px}
+.center{text-align:center}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+button{cursor:pointer;border:0;border-radius:10px;padding:13px;font:inherit;font-size:16px;background:#eaf1f5;color:var(--title);min-height:48px}
+button.active{background:var(--title);color:#fff}
+button.primary{background:var(--orange);color:#fff;font-weight:700;width:100%;margin:10px 0;font-size:18px;min-height:54px}
+button.wide{width:100%;margin-top:8px}
+.panel{background:var(--panel);border-radius:12px;padding:16px;margin:16px 0}
+.info{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0}
+.info:first-child{border-top:0}
+.info span:first-child{font-weight:700;color:var(--title);flex:none}
+.info span:last-child{text-align:right}
+label.field{display:block;font-weight:700;margin:20px 0 8px}
+input:not([type=checkbox]):not([type=radio]),textarea{width:100%;padding:13px;border:2px solid var(--line);border-radius:10px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid #cfe0ea}
+label.option{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:13px;margin:8px 0}
+label.option input{width:20px;height:20px;flex:none;accent-color:var(--title)}
+footer{text-align:center;margin-top:28px}
+svg{width:100%;height:auto}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px;z-index:50;max-width:92%;text-align:center}
+@media(max-width:640px){main{margin:12px;padding:18px}}
+</style>
+</head>
+<body>
+<main>
+  <header><b id="brand">우리들의 미니홈피</b><span id="since">SINCE 2027</span></header>
+  <nav id="nav"></nav>
+  <section id="view"><p class="center muted">불러오는 중…</p></section>
+  <footer><small class="muted">그때의 우리, 지금의 우리 ♡</small></footer>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+(() => {
+const RPC = "https://gbmlkyfguktjtroczqfw.supabase.co/rest/v1/rpc/";
+const KEY = "sb_publishable_RO92ntdlSM5_Urctc5FD9w_4OHcZQzf";
+const STATUSES = ["참석 희망", "일정에 따라 가능", "미정", "참석 어려움"];
+const SEASONS = ["봄", "여름", "가을", "겨울", "언제든"];
+const ERR = { bad_input: "입력한 내용을 확인해 주세요.", bad_token: "수정 링크가 올바르지 않아요.", busy: "지금 신청이 몰리고 있어요. 잠시 후 다시 해주세요.", options_changed: "후보가 바뀌었어요. 새로고침 후 다시 투표해 주세요." };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const lines = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
+const won = n => Number(n || 0).toLocaleString("ko-KR") + "원";
+let cfg = null, page = "홈", receipt = null, mine = null, done = false, badToken = false;
+
+async function rpc(fn, args) {
+  const r = await fetch(RPC + fn, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const m = String(j.message || ""); throw new Error(ERR[m] || "문제가 생겼어요. 잠시 후 다시 시도해 주세요."); }
+  return j;
+}
+let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
+async function run(fn) { try { await fn(); } catch (e) { toast(e.message); } }
+function saveReceipt(r) { receipt = r; try { localStorage.setItem("reunion_receipt", JSON.stringify(r)); } catch (e) {} }
+async function loadMine() { mine = null; badToken = false; if (!receipt) return; try { mine = await rpc("reunion_my", { p_id: receipt.id, p_token: receipt.token }); } catch (e) { badToken = e.message === ERR.bad_token; } }
+
+function classroom() {
+  let d = "";
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const x = 78 + c * 76 + r * 25, y = 100 + r * 35 - c * 13;
+    d += `<g transform="translate(${x} ${y})"><path d="M-12 7v18M23 7v18" stroke="#735f4c" stroke-width="4"/><path d="M-20 0L10-9 35 4 5 14Z" fill="#c29a6b" stroke="#826c50" stroke-width="2"/><path d="M-20 0v6L5 20 35 10V4L5 14Z" fill="#a37e54"/><path d="M-2 25l16-5 12 7-16 5z" fill="#b69368" stroke="#806a50"/></g>`;
+  }
+  return `<svg viewBox="0 0 400 235" shape-rendering="crispEdges" role="img" aria-label="픽셀아트 교실"><path d="M25 62L214 12 375 86 185 143Z" fill="#e9e3cb"/><path d="M25 62V133L185 220V143Z" fill="#d8c9a9"/><path d="M185 143V220L375 157V86Z" fill="#b6bca0"/><path d="M25 133L214 75 375 157 185 220Z" fill="#d2b88e" stroke="#b9a17d"/><path d="M47 66L141 41V84L47 110Z" fill="#48695b" stroke="#987a52" stroke-width="5"/><path d="M242 41l43 21v38l-43-21zM299 69l43 21v38l-43-21z" fill="#c5e1e7" stroke="#faf3dd" stroke-width="5"/>${d}</svg>`;
+}
+const opts = (arr, name, type, sel) => arr.map(x => `<label class="option"><input type="${type}" name="${name}" value="${esc(x)}" ${sel.includes(x) ? "checked" : ""} ${type === "radio" ? "required" : ""}> ${esc(x)}</label>`).join("");
+const field = (name, label, v, req) => `<label class="field">${label}</label><input name="${name}" value="${esc(v)}" ${req ? "required" : ""} maxlength="${name === "message" ? 500 : 80}">`;
+
+function go(p) { page = p; done = false; render(); window.scrollTo(0, 0); }
+function render() {
+  const title = cfg.title || "우리들의 미니홈피";
+  $("#brand").textContent = title; $("#since").textContent = "SINCE " + cfg.year; document.title = title + " · 동창회";
+  $("#nav").innerHTML = ["홈", "신청", "일정"].map(p => `<button data-p="${p}" class="${p === page ? "active" : ""}">${p === "신청" ? (receipt ? "내 응답" : "신청") : p}</button>`).join("");
+  $("#nav").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.p));
+  const v = $("#view");
+  if (page === "홈") {
+    v.innerHTML = `<h1>얘들아, 잘 지내니?</h1>${classroom()}<p class="center muted">그 시절 우리가 함께했던 작은 교실.</p>
+    <div class="panel"><h2 style="margin-top:0">${esc(cfg.year)}년, 우리 다시 만나자!</h2>
+      <div class="info"><span>일시</span><span>${esc(cfg.confirmed_date) || "미정"}</span></div>
+      <div class="info"><span>장소</span><span>${esc(cfg.confirmed_place) || "미정"}</span></div>
+      <p>${receipt ? "응답해 줘서 고마워 ♡ 내용은 ‘내 응답’에서 바꿀 수 있어." : "첫 번째 동창회 참여 의향 조사 중 ♡"}</p>
+      <button class="primary" id="goApply">${receipt ? "내 응답 보기" : "동창회 참여 신청"}</button>
+      <button class="wide" id="copyLink">초대 링크 복사</button></div>`;
+    $("#goApply").onclick = () => go("신청");
+    $("#copyLink").onclick = () => run(async () => { await navigator.clipboard.writeText(location.origin + "/reunion/"); toast("링크를 복사했어요"); });
+  } else if (page === "신청" && done) {
+    const link = location.origin + "/reunion/#edit=" + receipt.id + "." + receipt.token;
+    v.innerHTML = `<h1>반가워, ${esc(mine?.name || "")}!</h1><div class="panel center">참여 의향 등록 완료 ♡</div>
+    <p>아래 수정 링크를 개인적으로 보관해 줘. 다른 기기에서 내용을 바꾸고 싶을 때 이 링크로 들어오면 돼.</p>
+    <input readonly id="link" value="${esc(link)}"><button class="wide" id="cp">수정 링크 복사</button>
+    <button class="wide" id="edit">내용 수정하기</button><button class="wide" id="toSched">날짜·장소 투표하러 가기</button>`;
+    $("#link").onfocus = e => e.target.select();
+    $("#cp").onclick = () => run(async () => { await navigator.clipboard.writeText(link); toast("복사 완료"); });
+    $("#edit").onclick = () => { done = false; render(); };
+    $("#toSched").onclick = () => go("일정");
+  } else if (page === "신청") {
+    const m = mine || {};
+    v.innerHTML = `<h1>우리, 다시 만나자!</h1><p class="center muted">오랜만이야, 친구야. 부담 없이 의견을 들려줘 ♡</p>
+    ${cfg.notice ? `<div class="panel" style="white-space:pre-wrap">${esc(cfg.notice)}</div>` : ""}
+    <form id="f">${field("name", "이름 *", m.name, true)}${field("oldname", "학창 시절 이름 (개명한 경우)", m.oldname)}
+    <label class="field">동창회에 함께할 수 있을까? *</label>${opts(STATUSES, "status", "radio", [m.status])}
+    <label class="field">희망 시기 (복수 선택)</label>${opts(SEASONS, "seasons", "checkbox", m.seasons || [])}
+    ${field("area", "희망 지역", m.area)}${field("contact", "연락처 *", m.contact, true)}<small class="muted">운영자만 확인합니다.</small>
+    <label class="field">친구들에게 한마디</label><textarea name="message" rows="3" maxlength="500">${esc(m.message)}</textarea>
+    <p><label><input type="checkbox" name="consent" required> 이름·연락처 및 응답을 동창회 일정 안내와 운영에 이용하는 데 동의합니다. 보유 기간: 해당 행사 종료 후 1년 이내 삭제 예정. 동의하지 않으면 온라인 신청이 제한됩니다.</label></p>
+    <button class="primary">${receipt ? "수정 저장" : "나도 함께할래 ♡"}</button></form>`;
+    $("#f").onsubmit = e => {
+      e.preventDefault();
+      const f = new FormData(e.target), g = k => (f.get(k) || "").toString();
+      run(async () => {
+        const r = await rpc("reunion_rsvp", { p_id: receipt ? receipt.id : null, p_token: receipt ? receipt.token : null, p_name: g("name"), p_oldname: g("oldname"), p_contact: g("contact"), p_status: g("status"), p_seasons: f.getAll("seasons"), p_area: g("area"), p_message: g("message"), p_consent: true });
+        saveReceipt({ id: r.id, token: r.token }); await loadMine(); done = true; render(); window.scrollTo(0, 0);
+      });
+    };
+  } else {
+    const ds = lines(cfg.dates), ps = lines(cfg.places), m = mine || {};
+    v.innerHTML = `<h1>동창회 일정</h1>
+    <div class="panel"><div class="info"><span>확정 일시</span><span>${esc(cfg.confirmed_date) || "미정"}</span></div><div class="info"><span>확정 장소</span><span>${esc(cfg.confirmed_place) || "미정"}</span></div>${cfg.fee > 0 ? `<div class="info"><span>1인 회비</span><span>${won(cfg.fee)}</span></div>` : ""}</div>
+    ${cfg.notice ? `<div class="panel" style="white-space:pre-wrap">${esc(cfg.notice)}</div>` : ""}
+    ${!receipt ? `<p class="muted center">투표는 참여 신청 후에 할 수 있어요.</p>` : ""}
+    <form id="vf"><h2>날짜 투표</h2>${ds.length ? opts(ds, "dates", "checkbox", m.dates || []) : '<p class="muted">아직 후보가 없어요.</p>'}
+    <h2>장소 투표</h2>${ps.length ? opts(ps, "places", "checkbox", m.places || []) : '<p class="muted">아직 후보가 없어요.</p>'}
+    ${(ds.length || ps.length) ? '<button class="primary">투표 저장</button>' : ""}</form>`;
+    $("#vf").onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        if (!receipt) throw new Error("먼저 참여 신청을 해 주세요.");
+        const f = new FormData(e.target);
+        await rpc("reunion_vote", { p_id: receipt.id, p_token: receipt.token, p_dates: f.getAll("dates"), p_places: f.getAll("places") });
+        await loadMine(); toast("투표 저장 완료");
+      });
+    };
+  }
+}
+
+(async () => {
+  try { receipt = JSON.parse(localStorage.getItem("reunion_receipt")); } catch (e) {}
+  const h = location.hash;
+  if (h.startsWith("#edit=")) { const [id, token] = h.slice(6).split("."); if (id && token) { saveReceipt({ id, token }); page = "신청"; history.replaceState(null, "", location.pathname); } }
+  try { cfg = await rpc("reunion_config"); } catch (e) { $("#view").innerHTML = '<p class="center muted">불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; return; }
+  if (receipt) { await loadMine(); if (!mine && badToken) { receipt = null; try { localStorage.removeItem("reunion_receipt"); } catch (e) {} } }
+  render();
+})();
+})();
+</script>
+</body>
+</html>

@@ -72,6 +72,11 @@ td.z{color:#4A5E74}
 .ctabs .ic{font-size:14px;filter:saturate(.9)}
 .ctabs .ct{font-size:11px;padding:0 6px;border-radius:8px;background:var(--ember);color:#fff}
 #dash{display:grid;gap:18px;margin-top:-6px}
+.rf label{display:block;margin:10px 0 4px;color:var(--soft)}
+.rf input,.rf textarea{width:100%;padding:8px 10px;border:0;background:var(--night);color:var(--snow);font:inherit;box-shadow:var(--px2);margin:2px}
+.rf input[type=number]{max-width:200px}
+.rrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.rrow input{width:130px;padding:6px 8px;border:0;background:var(--night);color:var(--snow);font:inherit;box-shadow:var(--px2)}
 </style>
 </head>
 <body>
@@ -219,9 +224,149 @@ function bindModeration() {
     }
   });
 }
+// ───── 동창회 (/reunion/) ─────
+const R_STATUS = ["참석 희망", "일정에 따라 가능", "미정", "참석 어려움"], R_SEASON = ["봄", "여름", "가을", "겨울", "언제든"];
+const rLines = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
+const rDate = t => t ? new Date(t).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }) : "";
+let rFilter = "전체";
+function reunionHTML() {
+  const R = S.reunion;
+  if (!R || !R.event) return `<section class="win"><h2>동창회 현황.exe</h2><div class="body"><p class="msg">동창회 데이터를 불러오지 못했어요. 새로고침해 주세요.</p></div></section>`;
+  const ev = R.event, rows = R.rows || [], votes = R.votes || [], total = ev.class_size || 0, fee = ev.fee || 0;
+  const cnt = s => rows.filter(r => r.status === s).length;
+  const bars = (items, f, base) => items.map(x => `<div class="row"><span>${esc(x)}</span><span>${n(f(x))}명</span></div><div class="bar"><i style="width:${base ? Math.round(f(x) / base * 100) : 0}%"></i></div>`).join("");
+  const targets = rows.filter(r => r.status !== "참석 어려움"), paidT = targets.filter(r => r.paid), paidAll = rows.filter(r => r.paid);
+  const sum = paidAll.reduce((a, r) => a + (r.paid_amount || 0), 0);
+  const areas = [...new Set(rows.map(r => r.area).filter(Boolean))];
+  const shown = rows.filter(r => rFilter === "전체" || (rFilter === "미납" && !r.paid && r.status !== "참석 어려움") || (rFilter === "납부" && r.paid));
+  const ds = rLines(ev.dates), ps = rLines(ev.places);
+  return `
+  <section class="win"><h2>동창회 현황.exe</h2><div class="body">
+    <p class="msg" style="margin:0">${esc(ev.title)} · ${esc(ev.year)} · 신청 주소 <b>/reunion/</b> (검색에 안 나와요)</p>
+    <div class="grid">
+      ${card("전체 동창", total ? n(total) : "미설정", total ? "" : "아래 설정에서 입력")}
+      ${card("응답 완료", n(rows.length), total ? `응답률 ${pct(rows.length, total)}` : "")}
+      ${card("참석 희망", n(cnt("참석 희망")), total ? `전체의 ${pct(cnt("참석 희망"), total)}` : "")}
+      ${card("일정에 따라", n(cnt("일정에 따라 가능")), `미정 ${n(cnt("미정"))} · 어려움 ${n(cnt("참석 어려움"))}`)}
+    </div>
+    <p class="msg" style="margin:8px 0 0">참여 의향</p>${bars(R_STATUS, cnt, rows.length)}
+    <p class="msg" style="margin:8px 0 0">희망 시기</p>${bars(R_SEASON, s => rows.filter(r => (r.seasons || []).includes(s)).length, rows.length)}
+    ${areas.length ? `<p class="msg" style="margin:8px 0 0">희망 지역</p>${bars(areas, s => rows.filter(r => r.area === s).length, rows.length)}` : ""}
+    ${ds.length ? `<p class="msg" style="margin:8px 0 0">날짜 투표 (${n(votes.length)}명 참여)</p>${bars(ds, s => votes.filter(v => (v.dates || []).includes(s)).length, votes.length)}` : ""}
+    ${ps.length ? `<p class="msg" style="margin:8px 0 0">장소 투표</p>${bars(ps, s => votes.filter(v => (v.places || []).includes(s)).length, votes.length)}` : ""}
+  </div></section>
+  <section class="win"><h2>동창회 입금.exe</h2><div class="body">
+    <div class="grid">
+      ${card("회비", fee ? n(fee) + "원" : "미설정")}
+      ${card("입금 확인", n(paidAll.length) + "명", `합계 ${n(sum)}원`)}
+      ${card("미납", n(targets.length - paidT.length) + "명", "참석 어려움은 제외")}
+      ${card("납부율", pct(paidT.length, targets.length), `${n(paidT.length)} / ${n(targets.length)}`)}
+    </div>
+    <div class="bar"><i style="width:${targets.length ? Math.round(paidT.length / targets.length * 100) : 0}%"></i></div>
+  </div></section>
+  <section class="win"><h2>동창회 신청자.exe</h2><div class="body">
+    <div class="row"><div>${["전체", "미납", "납부"].map(f => `<button class="btn ${rFilter === f ? "" : "ghost"}" data-rfilter="${f}">${f}</button>`).join("")}</div><button class="btn kakao" id="rXlsx">엑셀(.xlsx) 다운로드</button></div>
+    <p class="msg" id="rStatus" role="status" aria-live="polite" style="margin:0">${n(shown.length)}명 표시 · 엑셀에는 전체 ${n(rows.length)}명과 통계가 들어가요</p>
+    <div class="rep">${shown.map(r => `<div>
+      <b>${esc(r.name)}</b>${r.oldname ? ` <small>(${esc(r.oldname)})</small>` : ""} · ${esc(r.status)}
+      <small>${esc(r.contact)}${r.area ? " · " + esc(r.area) : ""}${(r.seasons || []).length ? " · " + esc(r.seasons.join("/")) : ""} · 신청 ${esc(rDate(r.created_at))}</small>
+      ${r.message ? `<small>${esc(r.message)}</small>` : ""}
+      <div class="rrow">${r.paid
+        ? `<span>✓ 입금 ${n(r.paid_amount)}원 · ${esc(rDate(r.paid_at))}</span><button type="button" class="btn ghost" data-runpaid="${esc(r.id)}">취소</button>`
+        : `<input type="number" inputmode="numeric" min="0" value="${fee}" data-ramt="${esc(r.id)}" aria-label="입금액"><button type="button" class="btn" data-rpaid="${esc(r.id)}">입금 확인</button>`}
+        <button type="button" class="btn ghost" data-rdel="${esc(r.id)}" data-rname="${esc(r.name)}">삭제</button></div>
+    </div>`).join("") || '<p class="msg">해당하는 신청자가 없어요.</p>'}</div>
+  </div></section>
+  <section class="win"><h2>동창회 설정.exe</h2><div class="body">
+    <form id="rForm" class="rf">
+      <label>학교 이름 (신청 페이지 맨 위에 보여요)</label><input name="title" value="${esc(ev.title)}" maxlength="80">
+      <label>전체 동창 수 (응답률 계산용)</label><input name="class_size" type="number" min="0" value="${ev.class_size || 0}">
+      <label>확정 일시 (정해지면 입력 · 비우면 ‘미정’)</label><input name="confirmed_date" value="${esc(ev.confirmed_date)}" maxlength="120" placeholder="예: 2027년 5월 8일(토) 오후 6시">
+      <label>확정 장소 (비우면 ‘미정’)</label><input name="confirmed_place" value="${esc(ev.confirmed_place)}" maxlength="120" placeholder="예: 강남역 ○○식당">
+      <label>1인 회비 (원)</label><input name="fee" type="number" min="0" value="${fee}">
+      <label>공지 · 회비 안내 (신청·일정 화면에 보여요)</label><textarea name="notice" rows="3">${esc(ev.notice)}</textarea>
+      <label>날짜 후보 (한 줄에 하나 · 투표용)</label><textarea name="dates" rows="3">${esc(ev.dates)}</textarea>
+      <label>장소 후보 (한 줄에 하나 · 투표용)</label><textarea name="places" rows="3">${esc(ev.places)}</textarea>
+      <div class="row"><button class="btn">저장</button></div>
+      <p class="msg" id="rSave" role="status" aria-live="polite" style="margin:0">후보를 바꿔도 새 후보 기준으로만 집계돼요.</p>
+    </form>
+  </div></section>`;
+}
+async function loadReunion() {
+  const r = await sb.rpc("reunion_admin_data");
+  S.reunion = r.error ? null : r.data;
+}
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => no(new Error("xlsx")); document.head.appendChild(sc); });
+}
+async function downloadReunionXlsx() {
+  const R = S.reunion, ev = R.event, rows = R.rows || [], votes = R.votes || [], total = ev.class_size || 0, fee = ev.fee || 0;
+  const X = await loadXLSX();
+  const cnt = s => rows.filter(r => r.status === s).length;
+  const kd = t => t ? new Date(t).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "";
+  const list = rows.map(r => ({ "이름": r.name, "학창 시절 이름": r.oldname, "연락처": r.contact, "참여 의향": r.status, "희망 시기": (r.seasons || []).join(", "), "희망 지역": r.area, "한마디": r.message, "입금": r.paid ? "완료" : "미납", "입금액(원)": r.paid ? r.paid_amount : 0, "입금일": kd(r.paid_at), "신청일": kd(r.created_at) }));
+  const targets = rows.filter(r => r.status !== "참석 어려움"), paidT = targets.filter(r => r.paid), sum = rows.filter(r => r.paid).reduce((a, r) => a + (r.paid_amount || 0), 0);
+  const st = [["동창회 통계", ev.title + " " + ev.year], ["기준일", new Date().toLocaleDateString("ko-KR")], [],
+    ["전체 동창 수", total || "미설정"], ["응답 완료", rows.length], ["응답률", total ? Math.round(rows.length / total * 100) + "%" : "-"], [],
+    ["참여 의향", "인원"], ...R_STATUS.map(s => [s, cnt(s)]), [],
+    ["희망 시기", "인원"], ...R_SEASON.map(s => [s, rows.filter(r => (r.seasons || []).includes(s)).length]), [],
+    ["희망 지역", "인원"], ...[...new Set(rows.map(r => r.area).filter(Boolean))].map(s => [s, rows.filter(r => r.area === s).length]), [],
+    ["날짜 투표", "표 (" + votes.length + "명 참여)"], ...rLines(ev.dates).map(s => [s, votes.filter(v => (v.dates || []).includes(s)).length]), [],
+    ["장소 투표", "표"], ...rLines(ev.places).map(s => [s, votes.filter(v => (v.places || []).includes(s)).length]), [],
+    ["입금", ""], ["1인 회비(원)", fee], ["입금 확인(명)", rows.filter(r => r.paid).length], ["입금 합계(원)", sum], ["미납(명, 참석 어려움 제외)", targets.length - paidT.length], ["납부율(참석 어려움 제외)", targets.length ? Math.round(paidT.length / targets.length * 100) + "%" : "-"]];
+  const wb = X.utils.book_new();
+  const ws1 = X.utils.json_to_sheet(list.length ? list : [{ "이름": "" }]);
+  ws1["!cols"] = [10, 14, 16, 16, 16, 12, 30, 8, 12, 12, 12].map(w => ({ wch: w }));
+  const ws2 = X.utils.aoa_to_sheet(st); ws2["!cols"] = [{ wch: 28 }, { wch: 22 }];
+  X.utils.book_append_sheet(wb, ws1, "신청자 명단"); X.utils.book_append_sheet(wb, ws2, "통계");
+  const d = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
+  X.writeFile(wb, `동창회_${ev.year}_${d}.xlsx`);
+}
+function bindReunion() {
+  const setStatus = m => { const el = $("#rStatus"); if (el) el.textContent = m; };
+  const refresh = async () => { await loadReunion(); render(); };
+  document.querySelectorAll("[data-rfilter]").forEach(b => b.onclick = () => { rFilter = b.dataset.rfilter; render(); });
+  document.querySelectorAll("[data-rpaid]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.rpaid, inp = document.querySelector(`[data-ramt="${id}"]`), amt = Math.max(0, Math.floor(Number(inp && inp.value) || 0));
+    b.disabled = true;
+    const { error } = await sb.rpc("reunion_admin_paid", { p_id: id, p_paid: true, p_amount: amt, p_memo: null });
+    if (error) { b.disabled = false; setStatus("저장하지 못했어요. 다시 해 주세요."); return; }
+    await refresh();
+  });
+  document.querySelectorAll("[data-runpaid]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await sb.rpc("reunion_admin_paid", { p_id: b.dataset.runpaid, p_paid: false, p_amount: 0, p_memo: null });
+    if (error) { b.disabled = false; setStatus("취소하지 못했어요. 다시 해 주세요."); return; }
+    await refresh();
+  });
+  document.querySelectorAll("[data-rdel]").forEach(b => b.onclick = async () => {
+    if (!confirm(`${b.dataset.rname}님의 신청을 삭제할까요? 되돌릴 수 없어요.`)) return;
+    b.disabled = true;
+    const { error } = await sb.rpc("reunion_admin_delete", { p_id: b.dataset.rdel });
+    if (error) { b.disabled = false; setStatus("삭제하지 못했어요. 다시 해 주세요."); return; }
+    await refresh();
+  });
+  const x = $("#rXlsx");
+  if (x) x.onclick = async () => {
+    x.disabled = true; setStatus("엑셀 파일을 만드는 중이에요…");
+    try { await downloadReunionXlsx(); setStatus("다운로드했어요."); } catch (e) { setStatus("엑셀을 만들지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요."); }
+    x.disabled = false;
+  };
+  const f = $("#rForm");
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const d = new FormData(f), g = k => (d.get(k) || "").toString(), num = k => Math.max(0, Math.floor(Number(g(k)) || 0));
+    const msg = $("#rSave"); msg.textContent = "저장 중이에요…";
+    const { error } = await sb.rpc("reunion_admin_event", { p_title: g("title"), p_notice: g("notice"), p_dates: g("dates"), p_places: g("places"), p_fee: num("fee"), p_class_size: num("class_size"), p_confirmed_date: g("confirmed_date"), p_confirmed_place: g("confirmed_place") });
+    if (error) { msg.textContent = "저장하지 못했어요. 값을 확인하고 다시 해 주세요."; return; }
+    await loadReunion(); render();
+    const m2 = $("#rSave"); if (m2) m2.textContent = "저장했어요.";
+  };
+}
 // 크롬 탭처럼: 섹션 제목으로 어느 탭에 둘지 정해요
-const TABS = [["home", "🌙", "전체"], ["members", "👤", "회원"], ["santa", "🎁", "선물가게"], ["mansion", "🏠", "성탄맨션"], ["sansa", "🏮", "산사"], ["smash", "🔨", "박살방"], ["tray", "🍽️", "실버 트레이"], ["report", "🚩", "신고"], ["feedback", "💌", "의견함"]];
-const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["성탄맨션", "mansion"], ["무드나잇 산사", "sansa"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["의견함", "feedback"]];
+const TABS = [["home", "🌙", "전체"], ["members", "👤", "회원"], ["santa", "🎁", "선물가게"], ["mansion", "🏠", "성탄맨션"], ["sansa", "🏮", "산사"], ["smash", "🔨", "박살방"], ["tray", "🍽️", "실버 트레이"], ["reunion", "🎓", "동창회"], ["report", "🚩", "신고"], ["feedback", "💌", "의견함"]];
+const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["성탄맨션", "mansion"], ["무드나잇 산사", "sansa"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["동창회", "reunion"], ["의견함", "feedback"]];
 let tab = (() => { try { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) return h; return localStorage.getItem("mn_admin_tab") || "home"; } catch (e) { return "home"; } })();
 if (!TABS.some(t => t[0] === tab)) tab = "home";
 function applyTabs() {
@@ -279,6 +424,7 @@ function render() {
   <section class="win"><h2>최근 7일 페이지별 방문.exe</h2><div class="body"><div class="grid">
     ${Object.keys(PAGES).filter(k => (s.pages || {})[k]).map(k => card(PAGES[k], n(s.pages[k]))).join("") || '<p class="msg">아직 기록이 없어요. 방문 기록은 11월 9일부터 쌓여요.</p>'}
   </div></div></section>
+  ${reunionHTML()}
   ${moderationHTML()}
   ${feedbackHTML()}
   <section class="win"><h2>신고·숨김 기록.exe</h2><div class="body"><div class="rep">
@@ -288,6 +434,7 @@ function render() {
   applyTabs();
   bindModeration();
   bindFeedback();
+  bindReunion();
 }
 async function load() {
   // 이 기기는 관리자 기기로 표시해서 방문 숫자에서 빼요 (지난 기록도 지워요)
@@ -300,6 +447,7 @@ async function load() {
   try { const r = await sb.rpc("admin_mind_stats"); data.mind = r.error ? null : r.data; } catch (e) { data.mind = null; }
   try { const r = await sb.rpc("admin_sansa_reports"); data.sansaQueue = r.error ? null : r.data; } catch (e) { data.sansaQueue = null; }
   try { const r = await sb.rpc("admin_feedback"); data.feedback = r.error ? null : r.data; } catch (e) { data.feedback = null; }
+  try { const r = await sb.rpc("reunion_admin_data"); data.reunion = r.error ? null : r.data; } catch (e) { data.reunion = null; }
   if (data.mind && data.mind.reports) data.reports = (data.reports || []).concat(data.mind.reports).sort((x, y) => String(y.at).localeCompare(String(x.at)));
   S = data; $("#loginBox").hidden = true; $("#dash").hidden = false; $("#reload").hidden = false; $("#logout").hidden = false;
   $("#who").textContent = `${new Date().toLocaleString("ko-KR")} 기준`;
