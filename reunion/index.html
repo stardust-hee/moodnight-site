@@ -33,6 +33,9 @@ button{cursor:pointer;border:0;border-radius:10px;padding:13px;font:inherit;font
 button.active{background:var(--title);color:#fff}
 button.primary{background:var(--orange);color:#fff;font-weight:700;width:100%;margin:10px 0;font-size:18px;min-height:54px}
 button.wide{width:100%;margin-top:8px}
+.grow{display:flex;gap:8px;margin-bottom:8px}.grow input{flex:1;min-width:0}.grow button{min-height:0;padding:0 14px}
+.cmt{border-bottom:1px solid var(--line);padding:12px 2px}.cmt-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cmt-a{margin-left:auto;display:flex;gap:6px}.cmt-a button{min-height:0;padding:4px 10px;font-size:14px}
+.cmt-b{white-space:pre-wrap;margin-top:6px;word-break:break-word}.cmt-f{margin-top:8px}.cmt-f textarea{margin-bottom:8px}
 .panel{background:var(--panel);border-radius:12px;padding:16px;margin:16px 0}
 .info{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0}
 .info:first-child{border-top:0}
@@ -93,6 +96,31 @@ function classroom() {
 const opts = (arr, name, type, sel) => arr.map(x => `<label class="option"><input type="${type}" name="${name}" value="${esc(x)}" ${sel.includes(x) ? "checked" : ""} ${type === "radio" ? "required" : ""}> ${esc(x)}</label>`).join("");
 const field = (name, label, v, req) => `<label class="field">${label}</label><input name="${name}" value="${esc(v)}" ${req ? "required" : ""} maxlength="${name === "message" ? 500 : 80}">`;
 
+const WALL_ERR = { bad_pin: "비밀번호가 맞지 않아요.", locked: "여러 번 틀렸어요. 10분 뒤에 다시 해 주세요." };
+let gAct = null;
+const gTime = t => { try { return new Date(t).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).replace(/\.\s*/g, ".").replace(/\.(\d{2}:)/, " $1").replace(/\.$/, ""); } catch (e) { return ""; } };
+function drawWall() {
+  const el = $("#glist"); if (!el) return;
+  el.innerHTML = msgs.length ? msgs.map(x => {
+    const act = gAct && gAct.id === x.id ? gAct.mode : null;
+    return `<div class="cmt"><div class="cmt-h"><b>${esc(x.name)}</b><small class="muted">${esc(gTime(x.at))}${x.edited ? " (수정됨)" : ""}</small>${x.id ? `<span class="cmt-a"><button type="button" data-gedit="${x.id}">수정</button><button type="button" data-gdel="${x.id}">삭제</button></span>` : ""}</div>
+    <div class="cmt-b">${esc(x.message)}</div>
+    ${act ? `<form class="cmt-f" data-gform="${x.id}">${act === "edit" ? `<textarea name="m" rows="3" required maxlength="300">${esc(x.message)}</textarea>` : `<small>삭제하려면 비밀번호를 입력해 줘.</small>`}
+      <div class="grow"><input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="비밀번호 4자리" autocomplete="off"><button>${act === "edit" ? "저장" : "삭제"}</button><button type="button" data-gcancel="1">취소</button></div></form>` : ""}</div>`;
+  }).join("") : '<p class="muted center">아직 남긴 한마디가 없어요. 첫 번째로 남겨볼래?</p>';
+  el.querySelectorAll("[data-gedit]").forEach(b => b.onclick = () => { gAct = { id: b.dataset.gedit, mode: "edit" }; drawWall(); });
+  el.querySelectorAll("[data-gdel]").forEach(b => b.onclick = () => { gAct = { id: b.dataset.gdel, mode: "del" }; drawWall(); });
+  el.querySelectorAll("[data-gcancel]").forEach(b => b.onclick = () => { gAct = null; drawWall(); });
+  el.querySelectorAll("[data-gform]").forEach(f => f.onsubmit = e => {
+    e.preventDefault();
+    const id = f.dataset.gform, pin = f.elements.pin.value, edit = gAct && gAct.mode === "edit";
+    run(async () => {
+      const r = edit ? await rpc("reunion_guest_edit", { p_id: id, p_pin: pin, p_message: f.elements.m.value }) : await rpc("reunion_guest_delete", { p_id: id, p_pin: pin });
+      if (!r.ok) { toast(WALL_ERR[r.error] || "처리하지 못했어요."); return; }
+      gAct = null; await loadMsgs(); drawWall(); toast(edit ? "수정했어요" : "삭제했어요");
+    });
+  });
+}
 function go(p) { page = p; done = false; render(); window.scrollTo(0, 0); }
 function render() {
   const title = cfg.title || "우리들의 미니홈피";
@@ -108,17 +136,18 @@ function render() {
       <p>${receipt ? "응답해 줘서 고마워 ♡ 내용은 ‘내 응답’에서 바꿀 수 있어." : "첫 번째 동창회 참여 의향 조사 중 ♡"}</p>
       <button class="primary" id="goApply">${receipt ? "내 응답 보기" : "동창회 참여 신청"}</button>
       <button class="wide" id="copyLink">초대 링크 복사</button></div>
-    <h2>방명록</h2>
-    <form id="gf" class="panel"><label class="field" style="margin-top:0">이름 *</label><input name="gname" required maxlength="20">
-      <label class="field">친구들에게 한마디 *</label><textarea name="gmsg" rows="3" required maxlength="300" placeholder="신청 안 해도 괜찮아. 안부만 남겨도 좋아 ♡"></textarea>
-      <small class="muted">쓴 글은 이름과 함께 모든 친구에게 공개되고, 직접 고치거나 지울 수 없어요.</small>
-      <button class="primary">남기기</button></form>
-    <h2>친구들의 한마디 ${msgs.length ? `<small class="muted">(${msgs.length})</small>` : ""}</h2>
-    ${msgs.length ? msgs.map(x => `<div class="panel" style="margin:10px 0"><b>${esc(x.name)}</b><div style="white-space:pre-wrap;margin-top:6px">${esc(x.message)}</div></div>`).join("") : '<p class="muted center">아직 남긴 한마디가 없어요. 첫 번째로 남겨볼래?</p>'}`;
+    <h2>방명록 ${msgs.length ? `<small class="muted">(${msgs.length})</small>` : ""}</h2>
+    <form id="gf" class="panel">
+      <div class="grow"><input name="gname" required maxlength="20" placeholder="닉네임 또는 실명" aria-label="닉네임 또는 실명"><input name="gpin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="비밀번호 4자리" aria-label="비밀번호 4자리" autocomplete="off"></div>
+      <textarea name="gmsg" rows="3" required maxlength="300" placeholder="신청 안 해도 괜찮아. 안부만 남겨도 좋아 ♡" aria-label="한마디"></textarea>
+      <small class="muted">이름과 함께 모든 친구에게 공개돼요. 비밀번호 4자리로 나중에 수정·삭제할 수 있어요.</small>
+      <button class="primary">등록</button></form>
+    <div id="glist"></div>`;
+    drawWall();
     $("#gf").onsubmit = e => {
       e.preventDefault();
-      const f = new FormData(e.target);
-      run(async () => { await rpc("reunion_guest_post", { p_name: (f.get("gname") || "").toString(), p_message: (f.get("gmsg") || "").toString() }); await loadMsgs(); render(); toast("남겨줘서 고마워 ♡"); });
+      const f = new FormData(e.target), g = k => (f.get(k) || "").toString();
+      run(async () => { await rpc("reunion_guest_post", { p_name: g("gname"), p_message: g("gmsg"), p_pin: g("gpin") }); await loadMsgs(); render(); toast("남겨줘서 고마워 ♡"); });
     };
     $("#goApply").onclick = () => go("신청");
     $("#copyLink").onclick = () => run(async () => { await navigator.clipboard.writeText(location.origin + "/reunion/"); toast("링크를 복사했어요"); });
