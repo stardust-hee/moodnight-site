@@ -93,6 +93,7 @@ td.z{color:#4A5E74}
   <nav class="ctabs" id="ctabs" hidden role="tablist"></nav>
   <div id="dash" hidden></div>
 </div>
+<script src="/mansion/room.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (() => {
@@ -132,6 +133,54 @@ function membersHTML() {
       <small>${esc((m.provider || "").split(",").map(x => PV[x] || x).join("·"))} · ${esc(m.email || "")}</small>
       <small>가입 ${kst(m.joined)} · 최근 로그인 ${kst(m.last)}</small>
       <small>만든 것: ${made(m)}</small></div></div>`).join("")}</div>
+  </div></section>`;
+}
+
+const AV_KO = { old: "병맛 남", oldgirl: "병맛 여", new: "포근 소년", girl: "포근 소녀" }, POSE_KO = { stand: "서 있기", sit: "앉기", manse: "만세", lie: "눕기", back: "뒷모습" }, LIGHT_KO = { amber: "호박빛", candle: "촛불빛", rose: "장밋빛", leaf: "풀빛", moon: "달빛" };
+const FLY_KO = { fl_jjajang: "짜장면", fl_chicken: "치킨", fl_key: "열쇠", fl_aircon: "에어컨", fl_move: "이사", fl_pizza: "피자" };
+const STOP = new Set(["그리고", "그래서", "진짜", "너무", "정말", "완전", "제발", "이거", "저거", "나도", "우리", "하는", "있는", "없는", "해요", "합니다", "하자", "했다", "같아", "그냥", "ㅋㅋ", "ㅎㅎ"]);
+function pulseHTML() {
+  const m = S.pulse; if (!m) return `<section class="win"><h2>성탄맨션 이야기·인기.exe</h2><div class="body"><p class="msg">이야기·인기 기록을 불러오지 못했어요.</p></div></section>`;
+  const nm = t => { try { return (window.MNRoom && MNRoom.nm(t)) || t; } catch (e) { return t; } };
+  const t = m.today || {}, w = m.week || {};
+  // 요즘 자주 나온 말: 벽보와 한마디에서 두 글자 이상 단어를 글마다 한 번씩 세요
+  const cnt = {}; [...(m.notes || []), ...(m.msgs || [])].forEach(x => { new Set(String(x.text || "").split(/[^가-힣A-Za-z0-9]+/).filter(k => k.length >= 2 && !/^\d+$/.test(k) && !STOP.has(k))).forEach(k => cnt[k] = (cnt[k] || 0) + 1); });
+  const words = Object.entries(cnt).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko")).slice(0, 16);
+  const bars = (obj, label, tot) => { const e = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]); const mx = e.length ? e[0][1] : 1; return e.map(([k, v]) => `<div style="display:grid;grid-template-columns:5.5em 1fr 4.5em;gap:6px;align-items:center"><span>${esc(label[k] || nm(k) || k)}</span><div class="bar"><i style="width:${Math.max(2, v / mx * 100)}%"></i></div><small>${n(v)} (${pct(v, tot)})</small></div>`).join("") || "<p class='msg'>아직 없어요</p>"; };
+  const topBars = (arr, key, val, label) => { const mx = arr.length ? Math.max(...arr.map(x => x[val])) : 1; return arr.slice(0, 10).map(x => `<div style="display:grid;grid-template-columns:6.5em 1fr 4em;gap:6px;align-items:center"><span>${esc((label && label[x[key]]) || nm(x[key]))}</span><div class="bar"><i style="width:${Math.max(2, x[val] / mx * 100)}%"></i></div><small>${n(x[val])}</small></div>`).join("") || "<p class='msg'>아직 없어요</p>"; };
+  const d = (m.daily || []).slice(-7).reverse(), res = m.residents || 0;
+  const list = (arr, fn) => (arr || []).length ? arr.map(fn).join("") : "<p class='msg'>아직 없어요</p>";
+  const when = a => new Date(a).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return `
+  <section class="win"><h2>성탄맨션 이야기·인기.exe</h2><div class="body">
+    <div class="grid">
+      ${card("오늘 벽보", n(t.notes), `7일 ${n(w.notes)}`)}
+      ${card("오늘 입주", n(t.residents), `7일 ${n(w.residents)}`)}
+      ${card("오늘 선물", n(t.gifts), `7일 ${n(w.gifts)}`)}
+      ${card("오늘 방 꾸미기 저장", n(t.decor), `7일 ${n(w.decor)} · 직접 꾸민 집 ${n(m.decorated)}/${n(res)}`)}
+    </div>
+    <h3 style="margin:14px 0 4px">요즘 자주 나온 말</h3>
+    <p>${words.length ? words.map(([k, c]) => `<span class="pill" style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;background:var(--edge)">${esc(k)} <small>${c}</small></span>`).join("") : "<span class='msg'>두 번 이상 나온 말이 아직 없어요</span>"}</p>
+    <small>최근 벽보 40개와 한마디 30개에서 뽑았어요.</small>
+    <h3 style="margin:14px 0 4px">최근 7일</h3>
+    <div class="tbl"><table><thead><tr><th>날짜</th><th>벽보</th><th>입주</th><th>선물</th><th>꾸미기</th></tr></thead><tbody>${d.map(r => `<tr><td>${esc(r.d)}</td>${["notes", "residents", "gifts", "decor"].map(k => `<td class="${r[k] ? "" : "z"}">${n(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <h3 style="margin:14px 0 4px">활발한 맨션 (7일 벽보)</h3>
+    <div class="tbl"><table><thead><tr><th>맨션</th><th>벽보</th><th>입주자</th></tr></thead><tbody>${list(m.hot_houses, h => `<tr><td>${esc(h.house)}</td><td>${n(h.notes)}</td><td>${n(h.residents)}</td></tr>`)}</tbody></table></div>
+  </div></section>
+  <section class="win"><h2>성탄맨션 방 인기.exe</h2><div class="body">
+    <h3 style="margin:0 0 4px">입주자가 직접 놓은 가구 (놓은 집 수)</h3><div style="display:grid;gap:4px">${topBars(m.furniture || [], "type", "rooms")}</div>
+    <h3 style="margin:14px 0 4px">선물 (받은 횟수)</h3><div style="display:grid;gap:4px">${topBars(m.gift_types || [], "type", "n")}</div>
+    <small>선물은 누가 보냈는지 이곳에도 보이지 않아요. 종류와 횟수만 모아요.</small>
+    <h3 style="margin:14px 0 4px">붙어 있는 전단지</h3><div style="display:grid;gap:4px">${topBars(m.flyers || [], "type", "n", FLY_KO)}</div>
+    <h3 style="margin:14px 0 4px">캐릭터</h3><div style="display:grid;gap:4px">${bars(m.avatars, AV_KO, res)}</div>
+    <h3 style="margin:14px 0 4px">자세</h3><div style="display:grid;gap:4px">${bars(m.poses, POSE_KO, res)}</div>
+    <h3 style="margin:14px 0 4px">창문 불빛</h3><div style="display:grid;gap:4px">${bars(m.lights, LIGHT_KO, res)}</div>
+  </div></section>
+  <section class="win"><h2>성탄맨션 최근 이야기.exe</h2><div class="body">
+    <h3 style="margin:0 0 4px">벽보</h3>
+    <div class="rep">${list(m.notes, x => `<div><small>${esc(when(x.at))} · ${esc(x.house)}네 맨션${x.hidden ? " · 숨김" : ""}</small><p style="margin:2px 0">${esc(x.text)}</p><small>쓴 이: ${esc(x.who || "-")}</small></div>`)}</div>
+    <h3 style="margin:14px 0 4px">입주자 한마디 (모두에게 공개한 것만)</h3>
+    <div class="rep">${list(m.msgs, x => `<div><small>${esc(when(x.at))} · ${esc(x.house)}네 맨션 · ${esc(x.unit)}호</small><p style="margin:2px 0">${esc(x.text)}</p><small>${esc(x.nick || "-")}</small></div>`)}</div>
   </div></section>`;
 }
 function mindHTML() {
@@ -437,6 +486,7 @@ function render() {
     ${card("입주자", n(s.residents), `맨션당 ${s.mansions ? (s.residents / s.mansions).toFixed(1) : 0}집`)}
     ${card("벽보", n(s.notes), `퇴거·차단 ${n(s.bans)}`)}
   </div></div></section>
+  ${pulseHTML()}
   ${mindHTML()}
   <section class="win"><h2>기간별.exe</h2><div class="body">
     <div class="tabs" role="tablist">${[["day", "일간"], ["week", "주간"], ["month", "월간"]].map(([k, l]) => `<button role="tab" data-p="${k}" aria-selected="${period === k}">${l}</button>`).join("")}</div>
@@ -473,6 +523,7 @@ async function load() {
   if (error) { $("#dash").hidden = true; $("#loginBox").hidden = false; $("#loginErr").textContent = (error.message || "").includes("forbidden") ? "이 계정은 관리자가 아니에요. 다른 계정으로 로그인해 주세요." : "불러오지 못했어요. 잠시 후 다시 시도해 주세요."; $("#logout").hidden = false; return; }
   try { const r = await sb.rpc("admin_ads"); data.ads = r.data || []; } catch (e) { data.ads = []; }
   try { const r = await sb.rpc("admin_members"); data.members = r.error ? null : r.data; } catch (e) { data.members = null; }
+  try { const r = await sb.rpc("admin_mansion_pulse"); data.pulse = r.error ? null : r.data; } catch (e) { data.pulse = null; }
   try { const r = await sb.rpc("admin_mind_stats"); data.mind = r.error ? null : r.data; } catch (e) { data.mind = null; }
   try { const r = await sb.rpc("admin_sansa_reports"); data.sansaQueue = r.error ? null : r.data; } catch (e) { data.sansaQueue = null; }
   try { const r = await sb.rpc("admin_feedback"); data.feedback = r.error ? null : r.data; } catch (e) { data.feedback = null; }
