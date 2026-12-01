@@ -132,6 +132,9 @@ button{font:inherit;color:inherit}
 .sheet .nav .btn{padding:9px 4px;font-size:.84rem}
 .sheet .sub{font-size:.78rem}
 #vEdit .hint{bottom:12px;z-index:4}
+.quick{position:absolute;right:10px;top:10px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.quick button{border:1px solid var(--night-3);background:rgba(14,22,38,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:var(--cream);border-radius:99px;padding:8px 12px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.quick button:disabled{opacity:.38;cursor:default}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet.open,#vEdit .stage{transition:none}}
 .msg.err{font-weight:700;margin-top:10px}
 .hero p{display:none}
@@ -221,6 +224,7 @@ button{font:inherit;color:inherit}
     <div class="stage-wrap">
       <svg class="stage" id="stage" viewBox="0 0 360 340" role="img" aria-label="꾸미고 있는 빵"></svg>
       <div class="hint" id="hint" hidden></div>
+      <div class="quick" id="quick"><button type="button" id="qUndo">↶ 되돌리기</button><button type="button" id="qClear">🧹 모두 치우기</button></div>
     <div class="tabs" role="tablist" aria-label="꾸미기 단계">
       <button role="tab" aria-selected="true" data-step="0"><i>🍰</i>빵</button>
       <button role="tab" aria-selected="false" data-step="1"><i>🍓</i>토핑</button>
@@ -541,7 +545,7 @@ function unpack(base,d){var o={base:base,color:d.c,tops:d.t||[],candles:d.n|0,cs
 
 /* ---------- 편집 화면 ---------- */
 var stage=$("stage");
-function render(){stage.innerHTML=scene(st,{edit:true});save();}
+function render(){stage.innerHTML=scene(st,{edit:true});save();var u=$("qUndo"),c=$("qClear");if(u){u.disabled=!hist.length;c.disabled=!st.tops.length;}}
 function renderBases(){var box=$("bases");box.textContent="";BASE_KEYS.forEach(function(k){var b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("aria-pressed",st.base===k);b.innerHTML='<span class="ic" aria-hidden="true">'+BASES[k].ic+'</span>'+BASES[k].ko;
  b.onclick=function(){if(st.base===k)return;var old=BASES[st.base].top,nw=BASES[k].top;st.tops=st.tops.map(function(t){return [t[0],nw.cx+(t[1]-old.cx)/old.rx*nw.rx,nw.cy+(t[2]-old.cy)/old.ry*nw.ry]});st.base=k;st.color=BASES[k].colors[0][0];if(k!=="bread")st.ears=false;renderBases();renderColors();renderToggles();render();};box.appendChild(b);});}
 function renderColors(){var B=BASES[st.base],box=$("colors");$("colorTitle").textContent=B.colorTitle;box.textContent="";B.colors.forEach(function(c){var b=document.createElement("button");b.type="button";b.className="sw";b.style.background=c[0];b.setAttribute("aria-label",c[1]);b.setAttribute("aria-pressed",st.color===c[0]);b.onclick=function(){st.color=c[0];renderColors();render();};box.appendChild(b);});
@@ -563,6 +567,8 @@ stage.addEventListener("click",function(e){if(step!==1)return;
  if(st.tops.length>=40){hint("토핑은 40개까지 올릴 수 있어요");return;}
  hist.push(JSON.stringify(st.tops));st.tops.push([curTop,p[0],p[1]]);render();});
 $("undo").onclick=function(){if(hist.length){st.tops=JSON.parse(hist.pop());render();}};
+$("qUndo").onclick=function(){$("undo").onclick();};
+$("qClear").onclick=function(){if(!st.tops.length)return;$("clear").onclick();hint("토핑을 모두 치웠어요 (되돌리기로 복구)");};
 $("clear").onclick=function(){if(!st.tops.length)return;hist.push(JSON.stringify(st.tops));st.tops=[];render();};
 $("random").onclick=function(){hist.push(JSON.stringify(st.tops));var T=BASES[st.base].top,n=8+Math.floor(Math.random()*8),pick=[];for(var k=0;k<3;k++)pick.push(Math.floor(Math.random()*TOPS.length));st.tops=[];
  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.9;st.tops.push([pick[i%3],T.cx+Math.cos(a)*r*T.rx,T.cy+Math.sin(a)*r*T.ry]);}render();track("act","bake_random");};
