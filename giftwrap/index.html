@@ -97,4 +97,5 @@ function mk(m,k){
 function go(m,k){pz.innerHTML=mk(m,k);var imgs=pz.querySelectorAll('img');var left=imgs.length;function fire(){setTimeout(function(){window.print();},150);}if(!left)return fire();[].forEach.call(imgs,function(im){if(im.complete){if(--left===0)fire();}else{im.onload=im.onerror=function(){if(--left===0)fire();};}});}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-print]');if(!b)return;var s=b.closest('.slide');go(b.getAttribute('data-print'),s?s.getAttribute('data-k'):'');});
 addEventListener('afterprint',function(){pz.innerHTML='';});
-})();</script><script>(function(){var sel='.msg,.lh span,.lf,.seal b,.heart b';function tag(e){var t=(e.textContent||'').trim();e.classList.toggle('en',/^[A-Za-z]/.test(t));}document.querySelectorAll(sel).forEach(function(e){tag(e);e.addEventListener('input',function(){tag(e);});});})();</script></body></html>
+})();</script><script>(function(){var sel='.msg,.lh span,.lf,.seal b,.heart b';function tag(e){var t=(e.textContent||'').trim();e.classList.toggle('en',/^[A-Za-z]/.test(t));}document.querySelectorAll(sel).forEach(function(e){tag(e);e.addEventListener('input',function(){tag(e);});});})();</script><script src="/login-nav.js?v=3" defer></script>
+</body></html>
