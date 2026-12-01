@@ -101,12 +101,22 @@ button{font:inherit;color:inherit}
 .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--cream);transition:transform .2s}
 .toggle[aria-pressed="true"] i{background:var(--lamp)}
 .toggle[aria-pressed="true"] i::after{transform:translateX(18px)}
-.nav{display:flex;gap:8px;margin-top:8px;position:sticky;bottom:0;z-index:20;padding:8px 0 max(8px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(21,26,46,0),var(--night) 28%)}
-.pin{position:sticky;top:0;z-index:20;background:var(--night);padding:6px 0 0;margin-top:-4px}
+.nav{display:flex;gap:8px;margin-top:8px;padding:2px 0 4px}
+.pin{padding:2px 0 0}
 .pin .stage-wrap{border-radius:18px}
-.pin .stage{width:min(100%,calc(21vh*360/340));margin:0 auto}
-.pin .tabs{margin:8px 0 6px}
-.pin .tabs button{padding:6px 2px;font-size:.85rem}
+.pin .stage{width:min(100%,calc(46vh*360/340));margin:0 auto;transition:width .28s ease}
+.app.sheet-open .pin .stage{width:min(100%,calc((60vh - 196px)*1.0588))}
+#vEdit .tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:560px;margin:0;z-index:40;box-sizing:border-box;background:var(--night);border-top:1px solid var(--night-3);padding:8px max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:6px}
+#vEdit .tabs button{padding:9px 2px;font-size:.84rem;white-space:nowrap}
+.sheet{position:fixed;left:50%;bottom:var(--tabh,64px);width:100%;max-width:560px;box-sizing:border-box;z-index:35;max-height:40vh;overflow:auto;overscroll-behavior:contain;background:var(--night-2);border:1px solid var(--night-3);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);padding:0 16px 8px;transform:translate(-50%,105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility 0s .32s}
+.sheet.open{transform:translate(-50%,0);visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
+.sheet-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--night-2);padding:12px 0 8px;margin-bottom:2px}
+.sheet-bar b{font-family:var(--display);font-weight:400;color:var(--lamp);font-size:1.05rem}
+.sheet-bar button{border:1px solid var(--night-3);background:var(--night);color:var(--cream-soft);border-radius:99px;font-size:.8rem;padding:5px 12px;cursor:pointer}
+.sheet .panel{border:0;background:none;padding:0;margin:0;box-shadow:none}
+.sheet .panel[data-panel="0"]>h2:first-child,.sheet .panel[data-panel="1"]>h2:first-child{display:none}
+#vEdit{padding-bottom:calc(var(--tabh,64px) + 12px)}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet.open,.pin .stage{transition:none}}
 .msg.err{font-weight:700;margin-top:10px}
 .hero p{display:none}
 .hero{margin:0 0 6px}
@@ -197,15 +207,10 @@ button{font:inherit;color:inherit}
       <svg class="stage" id="stage" viewBox="0 0 360 340" role="img" aria-label="꾸미고 있는 빵"></svg>
       <div class="hint" id="hint" hidden></div>
     </div>
-
-    <div class="tabs" role="tablist" aria-label="꾸미기 단계">
-      <button role="tab" aria-selected="true" data-step="0">① 빵</button>
-      <button role="tab" aria-selected="false" data-step="1">② 토핑</button>
-      <button role="tab" aria-selected="false" data-step="2">③ 초·문구</button>
-      <button role="tab" aria-selected="false" data-step="3">④ 편지</button>
-    </div>
     </div>
 
+    <div class="sheet" id="sheet" role="dialog" aria-label="꾸미기 선택">
+    <div class="sheet-bar"><b id="sheetTitle">빵</b><button type="button" id="sheetX" aria-label="닫기">⌄ 접기</button></div>
     <div class="panel" data-panel="0">
       <h2>무엇을 구울까요?</h2>
       <div class="chips" id="bases"></div>
@@ -252,6 +257,14 @@ button{font:inherit;color:inherit}
     </div>
 
     <div class="nav" id="nav"><button class="btn" type="button" id="prev">이전</button><button class="btn main" type="button" id="next">다음</button></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="꾸미기 단계">
+      <button role="tab" aria-selected="true" data-step="0">🍰 빵</button>
+      <button role="tab" aria-selected="false" data-step="1">🍓 토핑</button>
+      <button role="tab" aria-selected="false" data-step="2">🕯️ 초·문구</button>
+      <button role="tab" aria-selected="false" data-step="3">💌 편지</button>
+    </div>
+
   </section>
 
   <!-- 링크 완성 -->
@@ -545,11 +558,16 @@ $("numIn").oninput=function(){this.value=this.value.replace(/[^0-9]/g,"").slice(
 $("earToggle").onclick=function(){st.ears=!st.ears;renderToggles();render();};
 $("letter").oninput=function(){$("lCount").textContent=this.value.length;};
 function setStep(n){step=n;document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",+b.dataset.step===n)});document.querySelectorAll("[data-panel]").forEach(function(p){p.hidden=+p.dataset.panel!==n});
- $("prev").hidden=n===0;$("next").hidden=n===3;stage.classList.toggle("placing",n===1);if(n===1)hint("토핑을 고르고 빵 위를 톡!");$("eMsg").textContent="";}
-document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){setStep(+b.dataset.step);toPin();}});
-function toPin(){var r=$("pin").getBoundingClientRect();if(r.top>2||r.top<-2)window.scrollTo({top:Math.max(0,window.scrollY+r.top-(r.top>0?0:0)),behavior:"smooth"});}
-$("prev").onclick=function(){setStep(Math.max(0,step-1));toPin();};
-$("next").onclick=function(){setStep(Math.min(3,step+1));toPin();};
+ $("prev").hidden=n===0;$("next").hidden=n===3;$("sheetTitle").textContent=["무엇을 구울까요?","토핑 올리기","초 · 문구 · 동물 친구","편지 쓰기"][n];stage.classList.toggle("placing",n===1);if(n===1)hint("토핑을 고르고 빵 위를 톡!");$("eMsg").textContent="";}
+var sheet=$("sheet"),appEl=document.querySelector(".app"),sheetOpen=false;
+function openSheet(n){setStep(n);sheetOpen=true;sheet.classList.add("open");appEl.classList.add("sheet-open");sheet.scrollTop=0;window.scrollTo({top:0,behavior:"smooth"});}
+function closeSheet(){sheetOpen=false;sheet.classList.remove("open");appEl.classList.remove("sheet-open");document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected","false")});}
+function fitTabs(){var t=document.querySelector("#vEdit .tabs");if(t&&t.offsetHeight)document.documentElement.style.setProperty("--tabh",t.offsetHeight+"px");}
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){var n=+b.dataset.step;if(sheetOpen&&step===n)closeSheet();else openSheet(n);}});
+$("sheetX").onclick=closeSheet;
+$("prev").onclick=function(){openSheet(Math.max(0,step-1));};
+$("next").onclick=function(){openSheet(Math.min(3,step+1));};
+window.addEventListener("resize",fitTabs);
 function device(){try{var d=localStorage.getItem("mn_device");if(d&&/^[a-z0-9]{16,40}$/.test(d))return d;}catch(e){}return null;}
 $("bake").onclick=function(){var to=$("toName").value.trim(),fr=$("fromName").value.trim(),msg=$("letter").value.trim(),m=$("eMsg");
  if(!to){m.textContent="받는 사람 이름을 적어 주세요.";$("toName").focus();return;}
@@ -564,7 +582,7 @@ $("bake").onclick=function(){var to=$("toName").value.trim(),fr=$("fromName").va
 function share(url,to){var text=to+"님에게 한밤의 빵집에서 빵이 배달됐어요 🧁 상자를 열어 보세요!";track("share","bakery");
  if(navigator.share){navigator.share({title:"한밤의 빵집 배달",text:text,url:url}).catch(function(){});return;}
  try{navigator.clipboard.writeText(text+" "+url).then(function(){$("dMsg").textContent="링크를 복사했어요. 카톡에 붙여 넣어 보내 주세요!"},function(){$("dMsg").textContent="위 링크를 길게 눌러 복사해 주세요."});}catch(e){$("dMsg").textContent="위 링크를 길게 눌러 복사해 주세요.";}}
-$("dAgain").onclick=function(){show("vEdit");setStep(0);};
+$("dAgain").onclick=function(){show("vEdit");fitTabs();openSheet(0);};
 function show(id){["vEdit","vDone","vRecv","vErr"].forEach(function(v){$(v).hidden=v!==id});$("about").hidden=id==="vRecv";window.scrollTo(0,0);}
 
 /* ---------- 음악: 오르골 소리로 생일 축하 노래 (작자 미상, 공유 저작물 멜로디) ---------- */
@@ -616,7 +634,7 @@ function saveImage(o,to,from){
 var m=location.pathname.match(/^\/bakery\/r\/([a-z0-9]{10})\/?$/);
 if(m){recv(m[1]);}
 else if(/^\/bakery\/r\//.test(location.pathname)){fail();}
-else{renderBases();renderColors();renderTops();renderBoxes();renderToggles();renderPets();renderCStyles();render();setStep(0);}
+else{renderBases();renderColors();renderTops();renderBoxes();renderToggles();renderPets();renderCStyles();render();fitTabs();setStep(0);setTimeout(function(){fitTabs();openSheet(0);window.scrollTo(0,0)},350);}
 })();
 </script>
 <script src="/track.js?v=5" defer></script>
