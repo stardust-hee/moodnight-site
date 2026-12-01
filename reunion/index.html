@@ -20,9 +20,10 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--frame);font:17px/1.65 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
 main{max-width:620px;margin:24px auto;background:#fff;border-radius:18px;padding:24px}
-header{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-bottom:2px solid var(--line);padding-bottom:16px}
-header b{color:var(--orange);font-size:clamp(17px,5.6vw,22px);white-space:nowrap;word-break:keep-all}
-header span{color:var(--gray);font-size:13px;white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid var(--line);padding-bottom:16px}
+header b{color:var(--orange);font-size:clamp(15px,4.8vw,22px);white-space:nowrap;word-break:keep-all}
+header span{color:var(--gray);font-size:clamp(11px,3.2vw,15px);white-space:nowrap}
+.vis{text-align:center;font-size:18px;margin:16px 0 0}.vis b{color:var(--orange)}.vis i{font-style:normal;color:var(--title);margin:0 4px}
 h1{text-align:center;font-size:27px;letter-spacing:-.5px;color:var(--title);line-height:1.35;margin:22px 0 12px}
 h2{font-size:20px;color:var(--title);margin:22px 0 8px}
 p{line-height:1.7}
@@ -37,6 +38,11 @@ nav button{padding:12px 0;font-size:15px}
 .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}.pgrid button{padding:0;background:none;text-align:left;min-height:0;border-radius:10px}
 .pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#eaf1f5}.pgrid small{display:block;padding:4px 2px}
 #pv{position:fixed;inset:0;background:rgba(20,30,40,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;flex-direction:column;gap:10px}#pv img{max-width:100%;max-height:80vh;border-radius:8px}#pv span{color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#f6f8fb;color:#9db0c4;padding:14px 0 10px;border-radius:16px;font-weight:700;font-size:15px}
+.panel.peach{background:#fbe9d9}.sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#d6dde5;margin:6px 0 8px}.sbar i{display:block}
+.slg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;margin-bottom:12px}.slg u{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.qopt{width:100%;background:#fff;border:2px solid var(--line);margin-top:8px;padding:15px;font-size:17px;text-align:left;color:var(--ink)}.qopt.on{border-color:var(--orange);background:#fbe9d9;color:#8a4a1c;font-weight:700}
+button.kakao{width:100%;background:#fee500;color:#191600;font-weight:700;font-size:18px;min-height:54px;margin:4px 0 8px}
 .grow{display:flex;gap:8px;margin-bottom:8px}.grow input{flex:1;min-width:0}.grow button{min-height:0;padding:0 14px}
 .cmt{border-bottom:1px solid var(--line);padding:12px 2px}.cmt-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cmt-a{margin-left:auto;display:flex;gap:6px}.cmt-a button{min-height:0;padding:4px 10px;font-size:14px}
 .cmt-b{white-space:pre-wrap;margin-top:6px;word-break:break-word}.cmt-f{margin-top:8px}.cmt-f textarea{margin-bottom:8px}
@@ -60,6 +66,7 @@ svg{width:100%;height:auto}
 <main>
   <header><b id="brand">우리들의 미니홈피</b><span id="since">SINCE 2027</span></header>
   <nav id="nav"></nav>
+  <div class="vis" id="vis" hidden></div>
   <section id="view"><p class="center muted">불러오는 중…</p></section>
   <footer><small class="muted">그때의 우리, 지금의 우리 ♡</small></footer>
 </main>
@@ -75,7 +82,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const lines = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
 const won = n => Number(n || 0).toLocaleString("ko-KR") + "원";
-let photos = [], busyUp = false, visits = null, roster = [], msgs = [], cfg = null, page = "홈", receipt = null, mine = null, done = false, badToken = false;
+let pref = null, photos = [], busyUp = false, visits = null, roster = [], msgs = [], cfg = null, page = "홈", receipt = null, mine = null, done = false, badToken = false;
 
 async function rpc(fn, args) {
   const r = await fetch(RPC + fn, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
@@ -90,6 +97,29 @@ async function loadVisits() {
   let c = true; const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
   try { if (localStorage.getItem("reunion_visit_day") === today) c = false; else localStorage.setItem("reunion_visit_day", today); } catch (e) {}
   try { visits = await rpc("reunion_visit", { p_count: c }); } catch (e) {}
+}
+const schoolName = () => (cfg.title || "").replace(/\s*동창회$/, "");
+const QUICK = [["꼭 가고 싶어요", "참석 희망"], ["일정 보고 정할게요", "일정에 따라 가능"], ["이번엔 어려워요", "참석 어려움"]];
+const ICON = {
+  friends: '<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11" r="4.5"/><circle cx="23" cy="12" r="3.5"/><path d="M4 26c0-5 3.5-8 8-8s8 3 8 8M20 19c1-.7 2-1 3-1 3.5 0 6 2.2 6 6"/></svg>',
+  cal: '<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="21" rx="4"/><path d="M5 13h22M11 3v6M21 3v6"/></svg>',
+  photo: '<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="24" height="20" rx="3"/><circle cx="12" cy="13" r="2.5"/><path d="M5 24l7-7 5 5 4-4 7 7"/></svg>',
+  chat: '<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h22v15H14l-6 5v-5H5z"/></svg>'
+};
+let stats = null;
+async function loadStats() { try { stats = await rpc("reunion_stats"); } catch (e) {} }
+function statsBar() {
+  if (!stats) return "";
+  const y = stats.yes || 0, t = stats.think || 0, n = stats.no || 0, all = y + t + n || 1;
+  return `<div class="sbar"><i style="width:${y / all * 100}%;background:var(--orange)"></i><i style="width:${t / all * 100}%;background:#9db5cf"></i><i style="width:${n / all * 100}%;background:#d6dde5"></i></div>
+    <div class="slg"><span><u style="background:var(--orange)"></u>참석 ${y}명</span><span><u style="background:#9db5cf"></u>고민 ${t}명</span><span><u style="background:#d6dde5"></u>어려움 ${n}명</span></div>`;
+}
+async function quick(st) {
+  if (!mine) { pref = st; go("신청"); return; }
+  run(async () => {
+    await rpc("reunion_rsvp", { p_id: receipt.id, p_token: receipt.token, p_name: mine.name, p_oldname: mine.oldname || "", p_contact: mine.contact, p_status: st, p_seasons: mine.seasons || [], p_area: mine.area || "", p_message: mine.message || "", p_consent: true });
+    await Promise.all([loadMine(), loadStats()]); render(); toast("응답을 바꿨어요 ♡");
+  });
 }
 async function loadPhotos() { try { photos = await rpc("reunion_photos"); } catch (e) {} }
 function shrink(file, max, q) {
@@ -150,18 +180,27 @@ function drawWall() {
 function go(p) { page = p; done = false; render(); if (p === "사진첩") loadPhotos().then(() => { if (page === "사진첩") render(); }); window.scrollTo(0, 0); }
 function render() {
   const title = cfg.title || "우리들의 미니홈피";
-  $("#brand").textContent = title; $("#since").textContent = visits ? `TODAY ${visits.today} | TOTAL ${visits.total}` : "SINCE " + cfg.year; document.title = title + " · 동창회";
+  $("#brand").textContent = title; $("#since").textContent = "SINCE " + cfg.year;
+  const vz = $("#vis"); if (visits) { vz.innerHTML = `TODAY <b>${Number(visits.today) || 0}</b> <i>|</i> TOTAL <b>${Number(visits.total) || 0}</b>`; vz.hidden = false; } document.title = title + " · 동창회";
   $("#nav").innerHTML = ["홈", "신청", "친구들", "사진첩", "일정"].map(p => `<button data-p="${p}" class="${p === page ? "active" : ""}">${p === "신청" ? (receipt ? "내 응답" : "신청") : p}</button>`).join("");
   $("#nav").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.p));
   const v = $("#view");
   if (page === "홈") {
     v.innerHTML = `<h1>얘들아, 잘 지내니?</h1>${classroom()}<p class="center muted">그 시절 우리가 함께했던 작은 교실.</p>
     <div class="panel"><h2 style="margin-top:0">${esc(cfg.year)}년, 우리 다시 만나자!</h2>
-      <div class="info"><span>일시</span><span>${esc(cfg.confirmed_date) || "미정"}</span></div>
-      <div class="info"><span>장소</span><span>${esc(cfg.confirmed_place) || "미정"}</span></div>
-      <p>${esc((cfg.title || "").replace(/\s*동창회$/, ""))} · 첫 번째 동창회 참여 의향 조사 중 ♡${receipt ? "<br>응답해 줘서 고마워! 내용은 ‘내 응답’에서 바꿀 수 있어." : ""}</p>
-      <button class="primary" id="goApply">${receipt ? "내 응답 보기" : "동창회 참여 신청"}</button>
-      <button class="wide" id="copyLink">초대 링크 복사</button></div>
+      <p style="margin:6px 0 14px">${esc(schoolName())} · 첫 번째 동창회 참여 의향 조사 중 ♡${receipt ? "<br>응답해 줘서 고마워! 내용은 ‘내 응답’에서 바꿀 수 있어." : ""}</p>
+      <button class="primary" id="goApply" style="margin:0">${receipt ? "내 응답 보기" : "동창회 참여 신청"}</button></div>
+    <div class="tiles">${[["친구들", "friends"], ["일정", "cal"], ["사진첩", "photo"], ["방명록", "chat"]].map(([l, k]) => `<button type="button" data-tile="${l}">${ICON[k]}<span>${l}</span></button>`).join("")}</div>
+    <div class="panel"><h2 style="margin-top:0">동창회 안내</h2>
+      <div class="info"><span>일시</span><span>${esc(cfg.confirmed_date) || "미정 (투표 예정)"}</span></div>
+      <div class="info"><span>장소</span><span>${esc(cfg.confirmed_place) || "미정 (투표 예정)"}</span></div>
+      <div class="info"><span>대상</span><span>${esc(schoolName())} 동창</span></div></div>
+    <div class="panel peach"><h2 style="margin-top:0">참여 의향 조사</h2>
+      <p class="muted" style="margin:0 0 12px">로그인 없이 응답할 수 있어요. 약속이 아니라 참고용이에요.</p>
+      ${statsBar()}
+      ${QUICK.map(([l, st]) => `<button type="button" class="qopt ${mine && mine.status === st ? "on" : ""}" data-q="${st}">${l}</button>`).join("")}</div>
+    <button type="button" class="kakao" id="share">카카오톡으로 공유</button>
+    <span id="gsec"></span>
     <h2>방명록 ${msgs.length ? `<small class="muted">(${msgs.length})</small>` : ""}</h2>
     <form id="gf" class="panel">
       <div class="grow"><input name="gname" required maxlength="20" placeholder="닉네임 또는 실명" aria-label="닉네임 또는 실명"><input name="gpin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="비밀번호 4자리" aria-label="비밀번호 4자리" autocomplete="off"></div>
@@ -176,7 +215,12 @@ function render() {
       run(async () => { const r = await rpc("reunion_guest_post", { p_name: g("gname"), p_message: g("gmsg"), p_pin: g("gpin") }); if (r.id) addMine(r.id); await loadMsgs(); render(); toast("남겨줘서 고마워 ♡"); });
     };
     $("#goApply").onclick = () => go("신청");
-    $("#copyLink").onclick = () => run(async () => { await navigator.clipboard.writeText(location.origin + "/reunion/"); toast("링크를 복사했어요"); });
+    v.querySelectorAll("[data-tile]").forEach(b => b.onclick = () => { const t = b.dataset.tile; if (t === "방명록") $("#gsec").scrollIntoView({ behavior: "smooth" }); else go(t); });
+    v.querySelectorAll("[data-q]").forEach(b => b.onclick = () => quick(b.dataset.q));
+    $("#share").onclick = () => run(async () => {
+      const url = location.origin + "/reunion/", data = { title: cfg.title || "동창회", text: "얘들아, 잘 지내니? " + cfg.year + "년에 우리 다시 만나자 ♡", url };
+      if (navigator.share) { try { await navigator.share(data); } catch (e) {} } else { await navigator.clipboard.writeText(url); toast("링크를 복사했어요. 카톡에 붙여넣어 줘!"); }
+    });
   } else if (page === "신청" && done) {
     const link = location.origin + "/reunion/#edit=" + receipt.id + "." + receipt.token;
     v.innerHTML = `<h1>반가워, ${esc(mine?.name || "")}!</h1><div class="panel center">참여 의향 등록 완료 ♡</div>
@@ -192,7 +236,7 @@ function render() {
     v.innerHTML = `<h1>우리, 다시 만나자!</h1><p class="center muted">오랜만이야, 친구야. 부담 없이 의견을 들려줘 ♡</p>
     ${cfg.notice ? `<div class="panel" style="white-space:pre-wrap">${esc(cfg.notice)}</div>` : ""}
     <form id="f">${field("name", "이름 *", m.name, true)}${field("oldname", "학창 시절 이름 (개명한 경우)", m.oldname)}
-    <label class="field">동창회에 함께할 수 있을까? *</label>${opts(STATUSES, "status", "radio", [m.status])}
+    <label class="field">동창회에 함께할 수 있을까? *</label>${opts(STATUSES, "status", "radio", [m.status || pref])}
     <label class="field">희망 시기 (복수 선택)</label>${opts(SEASONS, "seasons", "checkbox", m.seasons || [])}
     ${field("area", "희망 지역", m.area)}${field("contact", "연락처 *", m.contact, true)}<small class="muted">운영자만 확인합니다.</small>
     <label class="field">친구들에게 한마디</label><small class="muted">여기에 쓴 내용은 이름과 함께 홈 화면에서 모든 친구에게 공개돼요.</small><textarea name="message" rows="3" maxlength="500">${esc(m.message)}</textarea>
@@ -205,7 +249,7 @@ function render() {
       run(async () => {
         const r = await rpc("reunion_rsvp", { p_id: receipt ? receipt.id : null, p_token: receipt ? receipt.token : null, p_name: g("name"), p_oldname: g("oldname"), p_contact: g("contact"), p_status: g("status"), p_seasons: f.getAll("seasons"), p_area: g("area"), p_message: g("message"), p_consent: true });
         await rpc("reunion_set_share", { p_id: r.id, p_token: r.token, p_share: f.get("share") === "on" });
-        saveReceipt({ id: r.id, token: r.token }); await loadMine(); await loadMsgs(); await loadRoster(); done = true; render(); window.scrollTo(0, 0);
+        saveReceipt({ id: r.id, token: r.token }); await loadMine(); await loadMsgs(); await loadRoster(); await loadStats(); done = true; render(); window.scrollTo(0, 0);
       });
     };
   } else if (page === "사진첩") {
@@ -260,7 +304,7 @@ function render() {
   const h = location.hash;
   if (h.startsWith("#edit=")) { const [id, token] = h.slice(6).split("."); if (id && token) { saveReceipt({ id, token }); page = "신청"; history.replaceState(null, "", location.pathname); } }
   try { cfg = await rpc("reunion_config"); } catch (e) { $("#view").innerHTML = '<p class="center muted">불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; return; }
-  await Promise.all([loadMsgs(), loadVisits(), loadRoster()]);
+  await Promise.all([loadMsgs(), loadVisits(), loadRoster(), loadStats()]);
   if (receipt) { await loadMine(); if (!mine && badToken) { receipt = null; try { localStorage.removeItem("reunion_receipt"); } catch (e) {} } }
   render();
 })();
