@@ -17,6 +17,7 @@
 | `/sansa/` `sansa/index.html` | 무드나잇 산사 (상시 서비스, 한 파일). 스님 인사 → 번뇌 목탁 → 스님 한마디 → 연등·기와. ☰ 메뉴로 어디서든 이동 |
 | `/smash/` `smash/index.html` | 박살방 (상시, 한 파일, 광고 없음). 도트 물건 부수기: 키보드·모니터·머그컵 |
 | `/tray/` `tray/` | Silver Tray Studio (상시, 이나님이 만든 원본 디자인 그대로, 광고 없음). 트레이 3종·소품 18종 꾸미기, PNG 저장, 브라우저 자동 저장, `#tray=` 공유 링크 |
+| `/reunion/` `reunion/index.html` | 동창회 참여 신청 (비공개 주소: 사이트 어디에도 링크 없음, sitemap 제외, noindex). 신청·수정 링크·날짜/장소 투표. 서버 없이 RPC `reunion_*`만 호출. 배경음악 버튼(`reunion/player.js`, 기본 꺼짐, `/music/`의 로파이 2곡 재사용). 관리는 `/admin/`의 🎓동창회 탭(통계, 입금 확인, 학교 이름·일정·회비 설정, 엑셀 다운로드). 테이블 `reunion_rsvp/events/votes`(RLS 켜짐, 직접 접근 불가), 관리자 RPC는 `is_admin()` 확인 |
 | `/blog/` | 읽을거리 (애드센스 심사용 글). 현재 2개: manitto, christmas-card |
 | `/privacy.html` `/terms.html` | 개인정보처리방침, 이용약관 (산타 + 성탄맨션 공통) |
 | `/auth-test.html` | 로그인 테스트용 (검색 차단) |
