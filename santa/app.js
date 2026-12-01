@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 산타의 선물가게 — 실제 서비스 */
 const SUPABASE_URL = "https://gbmlkyfguktjtroczqfw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_RO92ntdlSM5_Urctc5FD9w_4OHcZQzf";

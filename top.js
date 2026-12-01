@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 맨 위로 버튼: 화면 한 번 반쯤 내려가면 오른쪽 아래에 나타나요 */
 (function () {
   var b = document.createElement("button");
