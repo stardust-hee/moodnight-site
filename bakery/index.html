@@ -101,7 +101,17 @@ button{font:inherit;color:inherit}
 .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--cream);transition:transform .2s}
 .toggle[aria-pressed="true"] i{background:var(--lamp)}
 .toggle[aria-pressed="true"] i::after{transform:translateX(18px)}
-.nav{display:flex;gap:8px;margin-top:12px}
+.nav{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;z-index:20;padding:10px 0 max(10px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(21,26,46,0),var(--night) 28%)}
+.pin{position:sticky;top:0;z-index:20;background:var(--night);padding:6px 0 0;margin-top:-4px}
+.pin .stage-wrap{border-radius:18px}
+.pin .stage{width:min(100%,calc(26vh*360/340));margin:0 auto}
+.pin .tabs{margin:8px 0 6px}
+.pin .tabs button{padding:8px 2px}
+.msg.err{font-weight:700;margin-top:10px}
+.hero p{display:none}
+.hero{margin:0 0 6px}
+.hero h1{font-size:clamp(1.25rem,5.5vw,1.6rem)}
+@media (min-height:900px){.pin .stage{width:min(100%,calc(30vh*360/340))}}
 .nav .btn{flex:1;padding:14px}
 .msg{min-height:1.3em;margin:8px 0 0;text-align:center;font-size:.88rem;color:var(--lamp)}
 .note{font-size:.78rem;color:var(--cream-soft);line-height:1.6;margin:0}
@@ -182,6 +192,7 @@ button{font:inherit;color:inherit}
       <h1>친구에게 <em>한밤의 빵</em>을<br>배달해 볼까요?</h1>
       <p>골라서 꾸미고, 편지를 넣어 링크로 보내요.</p>
     </div>
+    <div class="pin" id="pin">
     <div class="stage-wrap">
       <svg class="stage" id="stage" viewBox="0 0 360 340" role="img" aria-label="꾸미고 있는 빵"></svg>
       <div class="hint" id="hint" hidden></div>
@@ -192,6 +203,7 @@ button{font:inherit;color:inherit}
       <button role="tab" aria-selected="false" data-step="1">② 토핑</button>
       <button role="tab" aria-selected="false" data-step="2">③ 초·문구</button>
       <button role="tab" aria-selected="false" data-step="3">④ 편지</button>
+    </div>
     </div>
 
     <div class="panel" data-panel="0">
@@ -235,11 +247,11 @@ button{font:inherit;color:inherit}
       <h2>포장 상자 색</h2>
       <div class="swatches" id="boxes"></div>
       <button class="btn main big" type="button" id="bake">🔥 굽고 배달 링크 만들기</button>
+      <p class="msg err" id="eMsg" role="status" aria-live="polite"></p>
       <p class="note">편지는 링크를 받은 사람만 볼 수 있어요. 받는 사람 이름은 카톡 미리보기 제목에 들어가요.</p>
     </div>
 
-    <div class="nav"><button class="btn" type="button" id="prev">이전</button><button class="btn main" type="button" id="next">다음</button></div>
-    <p class="msg" id="eMsg" role="status" aria-live="polite"></p>
+    <div class="nav" id="nav"><button class="btn" type="button" id="prev">이전</button><button class="btn main" type="button" id="next">다음</button></div>
   </section>
 
   <!-- 링크 완성 -->
@@ -534,9 +546,10 @@ $("earToggle").onclick=function(){st.ears=!st.ears;renderToggles();render();};
 $("letter").oninput=function(){$("lCount").textContent=this.value.length;};
 function setStep(n){step=n;document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",+b.dataset.step===n)});document.querySelectorAll("[data-panel]").forEach(function(p){p.hidden=+p.dataset.panel!==n});
  $("prev").hidden=n===0;$("next").hidden=n===3;stage.classList.toggle("placing",n===1);if(n===1)hint("토핑을 고르고 빵 위를 톡!");$("eMsg").textContent="";}
-document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){setStep(+b.dataset.step)}});
-$("prev").onclick=function(){setStep(Math.max(0,step-1));window.scrollTo({top:0,behavior:"smooth"});};
-$("next").onclick=function(){setStep(Math.min(3,step+1));window.scrollTo({top:0,behavior:"smooth"});};
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){setStep(+b.dataset.step);toPin();}});
+function toPin(){var r=$("pin").getBoundingClientRect();if(r.top>2||r.top<-2)window.scrollTo({top:Math.max(0,window.scrollY+r.top-(r.top>0?0:0)),behavior:"smooth"});}
+$("prev").onclick=function(){setStep(Math.max(0,step-1));toPin();};
+$("next").onclick=function(){setStep(Math.min(3,step+1));toPin();};
 function device(){try{var d=localStorage.getItem("mn_device");if(d&&/^[a-z0-9]{16,40}$/.test(d))return d;}catch(e){}return null;}
 $("bake").onclick=function(){var to=$("toName").value.trim(),fr=$("fromName").value.trim(),msg=$("letter").value.trim(),m=$("eMsg");
  if(!to){m.textContent="받는 사람 이름을 적어 주세요.";$("toName").focus();return;}
