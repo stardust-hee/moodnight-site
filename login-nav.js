@@ -6,7 +6,7 @@
   const sb = supabase.createClient("https://gbmlkyfguktjtroczqfw.supabase.co", "sb_publishable_RO92ntdlSM5_Urctc5FD9w_4OHcZQzf", { auth: { autoRefreshToken: false, detectSessionInUrl: false } });
   const inSanta = /^\/santa\b/.test(location.pathname), back = location.origin + (inSanta ? "/santa/" : "/mansion/");
   const css = document.createElement("style");
-  css.textContent = `.site-nav{position:relative}.mn-login-btn{order:2;margin-left:auto!important;font-weight:700}.mn-login-btn+.lang-btn{margin-left:0!important}
+  css.textContent = `.site-nav{position:relative}.mn-login-btn{order:2;margin-left:auto!important;font-weight:700}.mn-login-btn+.lang-btn{margin-left:0!important}.mn-fb-btn{order:2;margin-left:auto!important}.mn-fb-btn+.mn-login-btn{margin-left:0!important}
 .mn-login-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:210px;display:grid;gap:6px;padding:10px;background:var(--night2,var(--cream,#fff));color:var(--snow,var(--ink,#222));box-shadow:0 0 0 2px var(--edge,var(--line,#999)),4px 4px 0 rgba(0,0,0,.35);font-size:.85rem}
 .mn-login-pop[hidden]{display:none}.mn-login-pop p{margin:0 0 2px;opacity:.85;line-height:1.5}
 .mn-login-pop button,.mn-login-pop a{display:block;text-align:center;font:inherit;font-weight:700;padding:8px 10px;border:0;cursor:pointer;text-decoration:none;background:var(--amber,#F6A94A);color:#2A1608}
@@ -17,6 +17,12 @@
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "lang-btn mn-login-btn"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
     const pop = document.createElement("div"); pop.className = "mn-login-pop"; pop.hidden = true;
     const lang = nav.querySelector(".lang-btn"); nav.insertBefore(btn, lang && lang !== btn ? lang : null); nav.appendChild(pop);
+    // 의견함 버튼: 페이지 맨 아래까지 안 내려가도 의견을 남길 수 있게 로그인 버튼 옆에 둬요
+    {
+      const fb = document.createElement("button"); fb.type = "button"; fb.className = "lang-btn mn-fb-btn"; fb.textContent = T("💌 의견", "💌 Feedback"); fb.setAttribute("aria-haspopup", "dialog");
+      fb.onclick = () => { if (window.mnFeedback) window.mnFeedback.open(); };
+      nav.insertBefore(fb, btn);
+    }
     const open = v => { pop.hidden = !v; btn.setAttribute("aria-expanded", String(v)); };
     btn.onclick = e => { e.stopPropagation(); open(pop.hidden); };
     document.addEventListener("click", e => { if (!pop.contains(e.target) && e.target !== btn) open(false); });
