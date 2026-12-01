@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 무드나잇 캐롤 버튼: 곡 랜덤 재생 (기본은 켜짐: 바로 재생을 시도하고, 브라우저가 막으면 화면을 처음 누르는 순간 재생. 끄면 다음에도 꺼진 채로)
  * 음원: Pixabay (Pixabay Content License, 상업적 이용 가능, 출처 표시 불필요)
  *  - snowy-window-lofi: Turning_Pages (455028) / christmas-lofi-chill-beat: Aventure (439850)

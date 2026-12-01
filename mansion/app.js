@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 성탄맨션 — 실제 서비스
  * /mansion/        맨션 주인 (로그인, 만들기, 관리)
  * /mansion/r/코드  친구 (로그인 없이 입주, 벽보)

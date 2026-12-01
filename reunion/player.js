@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 동창회 페이지 음악 버튼: 잔잔한 로파이 2곡 반복. 기본은 꺼짐 (소리 놀람 방지), 켜면 다음 방문에도 유지.
  * 음원은 사이트에 이미 있는 Pixabay 곡 (Pixabay Content License, 상업적 이용 가능, 출처 표시 불필요)
  *  - /music/snowy-window-lofi.mp3: Turning_Pages (455028)

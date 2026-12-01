@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 무드나잇 언어 (한국어 / English) — 선물가게, 성탄맨션 공통
  * 고르는 순서: 주소의 ?lang=en|ko → 지난번에 고른 언어(localStorage mn_lang) → 브라우저 언어(한국어면 ko, 아니면 en)
  * 페이지 코드에서는 L("한국어", "English")처럼 두 문장을 나란히 써요.
