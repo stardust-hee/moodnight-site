@@ -139,6 +139,39 @@ function membersHTML() {
 const AV_KO = { old: "병맛 남", oldgirl: "병맛 여", new: "포근 소년", girl: "포근 소녀" }, POSE_KO = { stand: "서 있기", sit: "앉기", manse: "만세", lie: "눕기", back: "뒷모습" }, LIGHT_KO = { amber: "호박빛", candle: "촛불빛", rose: "장밋빛", leaf: "풀빛", moon: "달빛" };
 const FLY_KO = { fl_jjajang: "짜장면", fl_chicken: "치킨", fl_key: "열쇠", fl_aircon: "에어컨", fl_move: "이사", fl_pizza: "피자" };
 const STOP = new Set(["그리고", "그래서", "진짜", "너무", "정말", "완전", "제발", "이거", "저거", "나도", "우리", "하는", "있는", "없는", "해요", "합니다", "하자", "했다", "같아", "그냥", "ㅋㅋ", "ㅎㅎ"]);
+const ITEM_KO = { socks: "크리스마스 수면양말", hotpack: "핫팩 한 박스", mug: "크리스마스 머그컵", lipbalm: "립밤 세트", keyring: "붕어빵 키링", moodlight: "무드등", blanket: "극세사 담요", candle: "향초", tumbler: "텀블러", handcream: "핸드크림 세트", humidifier: "미니 가습기", speaker: "블루투스 스피커", warmer: "충전식 손난로", charger: "무선 충전기", lego: "레고 크리스마스 세트", drip: "홈카페 드립 세트", instax: "인스탁스 미니", earbuds: "무선 이어폰", heatpad: "전기요", perfume: "향수", ps5: "플레이스테이션 5", switch2: "닌텐도 스위치 2", airpods: "에어팟 프로", ipad: "아이패드", dyson: "다이슨 헤어드라이어", tangerine: "귤 한 박스", cocoa: "핫초코 한 잔", mitten: "털장갑", letter: "행운 편지", globe: "스노우볼", ticket: "영화 데이트권" };
+const WRAP_KO = { red: "산타 레드", green: "전나무 체크", navy: "한밤 별빛", gold: "금빛 줄무늬", snow: "눈송이" };
+function santaPulseHTML() {
+  const m = S.santaPulse; if (!m) return `<section class="win"><h2>선물가게 이야기·인기.exe</h2><div class="body"><p class="msg">선물가게 이야기·인기 기록을 불러오지 못했어요.</p></div></section>`;
+  const t = m.today || {}, w = m.week || {};
+  const words = (m.words || []).filter(x => !STOP.has(x.w)).slice(0, 16);
+  const bars = (arr, key, label, unit) => { const mx = arr.length ? Math.max(...arr.map(x => x.n)) : 1; return arr.map(x => `<div style="display:grid;grid-template-columns:9em 1fr 4em;gap:6px;align-items:center"><span>${esc(label[x[key]] || x[key])}</span><span style="background:var(--edge);height:10px"><span style="display:block;height:100%;width:${Math.max(3, Math.round(x.n / mx * 100))}%;background:var(--amber)"></span></span><b>${n(x.n)}${unit || ""}</b></div>`).join("") || "<p class='msg'>아직 없어요</p>"; };
+  const hr = m.hourly || {}, hmax = Math.max(1, ...Object.values(hr).map(Number));
+  const hours = Array.from({ length: 24 }, (_, h) => { const v = Number(hr[h] || 0); return `<div title="${h}시 ${v}개" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0"><span style="width:100%;height:${Math.max(2, Math.round(v / hmax * 64))}px;background:var(--amber);opacity:${v ? 1 : .25}"></span><small style="font-size:9px">${h % 3 === 0 ? h : ""}</small></div>`; }).join("");
+  const d = (m.daily || []).slice(-7).reverse();
+  return `
+  <section class="win"><h2>선물가게 이야기·인기.exe</h2><div class="body">
+    <div class="grid">
+      ${card("오늘 새 가게", n(t.rooms), `7일 ${n(w.rooms)}`)}
+      ${card("오늘 맡겨진 선물", n(t.gifts), `7일 ${n(w.gifts)}`)}
+      ${card("선물 받은 가게", n(m.rooms_with_gift), `전체 ${n(S.rooms)}곳 중`)}
+    </div>
+    <h3 style="margin:14px 0 4px">요즘 편지에 자주 나온 말</h3>
+    <p>${words.length ? words.map(x => `<span class="pill" style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;background:var(--edge)">${esc(x.w)} <small>${x.n}</small></span>`).join("") : "<span class='msg'>세 번 이상 나온 말이 아직 없어요</span>"}</p>
+    <small>최근 선물 400개에서 단어만 셌어요. 편지 글과 보낸 사람은 이곳에 보이지 않아요.</small>
+    <h3 style="margin:14px 0 4px">몇 시에 보낼까 (최근 7일, 한국 시간)</h3>
+    <div style="display:flex;gap:2px;align-items:flex-end;height:84px">${hours}</div>
+    <h3 style="margin:14px 0 4px">최근 7일</h3>
+    <div class="tbl"><table style="min-width:0"><thead><tr><th>날짜</th><th>새 가게</th><th>맡겨진 선물</th></tr></thead><tbody>${d.map(r => `<tr><td>${esc(r.d)}</td>${["rooms", "gifts"].map(k => `<td class="${r[k] ? "" : "z"}">${n(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  </div></section>
+  <section class="win"><h2>선물가게 인기.exe</h2><div class="body">
+    <h3 style="margin:0 0 4px">많이 고른 선물 (맡겨진 횟수)</h3><div style="display:grid;gap:4px">${bars(m.items || [], "item", ITEM_KO, "개")}</div>
+    <h3 style="margin:14px 0 4px">포장지</h3><div style="display:grid;gap:4px">${bars(m.wraps || [], "wrap", WRAP_KO, "개")}</div>
+    <h3 style="margin:14px 0 4px">선물이 많이 온 가게 (7일)</h3>
+    <div class="tbl"><table style="min-width:0"><thead><tr><th>가게</th><th>받은 선물</th></tr></thead><tbody>${(m.hot_shops || []).map(h => `<tr><td>${esc(h.shop)}</td><td>${n(h.gifts)}</td></tr>`).join("") || "<tr><td colspan=2 class='msg'>아직 없어요</td></tr>"}</tbody></table></div>
+    <small>누가 보냈는지, 누가 다녀갔는지는 이곳에도 보이지 않아요. 종류와 횟수만 모아요.</small>
+  </div></section>`;
+}
 function pulseHTML() {
   const m = S.pulse; if (!m) return `<section class="win"><h2>성탄맨션 이야기·인기.exe</h2><div class="body"><p class="msg">이야기·인기 기록을 불러오지 못했어요.</p></div></section>`;
   const nm = t => { try { return (window.MNRoom && MNRoom.nm(t)) || t; } catch (e) { return t; } };
@@ -444,7 +477,7 @@ function bindReunion() {
 }
 // 크롬 탭처럼: 섹션 제목으로 어느 탭에 둘지 정해요
 const TABS = [["home", "🌙", "전체"], ["members", "👤", "회원"], ["santa", "🎁", "선물가게"], ["mansion", "🏠", "성탄맨션"], ["sansa", "🏮", "산사"], ["smash", "🔨", "박살방"], ["tray", "🍽️", "실버 트레이"], ["reunion", "🎓", "동창회"], ["report", "🚩", "신고"], ["feedback", "💌", "의견함"]];
-const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["성탄맨션", "mansion"], ["무드나잇 산사", "sansa"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["동창회", "reunion"], ["의견함", "feedback"]];
+const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["선물가게", "santa"], ["성탄맨션", "mansion"], ["무드나잇 산사", "sansa"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["동창회", "reunion"], ["의견함", "feedback"]];
 let tab = (() => { try { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) return h; return localStorage.getItem("mn_admin_tab") || "home"; } catch (e) { return "home"; } })();
 if (!TABS.some(t => t[0] === tab)) tab = "home";
 function applyTabs() {
@@ -481,6 +514,7 @@ function render() {
     ${card("맡겨진 선물", n(s.gifts), `가게당 ${s.rooms ? (s.gifts / s.rooms).toFixed(1) : 0}개 · 숨김 ${n(s.gifts_hidden)}`)}
     ${card("열어본 선물", n(s.gifts_opened), `맞힌 선물 ${n(s.gifts_right)} (${pct(s.gifts_right, s.gifts_opened)})`)}
   </div></div></section>
+  ${santaPulseHTML()}
   <section class="win"><h2>성탄맨션.exe</h2><div class="body"><div class="grid">
     ${card("맨션", n(s.mansions))}
     ${card("입주자", n(s.residents), `맨션당 ${s.mansions ? (s.residents / s.mansions).toFixed(1) : 0}집`)}
@@ -523,6 +557,7 @@ async function load() {
   if (error) { $("#dash").hidden = true; $("#loginBox").hidden = false; $("#loginErr").textContent = (error.message || "").includes("forbidden") ? "이 계정은 관리자가 아니에요. 다른 계정으로 로그인해 주세요." : "불러오지 못했어요. 잠시 후 다시 시도해 주세요."; $("#logout").hidden = false; return; }
   try { const r = await sb.rpc("admin_ads"); data.ads = r.data || []; } catch (e) { data.ads = []; }
   try { const r = await sb.rpc("admin_members"); data.members = r.error ? null : r.data; } catch (e) { data.members = null; }
+  try { const r = await sb.rpc("admin_santa_pulse"); data.santaPulse = r.error ? null : r.data; } catch (e) { data.santaPulse = null; }
   try { const r = await sb.rpc("admin_mansion_pulse"); data.pulse = r.error ? null : r.data; } catch (e) { data.pulse = null; }
   try { const r = await sb.rpc("admin_mind_stats"); data.mind = r.error ? null : r.data; } catch (e) { data.mind = null; }
   try { const r = await sb.rpc("admin_sansa_reports"); data.sansaQueue = r.error ? null : r.data; } catch (e) { data.sansaQueue = null; }
