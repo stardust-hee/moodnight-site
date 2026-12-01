@@ -101,18 +101,18 @@ button{font:inherit;color:inherit}
 .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--cream);transition:transform .2s}
 .toggle[aria-pressed="true"] i{background:var(--lamp)}
 .toggle[aria-pressed="true"] i::after{transform:translateX(18px)}
-.nav{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;z-index:20;padding:10px 0 max(10px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(21,26,46,0),var(--night) 28%)}
+.nav{display:flex;gap:8px;margin-top:8px;position:sticky;bottom:0;z-index:20;padding:8px 0 max(8px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(21,26,46,0),var(--night) 28%)}
 .pin{position:sticky;top:0;z-index:20;background:var(--night);padding:6px 0 0;margin-top:-4px}
 .pin .stage-wrap{border-radius:18px}
-.pin .stage{width:min(100%,calc(26vh*360/340));margin:0 auto}
+.pin .stage{width:min(100%,calc(21vh*360/340));margin:0 auto}
 .pin .tabs{margin:8px 0 6px}
-.pin .tabs button{padding:8px 2px}
+.pin .tabs button{padding:6px 2px;font-size:.85rem}
 .msg.err{font-weight:700;margin-top:10px}
 .hero p{display:none}
 .hero{margin:0 0 6px}
-.hero h1{font-size:clamp(1.25rem,5.5vw,1.6rem)}
-@media (min-height:900px){.pin .stage{width:min(100%,calc(30vh*360/340))}}
-.nav .btn{flex:1;padding:14px}
+.hero h1{font-size:1.05rem;line-height:1.3}.hero h1 br{display:none}
+@media (min-height:900px){.pin .stage{width:min(100%,calc(26vh*360/340))}}
+.nav .btn{flex:1;padding:11px}
 .msg{min-height:1.3em;margin:8px 0 0;text-align:center;font-size:.88rem;color:var(--lamp)}
 .note{font-size:.78rem;color:var(--cream-soft);line-height:1.6;margin:0}
 
