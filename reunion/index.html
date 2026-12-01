@@ -68,7 +68,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const lines = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
 const won = n => Number(n || 0).toLocaleString("ko-KR") + "원";
-let cfg = null, page = "홈", receipt = null, mine = null, done = false, badToken = false;
+let msgs = [], cfg = null, page = "홈", receipt = null, mine = null, done = false, badToken = false;
 
 async function rpc(fn, args) {
   const r = await fetch(RPC + fn, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
@@ -79,6 +79,7 @@ async function rpc(fn, args) {
 let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
 async function run(fn) { try { await fn(); } catch (e) { toast(e.message); } }
 function saveReceipt(r) { receipt = r; try { localStorage.setItem("reunion_receipt", JSON.stringify(r)); } catch (e) {} }
+async function loadMsgs() { try { msgs = await rpc("reunion_messages"); } catch (e) {} }
 async function loadMine() { mine = null; badToken = false; if (!receipt) return; try { mine = await rpc("reunion_my", { p_id: receipt.id, p_token: receipt.token }); } catch (e) { badToken = e.message === ERR.bad_token; } }
 
 function classroom() {
@@ -106,7 +107,9 @@ function render() {
       <div class="info"><span>장소</span><span>${esc(cfg.confirmed_place) || "미정"}</span></div>
       <p>${receipt ? "응답해 줘서 고마워 ♡ 내용은 ‘내 응답’에서 바꿀 수 있어." : "첫 번째 동창회 참여 의향 조사 중 ♡"}</p>
       <button class="primary" id="goApply">${receipt ? "내 응답 보기" : "동창회 참여 신청"}</button>
-      <button class="wide" id="copyLink">초대 링크 복사</button></div>`;
+      <button class="wide" id="copyLink">초대 링크 복사</button></div>
+    <h2>친구들의 한마디 ${msgs.length ? `<small class="muted">(${msgs.length})</small>` : ""}</h2>
+    ${msgs.length ? msgs.map(x => `<div class="panel" style="margin:10px 0"><b>${esc(x.name)}</b><div style="white-space:pre-wrap;margin-top:6px">${esc(x.message)}</div></div>`).join("") : '<p class="muted center">아직 남긴 한마디가 없어요. 첫 번째로 남겨볼래?</p>'}`;
     $("#goApply").onclick = () => go("신청");
     $("#copyLink").onclick = () => run(async () => { await navigator.clipboard.writeText(location.origin + "/reunion/"); toast("링크를 복사했어요"); });
   } else if (page === "신청" && done) {
@@ -127,15 +130,15 @@ function render() {
     <label class="field">동창회에 함께할 수 있을까? *</label>${opts(STATUSES, "status", "radio", [m.status])}
     <label class="field">희망 시기 (복수 선택)</label>${opts(SEASONS, "seasons", "checkbox", m.seasons || [])}
     ${field("area", "희망 지역", m.area)}${field("contact", "연락처 *", m.contact, true)}<small class="muted">운영자만 확인합니다.</small>
-    <label class="field">친구들에게 한마디</label><textarea name="message" rows="3" maxlength="500">${esc(m.message)}</textarea>
-    <p><label><input type="checkbox" name="consent" required> 이름·연락처 및 응답을 동창회 일정 안내와 운영에 이용하는 데 동의합니다. 보유 기간: 해당 행사 종료 후 1년 이내 삭제 예정. 동의하지 않으면 온라인 신청이 제한됩니다.</label></p>
+    <label class="field">친구들에게 한마디</label><small class="muted">여기에 쓴 내용은 이름과 함께 홈 화면에서 모든 친구에게 공개돼요.</small><textarea name="message" rows="3" maxlength="500">${esc(m.message)}</textarea>
+    <p><label><input type="checkbox" name="consent" required> 이름·연락처 및 응답을 동창회 일정 안내와 운영에 이용하고, ‘친구들에게 한마디’는 이름과 함께 다른 친구들에게 공개되는 데 동의합니다. 보유 기간: 해당 행사 종료 후 1년 이내 삭제 예정. 동의하지 않으면 온라인 신청이 제한됩니다.</label></p>
     <button class="primary">${receipt ? "수정 저장" : "나도 함께할래 ♡"}</button></form>`;
     $("#f").onsubmit = e => {
       e.preventDefault();
       const f = new FormData(e.target), g = k => (f.get(k) || "").toString();
       run(async () => {
         const r = await rpc("reunion_rsvp", { p_id: receipt ? receipt.id : null, p_token: receipt ? receipt.token : null, p_name: g("name"), p_oldname: g("oldname"), p_contact: g("contact"), p_status: g("status"), p_seasons: f.getAll("seasons"), p_area: g("area"), p_message: g("message"), p_consent: true });
-        saveReceipt({ id: r.id, token: r.token }); await loadMine(); done = true; render(); window.scrollTo(0, 0);
+        saveReceipt({ id: r.id, token: r.token }); await loadMine(); await loadMsgs(); done = true; render(); window.scrollTo(0, 0);
       });
     };
   } else {
@@ -164,6 +167,7 @@ function render() {
   const h = location.hash;
   if (h.startsWith("#edit=")) { const [id, token] = h.slice(6).split("."); if (id && token) { saveReceipt({ id, token }); page = "신청"; history.replaceState(null, "", location.pathname); } }
   try { cfg = await rpc("reunion_config"); } catch (e) { $("#view").innerHTML = '<p class="center muted">불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; return; }
+  await loadMsgs();
   if (receipt) { await loadMine(); if (!mine && badToken) { receipt = null; try { localStorage.removeItem("reunion_receipt"); } catch (e) {} } }
   render();
 })();
