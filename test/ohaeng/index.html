@@ -28,6 +28,8 @@
 .oh{padding-block:28px 40px}
 .oh [hidden]{display:none!important}
 .oh .narrow{max-width:640px}
+.oh-cover{width:min(100%,330px);height:auto;border-radius:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.oh-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .oh-hero{text-align:center;display:grid;gap:16px;justify-items:center;padding-block:24px 8px}
 .oh-kicker{margin:0;font-size:.75rem;letter-spacing:.18em;color:var(--lamp)}
 .oh h1{margin:0;font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.25;text-wrap:balance}
@@ -129,7 +131,8 @@
 <main class="oh" id="oh">
   <section class="oh-hero wrap narrow" id="ohIntro">
     <p class="oh-kicker">MOODNIGHT TEST · 01</p>
-    <h1>나의 겨울밤 기운은?<br><span>오행 심리테스트</span></h1>
+    <img class="oh-cover" src="/test/thumb/ohaeng.jpg" alt="나의 겨울밤 기운은? 오행 심리테스트" width="800" height="1000" decoding="async">
+    <h1 class="oh-vh">나의 겨울밤 기운은?<br><span>오행 심리테스트</span></h1>
     <p class="oh-lead">나무, 불, 흙, 쇠, 물. 옛사람들은 세상의 기운을 다섯 가지로 나눴어요. 질문 10개에 답하면 지금 내 마음에 가장 가까운 기운과 겨울밤 캐릭터를 알려 드려요.</p>
     <div class="oh-invite" id="ohInvite" hidden></div>
     <div class="oh-elems" aria-hidden="true"><span style="--c:#5FAF6B">🦌</span><span style="--c:#E8643C">🦊</span><span style="--c:#C69A55">🐻</span><span style="--c:#9AA3AE">🐱</span><span style="--c:#4C7BD0">🦦</span></div>
