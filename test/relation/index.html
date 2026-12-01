@@ -56,6 +56,9 @@
 .oh-back{justify-self:start;border:0;background:none;color:var(--cream-soft);font:inherit;font-size:.9rem;cursor:pointer;padding:6px 0}
 .oh-back[disabled]{visibility:hidden}
 .oh-result{display:grid;gap:16px;padding-block:12px}
+.oh-card.poster{padding:12px;gap:14px}
+.oh-poster{display:block;width:100%;height:auto;border-radius:16px;background:#fff}
+.oh-card.poster .oh-sub{margin:0 4px 4px}
 .oh-card{background:var(--b);color:#2A2420;border-radius:24px;padding:26px 22px;display:grid;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);border:3px solid var(--c)}
 .oh-card .top{text-align:center;display:grid;gap:6px;justify-items:center}
 .oh-card .ico{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;font-size:3.4rem;background:#fff;border:4px solid var(--c)}
@@ -220,7 +223,11 @@ function section(parent,title,content){var d=el("div");d.appendChild(el("h3",nul
 function result(){var t=typeOf(cur.primary),s=typeOf(cur.secondary),c=$("rlCard");c.textContent="";
  c.style.setProperty("--c",t.color);c.style.setProperty("--d",t.deep);c.style.setProperty("--b",t.bg);
  var top=el("div","top"),ico=el("div","ico",t.emoji);ico.setAttribute("aria-hidden","true");top.append(ico,el("div","el",shared?"공유받은 결과 · 대표 관계 유형":"나의 대표 관계 유형"),el("h2",null,t.name),el("p","tag",t.tagline));
- c.append(top,el("p","desc",t.style));
+ top.hidden=true;var dsc=el("p","desc",t.style);dsc.hidden=true;c.className="oh-card poster";
+ var img=el("img","oh-poster");img.width=1000;img.height=1250;img.alt="인간관계 성향 결과: "+t.name+" — "+t.tagline;img.decoding="async";
+ img.onerror=function(){img.remove();top.hidden=false;dsc.hidden=false;c.className="oh-card";};
+ img.src="/test/relation/img/"+t.id+".jpg";
+ c.append(img,top,dsc);
  var sub=el("div","oh-sub");sub.appendChild(el("b",null,"보조 유형 · "));sub.appendChild(document.createTextNode(s.emoji+" "+s.name+" — "+s.tagline));c.appendChild(sub);
  var bars=$("rlBars");bars.textContent="";
  T.dimensions.forEach(function(d){var p=Math.round(cur.pct[d.id]),row=el("div","oh-bar-row"),nm=el("div","nm"),l=el("div",null,d.name),v=el("span",null,p+"점 · "+levelText(p));nm.append(l,v);
@@ -248,7 +255,7 @@ $("rlShare").onclick=function(){if(shared){$("rlRetry").onclick();return;}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function fit(g,t,max){while(g.measureText(t).width>max&&t.length>2)t=t.slice(0,-2)+"…";return t;}
 function wrapText(g,t,x,y,max,lh){var chars=t.split(""),line="",ys=y;chars.forEach(function(ch){var tt=line+ch;if(g.measureText(tt).width>max&&line){g.fillText(line,x,ys);ys+=lh;line=ch;}else line=tt;});g.fillText(line,x,ys);return ys;}
-$("rlSave").onclick=function(){var t=typeOf(cur.primary),s=typeOf(cur.secondary),W=1080,H=1600,cv=document.createElement("canvas");cv.width=W;cv.height=H;var g=cv.getContext("2d");
+var saveCanvas=function(){var t=typeOf(cur.primary),s=typeOf(cur.secondary),W=1080,H=1600,cv=document.createElement("canvas");cv.width=W;cv.height=H;var g=cv.getContext("2d");
  var F="'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
  g.fillStyle="#151A2E";g.fillRect(0,0,W,H);g.fillStyle=t.bg;rr(g,60,60,W-120,H-120,48);g.fill();g.lineWidth=10;g.strokeStyle=t.color;g.stroke();
  g.fillStyle="#fff";g.beginPath();g.arc(W/2,270,120,0,Math.PI*2);g.fill();g.stroke();g.textAlign="center";g.textBaseline="middle";g.font="130px "+F;g.fillText(t.emoji,W/2,280);
@@ -259,6 +266,8 @@ $("rlSave").onclick=function(){var t=typeOf(cur.primary),s=typeOf(cur.secondary)
   g.fillStyle="rgba(0,0,0,.12)";rr(g,130,y+24,W-260,18,9);g.fill();g.fillStyle=t.color;if(p>0){rr(g,130,y+24,Math.max(18,(W-260)*p/100),18,9);g.fill();}y+=96;});
  g.textAlign="center";g.fillStyle="#7a6f66";g.font="500 28px "+F;g.fillText("검증된 심리검사가 아닌 자기 탐색용 테스트예요",W/2,H-150);g.fillText("moodnight.co.kr/test · 무드나잇 심리테스트",W/2,H-105);
  cv.toBlob(function(bl){var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="moodnight-relation-"+cur.primary+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);$("rlMsg").textContent="이미지를 저장했어요.";},"image/png");};
+$("rlSave").onclick=function(){var t=typeOf(cur.primary);track("act","relation_save");
+ fetch("/test/relation/img/"+t.id+".jpg").then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="moodnight-relation-"+t.id+".jpg";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);$("rlMsg").textContent="결과 이미지를 저장했어요.";}).catch(saveCanvas);};
 /* 공유 링크로 들어온 경우 결과 바로 보기 */
 var pm=/^\/test\/relation\/s\/([^\/]+)\/?$/.exec(location.pathname),rp=new URLSearchParams(location.search).get("r")||(pm&&decodeURIComponent(pm[1])),dec=rp&&E.decode(rp);
 if(dec&&dec.version===1){load().then(function(){cur=E.fromRaw(T,dec.raw);shared=true;var t=typeOf(cur.primary),inv=$("rlInvite");inv.hidden=false;inv.textContent="";var b=document.createElement("b");b.textContent="친구가 공유한 결과예요: "+t.emoji+" "+t.name;inv.append(b,document.createTextNode(" — 나도 해 보고 어떤 유형인지 비교해 봐요!"));result();},function(){});}
