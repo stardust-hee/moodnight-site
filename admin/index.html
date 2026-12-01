@@ -277,6 +277,12 @@ function reunionHTML() {
         <button type="button" class="btn ghost" data-rdel="${esc(r.id)}" data-rname="${esc(r.name)}">삭제</button></div>
     </div>`).join("") || '<p class="msg">해당하는 신청자가 없어요.</p>'}</div>
   </div></section>
+  <section class="win"><h2>동창회 방명록.exe</h2><div class="body">
+    <p class="msg" style="margin:0">방명록에 바로 남긴 글 ${n((S.reunionGuest || []).length)}개 · 신청하면서 쓴 한마디는 위 신청자 목록에 있어요</p>
+    <div class="rep">${(S.reunionGuest || []).map(g => `<div><b>${esc(g.name)}</b> <small>${esc(rDate(g.at))}</small>
+      <small>${esc(g.message)}</small>
+      <div class="rrow"><button type="button" class="btn ghost" data-gdel="${esc(g.id)}" data-gname="${esc(g.name)}">삭제</button></div></div>`).join("") || '<p class="msg">아직 방명록 글이 없어요.</p>'}</div>
+  </div></section>
   <section class="win"><h2>동창회 설정.exe</h2><div class="body">
     <form id="rForm" class="rf">
       <label>학교 이름 (신청 페이지 맨 위에 보여요)</label><input name="title" value="${esc(ev.title)}" maxlength="80">
@@ -295,6 +301,8 @@ function reunionHTML() {
 async function loadReunion() {
   const r = await sb.rpc("reunion_admin_data");
   S.reunion = r.error ? null : r.data;
+  const g = await sb.rpc("reunion_admin_guestbook");
+  S.reunionGuest = g.error ? [] : (g.data || []);
 }
 function loadXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
@@ -344,6 +352,13 @@ function bindReunion() {
     if (!confirm(`${b.dataset.rname}님의 신청을 삭제할까요? 되돌릴 수 없어요.`)) return;
     b.disabled = true;
     const { error } = await sb.rpc("reunion_admin_delete", { p_id: b.dataset.rdel });
+    if (error) { b.disabled = false; setStatus("삭제하지 못했어요. 다시 해 주세요."); return; }
+    await refresh();
+  });
+  document.querySelectorAll("[data-gdel]").forEach(b => b.onclick = async () => {
+    if (!confirm(`${b.dataset.gname}님의 방명록 글을 삭제할까요? 되돌릴 수 없어요.`)) return;
+    b.disabled = true;
+    const { error } = await sb.rpc("reunion_admin_guest_delete", { p_id: b.dataset.gdel });
     if (error) { b.disabled = false; setStatus("삭제하지 못했어요. 다시 해 주세요."); return; }
     await refresh();
   });
@@ -448,6 +463,7 @@ async function load() {
   try { const r = await sb.rpc("admin_sansa_reports"); data.sansaQueue = r.error ? null : r.data; } catch (e) { data.sansaQueue = null; }
   try { const r = await sb.rpc("admin_feedback"); data.feedback = r.error ? null : r.data; } catch (e) { data.feedback = null; }
   try { const r = await sb.rpc("reunion_admin_data"); data.reunion = r.error ? null : r.data; } catch (e) { data.reunion = null; }
+  try { const r = await sb.rpc("reunion_admin_guestbook"); data.reunionGuest = r.error ? [] : (r.data || []); } catch (e) { data.reunionGuest = []; }
   if (data.mind && data.mind.reports) data.reports = (data.reports || []).concat(data.mind.reports).sort((x, y) => String(y.at).localeCompare(String(x.at)));
   S = data; $("#loginBox").hidden = true; $("#dash").hidden = false; $("#reload").hidden = false; $("#logout").hidden = false;
   $("#who").textContent = `${new Date().toLocaleString("ko-KR")} 기준`;
