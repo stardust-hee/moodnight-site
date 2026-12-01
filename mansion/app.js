@@ -17,9 +17,10 @@ const POSS = n => /s$/i.test(n) ? `${n}'` : `${n}'s`;
 const MN = n => L(`${n}의 성탄맨션`, `${POSS(n)} Christmas Mansion`);
 const nameOk = n => EN ? n.length >= 2 && n.length <= 12 : n.length >= 2 && n.length <= 3;
 const cleanName = v => EN ? v.trim().replace(/\s+/g, ' ') : v.replace(/\s/g, '');
-const ERR_EN = { rate_limit: "Too many requests right now. Please try again later.", not_found: "We couldn't find that.", nick: 'Please choose a different nickname.', banned: "The owner has blocked you from this mansion.", dup: "You've already moved in. One home per person.", taken: 'Someone just took that unit. Pick another one.', full: 'The mansion is full. Leave a note on the board instead!', text: 'Please write something.', limit: 'You can post up to 5 notes.', login: 'Please log in first.', auth: "Only residents (or the owner) can do that.", self: "You can't give a gift to your own home.", have: 'That home already has this gift.', room: "That isn't allowed in a room." };
+const ERR_EN = { rate_limit: "Too many requests right now. Please try again later.", not_found: "We couldn't find that.", nick: 'Please choose a different nickname.', banned: "The owner has blocked you from this mansion.", dup: "You've already moved in. One home per device.", taken: 'Someone just took that unit. Pick another one.', full: 'The mansion is full. Leave a note on the board instead!', text: 'Please write something.', limit: 'You can post up to 5 notes.', login: 'Please log in first.', auth: "Only residents (or the owner) can do that.", self: "You can't give a gift to your own home.", have: 'That home already has this gift.', room: "That isn't allowed in a room." };
 const errMsg = e => { const m = (e && e.message) || L('잠시 후 다시 시도해 주세요.', 'Something went wrong. Please try again.'); const code = m.split(':')[0].trim();
   if (EN) return ERR_EN[code] || (/[가-힣]/.test(m) ? 'Something went wrong. Please try again.' : m);
+  if (code === 'dup') return '이미 이 맨션에 입주했어요. 한 기기당 한 집이에요';
   return m.includes(': ') ? m.split(': ').slice(1).join(': ') : m; };
 
 const pathSlug = (location.pathname.match(/\/mansion\/r\/([a-z0-9]+)/i) || [])[1] || null;
@@ -358,7 +359,7 @@ function renderGuest() {
 let roomTimer = null;
 function openUnit(no) {
   const r = S.res[no];
-  if (!r) { if (S.owner) { toast(L(`${no}호는 아직 빈 집이에요`, `#${no} is still empty`)); return; } if (mineUnit()) { toast(L('이미 이 맨션에 입주했어요. 한 사람당 한 집이에요', "You've already moved in. One home per person")); return; } F.unit = no; return openMove(); }
+  if (!r) { if (S.owner) { toast(L(`${no}호는 아직 빈 집이에요`, `#${no} is still empty`)); return; } if (mineUnit()) { toast(L('이미 이 맨션에 입주했어요. 한 기기당 한 집이에요', "You've already moved in. One home per device")); return; } F.unit = no; return openMove(); }
   const ok = canRead(r);
   const who = esc(ok ? whoOf(r) : L('친구', 'A friend'));
   openSheet(HO(no), `<div class="who"><b>${L(`${who}네 집`, `${who}'s home`)}${r.mine ? L(' (내 집)', ' (mine)') : ''}</b><span>${nm(LIGHTS, r.light)} · ${nm(SILS, r.sil)} · ${nm(POSES, r.pose)}</span></div>
@@ -455,7 +456,7 @@ function openMove() {
   <div class="field"><label class="lbl2" for="fmsg"><span class="n">7</span>${L('말풍선 한마디 <small>창문을 누르면 보여요</small>', 'Speech bubble <small>Shows when someone taps your window</small>')}</label><textarea id="fmsg" maxlength="60" placeholder="${L('올해 고마웠던 거 한 줄', 'One line about what you were thankful for this year')}">${esc(F.msg)}</textarea><div class="meta"><span>${L('최대 60자', 'Up to 60 characters')}</span><span id="fcount">${F.msg.length}/60</span></div>
    <div class="chips"><button type="button" data-k="vis" data-v="all" aria-pressed="${F.vis === 'all'}">${L('모두 보기', 'Everyone')}</button><button type="button" data-k="vis" data-v="owner" aria-pressed="${F.vis === 'owner'}">${L(`${esc(OWNER_NAME())}님만 보기`, `Only ${esc(OWNER_NAME())}`)}</button></div></div>
   <p class="err" id="ferr" role="alert"></p><button class="btn wide" id="fgo">${L(`${F.unit}호에 입주하기`, `Move into #${F.unit}`)}</button>
-  <p class="hint">${L('한 사람당 한 집이에요. 입주한 뒤에는 고칠 수 없어요.', "One home per person. You can't change it after moving in.")}</p>`;
+  <p class="hint">${L('한 기기당 한 집이에요. 입주한 뒤에는 고칠 수 없어요.', "One home per device. You can't change it after moving in.")}</p>`;
   const MOVE_T = L('빈 집에 입주하기', 'Move into an empty unit');
   const sh = $('.sheet'), keep = !$('#overlay').hidden && $('#sheetTitle').textContent === MOVE_T ? sh.scrollTop : 0;
   openSheet(MOVE_T, h); sh.scrollTop = keep;
