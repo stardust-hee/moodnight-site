@@ -5,6 +5,7 @@ const REL = require("../test/relation/relation-v1.json");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const OH = { wood: ["나무", "눈 속에서도 새싹 틔우는 아기 사슴", "🦌"], fire: ["불", "모닥불 앞의 수다쟁이 여우", "🦊"], earth: ["흙", "모두를 불러 모으는 다정한 곰 집주인", "🐻"], metal: ["쇠", "은빛 취향을 수집하는 고양이", "🐱"], water: ["물", "달빛 아래 생각 많은 수달", "🦦"] };
 const GF = { ribbon: ["리본을 세 번 묶는 정성 상자", "🎀"], pop: ["열자마자 펑! 깜짝 팝업 상자", "🎉"], kraft: ["튼튼한 크래프트 실속 상자", "📦"], silver: ["은박이 반짝이는 취향 상자", "🪩"], letter: ["손편지가 먼저 나오는 봉투", "💌"], bundle: ["다 같이 나눠 먹는 보따리", "🧺"] };
+const PT = {mc: ["마이크를 안 놓는 분위기 메이커", "🎤"], chef: ["앞치마부터 두르는 주방 담당", "🍳"], planner: ["일정부터 장소까지 짜 오는 총무", "📋"], photo: ["오늘 밤을 남기는 기록 요정", "📸"], corner: ["구석 자리가 편한 조용한 관찰자", "🛋️"], game: ["규칙부터 설명하는 게임 마스터", "🎲"] };
 const BASE = "https://www.moodnight.co.kr";
 
 function build(t, k) {
@@ -15,6 +16,10 @@ function build(t, k) {
   if (t === "gift" && Object.prototype.hasOwnProperty.call(GF, k)) {
     const [name, em] = GF[k];
     return { page: `/test/gift/?from=${k}`, image: `gift-${k}`, title: `나는 '${name}'! ${em}`, desc: "나는 어떤 크리스마스 선물 상자일까? 너도 해 보고 상자 궁합을 확인해 봐요." };
+  }
+  if (t === "party" && Object.prototype.hasOwnProperty.call(PT, k)) {
+    const [name, em] = PT[k];
+    return { page: `/test/party/?from=${k}`, image: `party-${k}`, title: `연말 파티에서 나는 '${name}'! ${em}`, desc: "연말 파티에서 나는 어떤 사람일까? 너도 해 보고 파티 궁합을 확인해 봐." };
   }
   if (t === "relation") {
     const d = engine.decode(k);
