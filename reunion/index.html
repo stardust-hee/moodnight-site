@@ -28,7 +28,7 @@ h2{font-size:20px;color:var(--title);margin:22px 0 8px}
 p{line-height:1.7}
 .muted{color:var(--gray);font-size:15px}
 .center{text-align:center}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
 button{cursor:pointer;border:0;border-radius:10px;padding:13px;font:inherit;font-size:16px;background:#eaf1f5;color:var(--title);min-height:48px}
 button.active{background:var(--title);color:#fff}
 button.primary{background:var(--orange);color:#fff;font-weight:700;width:100%;margin:10px 0;font-size:18px;min-height:54px}
@@ -71,7 +71,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const lines = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
 const won = n => Number(n || 0).toLocaleString("ko-KR") + "원";
-let msgs = [], cfg = null, page = "홈", receipt = null, mine = null, done = false, badToken = false;
+let visits = null, roster = [], msgs = [], cfg = null, page = "홈", receipt = null, mine = null, done = false, badToken = false;
 
 async function rpc(fn, args) {
   const r = await fetch(RPC + fn, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
@@ -82,6 +82,12 @@ async function rpc(fn, args) {
 let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
 async function run(fn) { try { await fn(); } catch (e) { toast(e.message); } }
 function saveReceipt(r) { receipt = r; try { localStorage.setItem("reunion_receipt", JSON.stringify(r)); } catch (e) {} }
+async function loadVisits() {
+  let c = true; const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+  try { if (localStorage.getItem("reunion_visit_day") === today) c = false; else localStorage.setItem("reunion_visit_day", today); } catch (e) {}
+  try { visits = await rpc("reunion_visit", { p_count: c }); } catch (e) {}
+}
+async function loadRoster() { try { roster = await rpc("reunion_roster"); } catch (e) {} }
 async function loadMsgs() { try { msgs = await rpc("reunion_messages"); } catch (e) {} }
 async function loadMine() { mine = null; badToken = false; if (!receipt) return; try { mine = await rpc("reunion_my", { p_id: receipt.id, p_token: receipt.token }); } catch (e) { badToken = e.message === ERR.bad_token; } }
 
@@ -126,8 +132,8 @@ function drawWall() {
 function go(p) { page = p; done = false; render(); window.scrollTo(0, 0); }
 function render() {
   const title = cfg.title || "우리들의 미니홈피";
-  $("#brand").textContent = title; $("#since").textContent = "SINCE " + cfg.year; document.title = title + " · 동창회";
-  $("#nav").innerHTML = ["홈", "신청", "일정"].map(p => `<button data-p="${p}" class="${p === page ? "active" : ""}">${p === "신청" ? (receipt ? "내 응답" : "신청") : p}</button>`).join("");
+  $("#brand").textContent = title; $("#since").textContent = visits ? `TODAY ${visits.today} | TOTAL ${visits.total}` : "SINCE " + cfg.year; document.title = title + " · 동창회";
+  $("#nav").innerHTML = ["홈", "신청", "친구들", "일정"].map(p => `<button data-p="${p}" class="${p === page ? "active" : ""}">${p === "신청" ? (receipt ? "내 응답" : "신청") : p}</button>`).join("");
   $("#nav").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.p));
   const v = $("#view");
   if (page === "홈") {
@@ -135,7 +141,7 @@ function render() {
     <div class="panel"><h2 style="margin-top:0">${esc(cfg.year)}년, 우리 다시 만나자!</h2>
       <div class="info"><span>일시</span><span>${esc(cfg.confirmed_date) || "미정"}</span></div>
       <div class="info"><span>장소</span><span>${esc(cfg.confirmed_place) || "미정"}</span></div>
-      <p>${receipt ? "응답해 줘서 고마워 ♡ 내용은 ‘내 응답’에서 바꿀 수 있어." : "첫 번째 동창회 참여 의향 조사 중 ♡"}</p>
+      <p>${esc((cfg.title || "").replace(/\s*동창회$/, ""))} · 첫 번째 동창회 참여 의향 조사 중 ♡${receipt ? "<br>응답해 줘서 고마워! 내용은 ‘내 응답’에서 바꿀 수 있어." : ""}</p>
       <button class="primary" id="goApply">${receipt ? "내 응답 보기" : "동창회 참여 신청"}</button>
       <button class="wide" id="copyLink">초대 링크 복사</button></div>
     <h2>방명록 ${msgs.length ? `<small class="muted">(${msgs.length})</small>` : ""}</h2>
@@ -172,6 +178,7 @@ function render() {
     <label class="field">희망 시기 (복수 선택)</label>${opts(SEASONS, "seasons", "checkbox", m.seasons || [])}
     ${field("area", "희망 지역", m.area)}${field("contact", "연락처 *", m.contact, true)}<small class="muted">운영자만 확인합니다.</small>
     <label class="field">친구들에게 한마디</label><small class="muted">여기에 쓴 내용은 이름과 함께 홈 화면에서 모든 친구에게 공개돼요.</small><textarea name="message" rows="3" maxlength="500">${esc(m.message)}</textarea>
+    <p><label><input type="checkbox" name="share" ${m.share ? "checked" : ""}> 내 이름과 연락처를 ‘친구들’ 명단에 공개할게요 (선택 · 체크한 사람만 보여요)</label></p>
     <p><label><input type="checkbox" name="consent" required> 이름·연락처 및 응답을 동창회 일정 안내와 운영에 이용하고, ‘친구들에게 한마디’는 이름과 함께 다른 친구들에게 공개되는 데 동의합니다. 보유 기간: 해당 행사 종료 후 1년 이내 삭제 예정. 동의하지 않으면 온라인 신청이 제한됩니다.</label></p>
     <button class="primary">${receipt ? "수정 저장" : "나도 함께할래 ♡"}</button></form>`;
     $("#f").onsubmit = e => {
@@ -179,9 +186,15 @@ function render() {
       const f = new FormData(e.target), g = k => (f.get(k) || "").toString();
       run(async () => {
         const r = await rpc("reunion_rsvp", { p_id: receipt ? receipt.id : null, p_token: receipt ? receipt.token : null, p_name: g("name"), p_oldname: g("oldname"), p_contact: g("contact"), p_status: g("status"), p_seasons: f.getAll("seasons"), p_area: g("area"), p_message: g("message"), p_consent: true });
-        saveReceipt({ id: r.id, token: r.token }); await loadMine(); await loadMsgs(); done = true; render(); window.scrollTo(0, 0);
+        await rpc("reunion_set_share", { p_id: r.id, p_token: r.token, p_share: f.get("share") === "on" });
+        saveReceipt({ id: r.id, token: r.token }); await loadMine(); await loadMsgs(); await loadRoster(); done = true; render(); window.scrollTo(0, 0);
       });
     };
+  } else if (page === "친구들") {
+    v.innerHTML = `<h1>친구들</h1><p class="center muted">명단 공개를 선택한 친구들만 보여요. 신청할 때 체크하면 내 이름도 올라와 ♡</p>
+    ${roster.length ? roster.map(x => `<div class="cmt"><div class="cmt-h"><b>${esc(x.name)}</b>${x.oldname ? `<small class="muted">(${esc(x.oldname)})</small>` : ""}<small class="muted">${esc(x.status)}</small></div>
+      <div class="cmt-b">${esc(x.contact)}${x.area ? " · " + esc(x.area) : ""}</div></div>`).join("") : '<p class="muted center">아직 명단을 공개한 친구가 없어요.</p>'}
+    <p class="muted center"><small>여기 적힌 연락처는 동창회 연락 외의 용도로 쓰지 말아 줘.</small></p>`;
   } else {
     const ds = lines(cfg.dates), ps = lines(cfg.places), m = mine || {};
     v.innerHTML = `<h1>동창회 일정</h1>
@@ -208,7 +221,7 @@ function render() {
   const h = location.hash;
   if (h.startsWith("#edit=")) { const [id, token] = h.slice(6).split("."); if (id && token) { saveReceipt({ id, token }); page = "신청"; history.replaceState(null, "", location.pathname); } }
   try { cfg = await rpc("reunion_config"); } catch (e) { $("#view").innerHTML = '<p class="center muted">불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; return; }
-  await loadMsgs();
+  await Promise.all([loadMsgs(), loadVisits(), loadRoster()]);
   if (receipt) { await loadMine(); if (!mine && badToken) { receipt = null; try { localStorage.removeItem("reunion_receipt"); } catch (e) {} } }
   render();
 })();
