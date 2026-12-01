@@ -20,7 +20,7 @@ body{margin:0;font-family:"Galmuri11","Apple SD Gothic Neo",monospace;font-size:
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;
   background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:6px 6px}
 button{font:inherit;color:inherit;cursor:pointer}
-.app{max-width:960px;margin:0 auto;display:grid;gap:18px}
+.app{max-width:960px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-family:"Galmuri14",monospace;font-weight:400;font-size:26px;margin:0;color:var(--candle);text-shadow:3px 3px 0 var(--ember-d)}
 .top p{margin:0;color:var(--soft)}
@@ -60,8 +60,17 @@ td.z{color:#4A5E74}
 .mem .m.me{opacity:.6}.mem img,.mem i{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:#ffffff1a}
 .mem b{display:block;font-size:14px}.mem small{display:block;opacity:.75;font-size:12px;margin-top:2px;word-break:break-all}
 .mem em{font-style:normal;font-size:11px;padding:1px 5px;border-radius:4px;background:#ffffff24;margin-left:4px}.mem em.new{background:#e8613c;color:#fff}
-.ctabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;background:var(--edge);padding:8px 8px 0;margin:0 -4px;border-radius:10px 10px 0 0;box-shadow:0 6px 0 var(--night2)}
+.ctabs{position:relative;display:flex;gap:2px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;background:var(--edge);padding:8px 8px 0;border-radius:10px 10px 0 0;box-shadow:0 6px 0 var(--night2)}
 .ctabs::-webkit-scrollbar{display:none}
+.ctabs{cursor:grab;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ctabs.drag{cursor:grabbing;user-select:none}
+.ctabs.drag button{pointer-events:none}
+.ctwrap{position:sticky;top:0;z-index:5;margin:0 -4px}
+.ctarr{position:absolute;top:8px;bottom:0;width:34px;z-index:6;border:0;color:var(--candle);font-size:16px;display:none;align-items:center;justify-content:center;cursor:pointer}
+.ctarr.l{left:0;background:linear-gradient(90deg,var(--edge) 55%,transparent);border-radius:10px 0 0 0}
+.ctarr.r{right:0;background:linear-gradient(270deg,var(--edge) 55%,transparent);border-radius:0 10px 0 0}
+.ctwrap.has-l .ctarr.l,.ctwrap.has-r .ctarr.r{display:flex}
+
 .ctabs button{flex:none;display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--soft);padding:8px 14px 9px;border-radius:9px 9px 0 0;position:relative;white-space:nowrap;font-size:13px}
 .ctabs button:not([aria-selected="true"])+button:not([aria-selected="true"])::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:1px;background:#ffffff26}
 .ctabs button:hover{background:#ffffff10;color:var(--snow)}
@@ -90,7 +99,7 @@ td.z{color:#4A5E74}
     <div class="row"><button class="btn kakao" id="loginKakao">카카오로 로그인</button><button class="btn ghost" id="loginGoogle">구글로 로그인</button></div>
     <p class="err" id="loginErr"></p>
   </div></section>
-  <nav class="ctabs" id="ctabs" hidden role="tablist"></nav>
+  <div class="ctwrap" id="ctwrap" hidden><button class="ctarr l" type="button" aria-label="왼쪽 탭 보기">‹</button><nav class="ctabs" id="ctabs" role="tablist"></nav><button class="ctarr r" type="button" aria-label="오른쪽 탭 보기">›</button></div>
   <div id="dash" hidden></div>
 </div>
 <script src="/mansion/room.js?v=2"></script>
@@ -221,6 +230,7 @@ const FROM_KO = { ig_story: "인스타 스토리 → 선물가게", ig_feed: "�
 const TEST_KO = { relation_start: "관계 테스트 시작", relation: "관계 테스트 공유", ohaeng_start: "오행 테스트 시작", ohaeng_save: "오행 결과 저장", ohaeng_wood: "오행 결과 목", ohaeng_metal: "오행 결과 금", ohaeng_water: "오행 결과 수", ohaeng_fire: "오행 결과 화", ohaeng_earth: "오행 결과 토", gift_start: "선물 테스트 시작", gift_pop: "선물 풍선 터뜨림", gift_ribbon: "선물 리본 풀기" };
 const BASE_KO = { cake: "케이크", cupcake: "컵케이크", bread: "빵" };
 const TENT_KO = { bell: "종 모양", dome: "돔", aframe: "A자" };
+const POST_KO = { "anonymous-message": "익명 메시지와 단서 쓰는 법", "barnum-effect": "바넘 효과와 심리테스트", "christmas-card": "크리스마스 카드 문구 50개", "gift-clues": "친구 성향별 연말 선물", "gift-guide": "가격대별 크리스마스 선물", "holiday-party-menu": "연말 홈파티 메뉴", "manitto": "마니또 진행 방법", "new-year-2027": "2027 새해 인사 문구", "party-games": "홈파티 게임 10가지", "rolling-paper": "롤링페이퍼 쓰는 법", "suneung-cheer": "수능 응원 메시지", "toast": "송년회 건배사", "tree-decorating": "트리 꾸미는 순서", "trend-korea-2027": "트렌드 코리아 2027" };
 function moreHTML() {
   const m = S.more; const fail = t => `<section class="win"><h2>${t}.exe</h2><div class="body"><p class="msg">기록을 불러오지 못했어요.</p></div></section>`;
   if (!m) return fail("서비스 세부 기록");
@@ -273,7 +283,9 @@ function moreHTML() {
     <div class="grid">${card("방문", n(m.blog_visits), `7일 ${n(m.blog_week)} · ${n(m.blog_people)}명`)}</div>
     <h3 style="margin:14px 0 4px">최근 14일</h3>
     <div class="tbl"><table style="min-width:0"><thead><tr><th>날짜</th><th>방문</th></tr></thead><tbody>${gd.map(r => `<tr><td>${esc(r.d)}</td><td class="${r.n ? "" : "z"}">${n(r.n)}</td></tr>`).join("")}</tbody></table></div>
-    <small>글 하나하나의 방문은 아직 따로 모으지 않아요.</small>
+    <h3 style="margin:14px 0 4px">글별 읽힘</h3>
+    <div class="tbl"><table style="min-width:0"><thead><tr><th>글</th><th>열어 봄</th><th>7일</th><th>끝까지</th></tr></thead><tbody>${(S.posts || []).map(r => `<tr><td>${esc(POST_KO[r.slug] || r.slug)}</td><td>${n(r.views)}</td><td class="${r.week ? "" : "z"}">${n(r.week)}</td><td class="${r.done ? "" : "z"}">${n(r.done)}</td></tr>`).join("") || "<tr><td colspan=4 class='msg'>기록이 쌓이는 중이에요</td></tr>"}</tbody></table></div>
+    <small>글별 기록은 2026-12-02부터 모아요. 그 전 방문은 위 방문 숫자에만 있어요. "끝까지"는 글의 80%까지 내려간 횟수예요. 같은 사람이 한 글을 여러 번 열어도 한 번만 세요(새 탭을 열면 다시 셀 수 있어요).</small>
   </div></section>
   <section class="win"><h2>서비스 사이 이동.exe</h2><div class="body">
     <p class="msg" style="margin:0 0 8px">한 서비스에서 다른 서비스로 넘어간 횟수예요. 인스타 유입도 함께 봐요.</p>
@@ -544,11 +556,25 @@ const TABS = [["home", "🌙", "전체"], ["members", "👤", "회원"], ["santa
 const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["선물가게", "santa"], ["성탄맨션", "mansion"], ["무드나잇 산사", "sansa"], ["산사", "sansa"], ["캠프", "camp"], ["한밤의 빵집", "bakery"], ["심리테스트", "blog"], ["읽을거리", "blog"], ["서비스 사이 이동", "home"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["동창회", "reunion"], ["의견함", "feedback"]];
 let tab = (() => { try { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) return h; return localStorage.getItem("mn_admin_tab") || "home"; } catch (e) { return "home"; } })();
 if (!TABS.some(t => t[0] === tab)) tab = "home";
+let tabWired = false;
+function wireTabScroll() {
+  const el = $("#ctabs"), wrap = $("#ctwrap"); if (!el || !wrap) return;
+  const upd = () => { wrap.classList.toggle("has-l", el.scrollLeft > 4); wrap.classList.toggle("has-r", el.scrollLeft < el.scrollWidth - el.clientWidth - 4); };
+  upd(); if (tabWired) return; tabWired = true;
+  el.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
+  el.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  let sx = 0, sl = 0, down = false, moved = false;
+  el.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; down = true; moved = false; sx = e.clientX; sl = el.scrollLeft; });
+  addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) { moved = true; el.classList.add("drag"); } if (moved) el.scrollLeft = sl - dx; });
+  addEventListener("pointerup", () => { if (!down) return; down = false; setTimeout(() => el.classList.remove("drag"), 0); });
+  wrap.querySelector(".ctarr.l").onclick = () => el.scrollBy({ left: -Math.max(160, el.clientWidth * .6), behavior: "smooth" });
+  wrap.querySelector(".ctarr.r").onclick = () => el.scrollBy({ left: Math.max(160, el.clientWidth * .6), behavior: "smooth" });
+}
 function applyTabs() {
   const today = new Date().toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
   const badge = { members: (S.members || []).filter(m => !m.admin && new Date(m.joined).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) === today).length, report: (S.reports || []).filter(r => r.svc !== "산사").length + (S.sansaQueue || []).filter(r => r.pending).length, feedback: (S.feedback || []).filter(f => f.status === "new").length };
   $("#ctabs").innerHTML = TABS.map(([k, ic, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}"><span class="ic">${ic}</span>${l}${badge[k] ? `<span class="ct">${badge[k]}</span>` : ""}</button>`).join("");
-  $("#ctabs").hidden = false;
+  $("#ctwrap").hidden = false; wireTabScroll();
   document.querySelectorAll("#dash > section").forEach(sec => {
     const t = sec.querySelector("h2")?.textContent || ""; const hit = SEC_TAB.find(([k]) => t.startsWith(k));
     sec.hidden = !(hit ? hit[1].split(" ") : ["home"]).includes(tab);
@@ -624,6 +650,7 @@ async function load() {
   try { const r = await sb.rpc("admin_members"); data.members = r.error ? null : r.data; } catch (e) { data.members = null; }
   try { const r = await sb.rpc("admin_santa_pulse"); data.santaPulse = r.error ? null : r.data; } catch (e) { data.santaPulse = null; }
   try { const r = await sb.rpc("admin_mansion_pulse"); data.pulse = r.error ? null : r.data; } catch (e) { data.pulse = null; }
+  try { const r = await sb.rpc("admin_blog_posts"); data.posts = r.error ? [] : r.data; } catch (e) { data.posts = []; }
   try { const r = await sb.rpc("admin_more_pulse"); data.more = r.error ? null : r.data; } catch (e) { data.more = null; }
   try { const r = await sb.rpc("admin_mind_stats"); data.mind = r.error ? null : r.data; } catch (e) { data.mind = null; }
   try { const r = await sb.rpc("admin_sansa_reports"); data.sansaQueue = r.error ? null : r.data; } catch (e) { data.sansaQueue = null; }
