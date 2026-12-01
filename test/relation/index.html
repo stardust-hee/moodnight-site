@@ -28,6 +28,8 @@
 .oh{padding-block:28px 40px}
 .oh [hidden]{display:none!important}
 .oh .narrow{max-width:640px}
+.oh-cover{width:min(100%,330px);height:auto;border-radius:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.oh-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .oh-hero{text-align:center;display:grid;gap:16px;justify-items:center;padding-block:24px 8px}
 .oh-kicker{margin:0;font-size:.75rem;letter-spacing:.18em;color:var(--lamp)}
 .oh h1{margin:0;font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.25;text-wrap:balance}
@@ -129,7 +131,8 @@
 <main class="oh" id="oh">
   <section class="oh-hero wrap narrow" id="rlIntro">
     <p class="oh-kicker">MOODNIGHT TEST · 04</p>
-    <h1>나는 어떤 사람과<br><span>잘 맞을까?</span></h1>
+    <img class="oh-cover" src="/test/thumb/relation.jpg" alt="나는 어떤 사람과 잘 맞을까? 인간관계 성향 테스트" width="800" height="1000" decoding="async">
+    <h1 class="oh-vh">나는 어떤 사람과<br><span>잘 맞을까?</span></h1>
     <p class="oh-lead">30개의 질문으로 나의 관계 방식 6가지 지표를 살펴보고, 12가지 유형 중 가장 가까운 유형을 알려 드려요. 나와 잘 맞는 사람, 부딪히기 쉬운 사람의 특징도 함께 확인해 보세요.</p>
     <div class="oh-invite" id="rlInvite" hidden></div>
     <div class="oh-emos" aria-hidden="true"><span style="--c:#4E9A6A">🌿</span><span style="--c:#E08A4A">🧣</span><span style="--c:#6C7A89">🪨</span><span style="--c:#3E7CB1">🧰</span><span style="--c:#8A78C9">🌙</span><span style="--c:#E6B422">🎈</span><span style="--c:#5B8FA3">🔭</span><span style="--c:#B5524A">🕯️</span><span style="--c:#6FA8A0">🕊️</span><span style="--c:#2F6F8F">🧭</span><span style="--c:#D2698A">🤝</span><span style="--c:#7A8CC4">⚖️</span></div>
