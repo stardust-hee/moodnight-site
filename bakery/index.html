@@ -119,8 +119,13 @@ button{font:inherit;color:inherit}
 .sheet-bar button{border:1px solid var(--night-3);background:var(--night);color:var(--cream-soft);border-radius:99px;font-size:.74rem;padding:5px 9px;cursor:pointer;white-space:nowrap}
 .sheet .panel{border:0;background:none;padding:0;margin:0;box-shadow:none;gap:12px}
 .sheet .panel[data-panel="0"]>h2:first-child,.sheet .panel[data-panel="1"]>h2:first-child{display:none}
-.sheet .chips{grid-template-columns:repeat(2,1fr)}
-.sheet .tops{grid-template-columns:repeat(3,1fr)}
+.sheet{overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.sheet::-webkit-scrollbar{display:none;width:0;height:0}
+.sheet *{min-width:0;box-sizing:border-box}
+.sheet .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet .tops{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sheet .field input,.sheet .field textarea{width:100%;max-width:100%}
+.sheet::after{content:"";position:sticky;bottom:-8px;display:block;height:26px;margin:-18px -12px -8px;background:linear-gradient(rgba(30,38,66,0),rgba(30,38,66,.96));pointer-events:none}
 .sheet .sw{width:38px;height:38px}
 .sheet .swatches{gap:9px}
 .sheet .nav{margin-top:6px}
