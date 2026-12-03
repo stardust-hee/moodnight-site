@@ -20,7 +20,7 @@ body{margin:0;font-family:"Galmuri11","Apple SD Gothic Neo",monospace;font-size:
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;
   background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:6px 6px}
 button{font:inherit;color:inherit;cursor:pointer}
-.app{max-width:960px;margin:0 auto;display:grid;gap:18px}
+.app{max-width:960px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-family:"Galmuri14",monospace;font-weight:400;font-size:26px;margin:0;color:var(--candle);text-shadow:3px 3px 0 var(--ember-d)}
 .top p{margin:0;color:var(--soft)}
@@ -60,8 +60,17 @@ td.z{color:#4A5E74}
 .mem .m.me{opacity:.6}.mem img,.mem i{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:#ffffff1a}
 .mem b{display:block;font-size:14px}.mem small{display:block;opacity:.75;font-size:12px;margin-top:2px;word-break:break-all}
 .mem em{font-style:normal;font-size:11px;padding:1px 5px;border-radius:4px;background:#ffffff24;margin-left:4px}.mem em.new{background:#e8613c;color:#fff}
-.ctabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;background:var(--edge);padding:8px 8px 0;margin:0 -4px;border-radius:10px 10px 0 0;box-shadow:0 6px 0 var(--night2)}
+.ctabs{position:relative;display:flex;gap:2px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;background:var(--edge);padding:8px 8px 0;border-radius:10px 10px 0 0;box-shadow:0 6px 0 var(--night2)}
 .ctabs::-webkit-scrollbar{display:none}
+.ctabs{cursor:grab;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ctabs.drag{cursor:grabbing;user-select:none}
+.ctabs.drag button{pointer-events:none}
+.ctwrap{position:sticky;top:0;z-index:5;margin:0 -4px}
+.ctarr{position:absolute;top:8px;bottom:0;width:34px;z-index:6;border:0;color:var(--candle);font-size:16px;display:none;align-items:center;justify-content:center;cursor:pointer}
+.ctarr.l{left:0;background:linear-gradient(90deg,var(--edge) 55%,transparent);border-radius:10px 0 0 0}
+.ctarr.r{right:0;background:linear-gradient(270deg,var(--edge) 55%,transparent);border-radius:0 10px 0 0}
+.ctwrap.has-l .ctarr.l,.ctwrap.has-r .ctarr.r{display:flex}
+
 .ctabs button{flex:none;display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--soft);padding:8px 14px 9px;border-radius:9px 9px 0 0;position:relative;white-space:nowrap;font-size:13px}
 .ctabs button:not([aria-selected="true"])+button:not([aria-selected="true"])::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:1px;background:#ffffff26}
 .ctabs button:hover{background:#ffffff10;color:var(--snow)}
@@ -90,7 +99,7 @@ td.z{color:#4A5E74}
     <div class="row"><button class="btn kakao" id="loginKakao">카카오로 로그인</button><button class="btn ghost" id="loginGoogle">구글로 로그인</button></div>
     <p class="err" id="loginErr"></p>
   </div></section>
-  <nav class="ctabs" id="ctabs" hidden role="tablist"></nav>
+  <div class="ctwrap" id="ctwrap" hidden><button class="ctarr l" type="button" aria-label="왼쪽 탭 보기">‹</button><nav class="ctabs" id="ctabs" role="tablist"></nav><button class="ctarr r" type="button" aria-label="오른쪽 탭 보기">›</button></div>
   <div id="dash" hidden></div>
 </div>
 <script src="/mansion/room.js?v=2"></script>
@@ -102,7 +111,7 @@ const $ = s => document.querySelector(s);
 const n = x => Number(x || 0).toLocaleString("ko-KR");
 const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "-";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const PAGES = { home: "홈", santa: "선물가게(주인)", santa_r: "선물가게 링크", mansion: "맨션(주인)", mansion_r: "맨션 링크", sansa: "산사", smash: "박살방", tray: "실버 트레이", blog: "읽을거리", other: "기타" };
+const PAGES = { home: "홈", santa: "선물가게(주인)", santa_r: "선물가게 링크", mansion: "맨션(주인)", mansion_r: "맨션 링크", sansa: "산사", smash: "박살방", tray: "실버 트레이", blog: "읽을거리", camp: "캠프", bakery: "한밤의 빵집(만들기)", bakery_r: "한밤의 빵집 링크", test: "심리테스트", other: "기타" };
 let S = null, period = "day";
 
 function card(label, v, sub) { return `<div class="card"><span>${label}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ""}</div>`; }
@@ -216,6 +225,73 @@ function pulseHTML() {
     <div class="rep">${list(m.msgs, x => `<div><small>${esc(when(x.at))} · ${esc(x.house)}네 맨션 · ${esc(x.unit)}호</small><p style="margin:2px 0">${esc(x.text)}</p><small>${esc(x.nick || "-")}</small></div>`)}</div>
   </div></section>`;
 }
+const SMASH_KO = { table: "테이블", snack: "과자", waxball: "왁스볼", monitor: "모니터", keyboard: "키보드", mug: "머그컵", alarm: "알람시계", plates: "접시", wine: "와인잔", printer: "프린터", pot: "냄비", laptop: "노트북" };
+const FROM_KO = { ig_story: "인스타 스토리 → 선물가게", ig_feed: "인스타 피드 → 선물가게", santa_win: "선물가게 → 성탄맨션", mansion_b1: "성탄맨션 지하 → 박살방", santa_guide: "선물가게 안내 → 읽을거리", mansion_sign: "성탄맨션 팻말 → 캠프", mansion_lantern: "성탄맨션 연등 → 산사", camp_sign: "캠프 팻말 → 산사·맨션", sansa_valley: "산사 골짜기 → 맨션·캠프" };
+const TEST_KO = { relation_start: "관계 테스트 시작", relation: "관계 테스트 공유", ohaeng_start: "오행 테스트 시작", ohaeng_save: "오행 결과 저장", ohaeng_wood: "오행 결과 목", ohaeng_metal: "오행 결과 금", ohaeng_water: "오행 결과 수", ohaeng_fire: "오행 결과 화", ohaeng_earth: "오행 결과 토", gift_start: "선물 테스트 시작", gift_pop: "선물 풍선 터뜨림", gift_ribbon: "선물 리본 풀기", party_start: "파티 테스트 시작", party_save: "파티 결과 이미지 저장", party: "파티 결과 공유", party_mirror: "파티 결과 인간 미러볼", party_audience: "파티 결과 인간 방청객", party_host: "파티 결과 인간 사회자", party_flash: "파티 결과 인간 플래시", party_truck: "파티 결과 인간 푸드트럭", party_mukbang: "파티 결과 먹방 요정", party_manager: "파티 결과 파티 총괄 매니저", party_gift: "파티 결과 인간 선물가게", party_playlist: "파티 결과 인간 플레이리스트", party_corner: "파티 결과 구석자리 고양이", party_counsel: "파티 결과 인간 상담소", party_santa: "파티 결과 집에 가고 싶은 산타" };
+const BASE_KO = { cake: "케이크", cupcake: "컵케이크", bread: "빵" };
+const TENT_KO = { bell: "종 모양", dome: "돔", aframe: "A자" };
+const POST_KO = { "anonymous-message": "익명 메시지와 단서 쓰는 법", "barnum-effect": "바넘 효과와 심리테스트", "christmas-card": "크리스마스 카드 문구 50개", "gift-clues": "친구 성향별 연말 선물", "gift-guide": "가격대별 크리스마스 선물", "holiday-party-menu": "연말 홈파티 메뉴", "manitto": "마니또 진행 방법", "new-year-2027": "2027 새해 인사 문구", "party-games": "홈파티 게임 10가지", "rolling-paper": "롤링페이퍼 쓰는 법", "suneung-cheer": "수능 응원 메시지", "toast": "송년회 건배사", "tree-decorating": "트리 꾸미는 순서", "trend-korea-2027": "트렌드 코리아 2027" };
+function moreHTML() {
+  const m = S.more; const fail = t => `<section class="win"><h2>${t}.exe</h2><div class="body"><p class="msg">기록을 불러오지 못했어요.</p></div></section>`;
+  if (!m) return fail("서비스 세부 기록");
+  const rows = (o, ko, unit) => { const a = Object.entries(o || {}).sort((x, y) => y[1] - x[1]); const mx = a.length ? Math.max(...a.map(x => x[1])) : 1;
+    return a.length ? a.map(([k, v]) => `<div style="display:grid;grid-template-columns:11em 1fr 4em;gap:6px;align-items:center"><span>${esc(ko[k] || k)}</span><span style="background:var(--edge);height:10px"><span style="display:block;height:10px;width:${Math.max(3, Math.round(v / mx * 100))}%;background:var(--amber,#e0a24a)"></span></span><b style="text-align:right">${n(v)}${unit || ""}</b></div>`).join("") : "<span class='msg'>아직 없어요</span>"; };
+  const arr = (a, ko) => rows(Object.fromEntries((a || []).map(x => [x.k, x.n])), ko, "개");
+  const A = k => (m.camp_flow || {})[k] || 0, B = k => (m.bake_acts || {})[k] || 0;
+  const bd = (m.bake_daily || []).slice().reverse(), gd = (m.blog_daily || []).slice().reverse();
+  const cross = (m.crosswalk || []).map(x => ({ k: x.page + ":" + x.from, n: x.n, from: x.from }));
+  return `
+  <section class="win"><h2>박살방 인기.exe</h2><div class="body">
+    <div class="grid">${card("부순 물건", n(m.smash_total), `오늘 ${n(m.smash_today)}`)}${card("성탄맨션 지하에서 온 방문", n(m.smash_from_b1))}</div>
+    <h3 style="margin:14px 0 4px">많이 부순 물건</h3><div style="display:grid;gap:4px">${arr(m.smash_items, SMASH_KO)}</div>
+  </div></section>
+  <section class="win"><h2>산사 색·유입.exe</h2><div class="body">
+    <h3 style="margin:0 0 4px">연등 색 (숨김 제외)</h3><div style="display:grid;gap:4px">${rows(m.sansa_lantern_colors, COLOR_KO, "개")}</div>
+    <h3 style="margin:14px 0 4px">기와 색</h3><div style="display:grid;gap:4px">${rows(m.sansa_tile_colors, { blue: "파랑", green: "초록", slate: "회청" }, "개")}</div>
+    <h3 style="margin:14px 0 4px">다른 곳에서 넘어온 방문</h3><div style="display:grid;gap:4px">${rows(m.sansa_from, FROM_KO, "번")}</div>
+    <h3 style="margin:14px 0 4px">번뇌 비운 날</h3><p>${(m.bonnoe_daily || []).length ? m.bonnoe_daily.map(x => `${esc(x.d)} <b>${n(x.n)}</b>`).join(" · ") : "<span class='msg'>최근 14일 기록이 없어요</span>"}</p>
+  </div></section>
+  <section class="win"><h2>캠프 현황.exe</h2><div class="body">
+    <div class="grid">
+      ${card("텐트", n(m.camp_tents), Object.entries(m.camp_sites || {}).map(([k, v]) => `${k} ${n(v)}`).join(" · "))}
+      ${card("게시판 쪽지", n(m.camp_notes), `오늘 ${n(m.camp_notes_today)} · 숨김 ${n(m.camp_notes_hidden)}`)}
+      ${card("마시멜로", n(m.camp_marsh_plays) + "판", `${n(m.camp_marsh_players)}명 · 최고 ${n(m.camp_marsh_best)}개`)}
+      ${card("방문한 사람", n(m.camp_visit_people))}
+    </div>
+    <h3 style="margin:14px 0 4px">텐트 모양</h3><div style="display:grid;gap:4px">${rows(m.camp_tent_types, TENT_KO, "개")}</div>
+    <h3 style="margin:14px 0 4px">캠프에서 한 일</h3><div style="display:grid;gap:4px">${rows(m.camp_flow, { camp_marsh: "마시멜로 굽기", camp_board: "게시판 열기", camp_note: "쪽지 남김", camp_to_sansa: "산사로 이동", camp_to_mansion: "성탄맨션으로 이동" }, "번")}</div>
+    <h3 style="margin:14px 0 4px">어디서 들어왔나</h3><div style="display:grid;gap:4px">${rows(m.camp_visit_from, FROM_KO, "번")}</div>
+    <small>쪽지 글과 쓴 사람은 이곳에 보이지 않아요. 개수만 모아요.</small>
+  </div></section>
+  <section class="win"><h2>한밤의 빵집.exe</h2><div class="body">
+    <div class="grid">
+      ${card("구운 빵", n(m.bake_total), `오늘 ${n(m.bake_today)} · 숨김 ${n(m.bake_hidden)}`)}
+      ${card("만든 곳 방문", n(m.bake_visit_people) + "명")}
+      ${card("선물 열어 본 사람", n(m.bake_open_people) + "명", `열기 ${n(B("bakery_r:bake_open"))} · 촛불 ${n(B("bakery_r:bake_blow"))}`)}
+      ${card("랜덤·공유·저장", `${n(B("bakery:bake_random"))} · ${n(B("bakery:bakery"))} · ${n(B("bakery_r:bake_save"))}`, "랜덤 굽기 · 공유 · 저장")}
+    </div>
+    <h3 style="margin:14px 0 4px">어떤 빵을 구웠나</h3><div style="display:grid;gap:4px">${rows(m.bake_bases, BASE_KO, "개")}</div>
+    <h3 style="margin:14px 0 4px">최근 14일</h3>
+    <div class="tbl"><table style="min-width:0"><thead><tr><th>날짜</th><th>구운 빵</th><th>열어 본 횟수</th></tr></thead><tbody>${bd.map(r => `<tr><td>${esc(r.d)}</td>${["made", "opened"].map(k => `<td class="${r[k] ? "" : "z"}">${n(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <small>받는 사람·보낸 사람·편지 글은 이곳에 보이지 않아요.</small>
+  </div></section>
+  <section class="win"><h2>심리테스트.exe</h2><div class="body">
+    <div class="grid">${card("방문", n(m.test_visits), `${n(m.test_people)}명`)}</div>
+    <h3 style="margin:14px 0 4px">테스트에서 한 일</h3><div style="display:grid;gap:4px">${rows(m.test_acts, TEST_KO, "번")}</div>
+  </div></section>
+  <section class="win"><h2>읽을거리.exe</h2><div class="body">
+    <div class="grid">${card("방문", n(m.blog_visits), `7일 ${n(m.blog_week)} · ${n(m.blog_people)}명`)}</div>
+    <h3 style="margin:14px 0 4px">최근 14일</h3>
+    <div class="tbl"><table style="min-width:0"><thead><tr><th>날짜</th><th>방문</th></tr></thead><tbody>${gd.map(r => `<tr><td>${esc(r.d)}</td><td class="${r.n ? "" : "z"}">${n(r.n)}</td></tr>`).join("")}</tbody></table></div>
+    <h3 style="margin:14px 0 4px">글별 읽힘</h3>
+    <div class="tbl"><table style="min-width:0"><thead><tr><th>글</th><th>열어 봄</th><th>7일</th><th>끝까지</th></tr></thead><tbody>${(S.posts || []).map(r => `<tr><td>${esc(POST_KO[r.slug] || r.slug)}</td><td>${n(r.views)}</td><td class="${r.week ? "" : "z"}">${n(r.week)}</td><td class="${r.done ? "" : "z"}">${n(r.done)}</td></tr>`).join("") || "<tr><td colspan=4 class='msg'>기록이 쌓이는 중이에요</td></tr>"}</tbody></table></div>
+    <small>글별 기록은 2026-12-02부터 모아요. 그 전 방문은 위 방문 숫자에만 있어요. "끝까지"는 글의 80%까지 내려간 횟수예요. 같은 사람이 한 글을 여러 번 열어도 한 번만 세요(새 탭을 열면 다시 셀 수 있어요).</small>
+  </div></section>
+  <section class="win"><h2>서비스 사이 이동.exe</h2><div class="body">
+    <p class="msg" style="margin:0 0 8px">한 서비스에서 다른 서비스로 넘어간 횟수예요. 인스타 유입도 함께 봐요.</p>
+    <div style="display:grid;gap:4px">${rows(Object.fromEntries(cross.map(x => [x.from, x.n])), FROM_KO, "번")}</div>
+  </div></section>`;
+}
 function mindHTML() {
   const m = S.mind; if (!m) return `<section class="win"><h2>마음 챙기기.exe</h2><div class="body"><p class="msg">마음 챙기기 기록을 불러오지 못했어요.</p></div></section>`;
   const v = k => (m.visits || {})[k] || { all: 0, today: 0, week: 0, people: 0 };
@@ -260,7 +336,7 @@ function moderationHTML() {
     <p id="reviewStatus" class="msg" role="status" aria-live="polite"></p>
   </div></section>`;
 }
-const FB_PAGE = { home: "홈", santa: "선물가게", mansion: "성탄맨션", sansa: "산사", smash: "박살방", tray: "트레이", camp: "캠프", blog: "읽을거리", other: "기타" };
+const FB_PAGE = { home: "홈", santa: "선물가게", mansion: "성탄맨션", sansa: "산사", smash: "박살방", tray: "트레이", camp: "캠프", blog: "읽을거리", camp: "캠프", bakery: "한밤의 빵집(만들기)", bakery_r: "한밤의 빵집 링크", test: "심리테스트", other: "기타" };
 function feedbackHTML() {
   if (!Array.isArray(S.feedback)) return '<section class="win"><h2>의견함.exe</h2><div class="body"><p class="msg">의견을 불러오지 못했어요. 새로고침해 주세요.</p></div></section>';
   const list = S.feedback.filter(f => fbShowHidden || f.status !== "hidden");
@@ -476,15 +552,29 @@ function bindReunion() {
   };
 }
 // 크롬 탭처럼: 섹션 제목으로 어느 탭에 둘지 정해요
-const TABS = [["home", "🌙", "전체"], ["members", "👤", "회원"], ["santa", "🎁", "선물가게"], ["mansion", "🏠", "성탄맨션"], ["sansa", "🏮", "산사"], ["smash", "🔨", "박살방"], ["tray", "🍽️", "실버 트레이"], ["reunion", "🎓", "동창회"], ["report", "🚩", "신고"], ["feedback", "💌", "의견함"]];
-const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["선물가게", "santa"], ["성탄맨션", "mansion"], ["무드나잇 산사", "sansa"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["동창회", "reunion"], ["의견함", "feedback"]];
+const TABS = [["home", "🌙", "전체"], ["members", "👤", "회원"], ["santa", "🎁", "선물가게"], ["mansion", "🏠", "성탄맨션"], ["sansa", "🏮", "산사"], ["smash", "🔨", "박살방"], ["tray", "🍽️", "실버 트레이"], ["camp", "⛺", "캠프"], ["bakery", "🎂", "한밤의 빵집"], ["blog", "📖", "읽을거리·테스트"], ["reunion", "🎓", "동창회"], ["report", "🚩", "신고"], ["feedback", "💌", "의견함"]];
+const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["선물가게", "santa"], ["성탄맨션", "mansion"], ["무드나잇 산사", "sansa"], ["산사", "sansa"], ["캠프", "camp"], ["한밤의 빵집", "bakery"], ["심리테스트", "blog"], ["읽을거리", "blog"], ["서비스 사이 이동", "home"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["동창회", "reunion"], ["의견함", "feedback"]];
 let tab = (() => { try { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) return h; return localStorage.getItem("mn_admin_tab") || "home"; } catch (e) { return "home"; } })();
 if (!TABS.some(t => t[0] === tab)) tab = "home";
+let tabWired = false;
+function wireTabScroll() {
+  const el = $("#ctabs"), wrap = $("#ctwrap"); if (!el || !wrap) return;
+  const upd = () => { wrap.classList.toggle("has-l", el.scrollLeft > 4); wrap.classList.toggle("has-r", el.scrollLeft < el.scrollWidth - el.clientWidth - 4); };
+  upd(); if (tabWired) return; tabWired = true;
+  el.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
+  el.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  let sx = 0, sl = 0, down = false, moved = false;
+  el.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; down = true; moved = false; sx = e.clientX; sl = el.scrollLeft; });
+  addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) { moved = true; el.classList.add("drag"); } if (moved) el.scrollLeft = sl - dx; });
+  addEventListener("pointerup", () => { if (!down) return; down = false; setTimeout(() => el.classList.remove("drag"), 0); });
+  wrap.querySelector(".ctarr.l").onclick = () => el.scrollBy({ left: -Math.max(160, el.clientWidth * .6), behavior: "smooth" });
+  wrap.querySelector(".ctarr.r").onclick = () => el.scrollBy({ left: Math.max(160, el.clientWidth * .6), behavior: "smooth" });
+}
 function applyTabs() {
   const today = new Date().toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
   const badge = { members: (S.members || []).filter(m => !m.admin && new Date(m.joined).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) === today).length, report: (S.reports || []).filter(r => r.svc !== "산사").length + (S.sansaQueue || []).filter(r => r.pending).length, feedback: (S.feedback || []).filter(f => f.status === "new").length };
   $("#ctabs").innerHTML = TABS.map(([k, ic, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}"><span class="ic">${ic}</span>${l}${badge[k] ? `<span class="ct">${badge[k]}</span>` : ""}</button>`).join("");
-  $("#ctabs").hidden = false;
+  $("#ctwrap").hidden = false; wireTabScroll();
   document.querySelectorAll("#dash > section").forEach(sec => {
     const t = sec.querySelector("h2")?.textContent || ""; const hit = SEC_TAB.find(([k]) => t.startsWith(k));
     sec.hidden = !(hit ? hit[1].split(" ") : ["home"]).includes(tab);
@@ -522,6 +612,7 @@ function render() {
   </div></div></section>
   ${pulseHTML()}
   ${mindHTML()}
+  ${moreHTML()}
   <section class="win"><h2>기간별.exe</h2><div class="body">
     <div class="tabs" role="tablist">${[["day", "일간"], ["week", "주간"], ["month", "월간"]].map(([k, l]) => `<button role="tab" data-p="${k}" aria-selected="${period === k}">${l}</button>`).join("")}</div>
     <div class="chart" aria-label="방문자 막대그래프">${rows.map(r => `<div style="height:${Math.max(2, r.visitors / max * 100)}%" data-t="${esc(r.label)} · ${r.visitors}명"></div>`).join("")}</div>
@@ -559,6 +650,8 @@ async function load() {
   try { const r = await sb.rpc("admin_members"); data.members = r.error ? null : r.data; } catch (e) { data.members = null; }
   try { const r = await sb.rpc("admin_santa_pulse"); data.santaPulse = r.error ? null : r.data; } catch (e) { data.santaPulse = null; }
   try { const r = await sb.rpc("admin_mansion_pulse"); data.pulse = r.error ? null : r.data; } catch (e) { data.pulse = null; }
+  try { const r = await sb.rpc("admin_blog_posts"); data.posts = r.error ? [] : r.data; } catch (e) { data.posts = []; }
+  try { const r = await sb.rpc("admin_more_pulse"); data.more = r.error ? null : r.data; } catch (e) { data.more = null; }
   try { const r = await sb.rpc("admin_mind_stats"); data.mind = r.error ? null : r.data; } catch (e) { data.mind = null; }
   try { const r = await sb.rpc("admin_sansa_reports"); data.sansaQueue = r.error ? null : r.data; } catch (e) { data.sansaQueue = null; }
   try { const r = await sb.rpc("admin_feedback"); data.feedback = r.error ? null : r.data; } catch (e) { data.feedback = null; }

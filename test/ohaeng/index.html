@@ -28,6 +28,8 @@
 .oh{padding-block:28px 40px}
 .oh [hidden]{display:none!important}
 .oh .narrow{max-width:640px}
+.oh-cover{width:min(100%,330px);height:auto;border-radius:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.oh-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .oh-hero{text-align:center;display:grid;gap:16px;justify-items:center;padding-block:24px 8px}
 .oh-kicker{margin:0;font-size:.75rem;letter-spacing:.18em;color:var(--lamp)}
 .oh h1{margin:0;font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.25;text-wrap:balance}
@@ -83,6 +85,10 @@
 .oh-ongyeol em{font-style:normal;color:var(--lamp)}
 .oh-small{margin:0;font-size:.8rem;color:var(--cream-soft);line-height:1.6}
 .oh-small a{color:var(--lamp)}
+.oh-card.poster{padding:12px;gap:14px}
+.oh-poster{display:block;width:100%;height:auto;border-radius:16px;background:#fff}
+.oh-card.poster .desc{padding:2px 8px}
+.oh-card.poster .kw{margin:0 4px 4px}
 .oh-about{padding-block:36px 8px;border-top:1px solid var(--night-3);margin-top:28px}
 .oh-about h2{font-size:1.3rem;margin:28px 0 10px;color:var(--lamp)}
 .oh-about h2:first-child{margin-top:0}
@@ -129,7 +135,8 @@
 <main class="oh" id="oh">
   <section class="oh-hero wrap narrow" id="ohIntro">
     <p class="oh-kicker">MOODNIGHT TEST · 01</p>
-    <h1>나의 겨울밤 기운은?<br><span>오행 심리테스트</span></h1>
+    <img class="oh-cover" src="/test/thumb/ohaeng.jpg" alt="나의 겨울밤 기운은? 오행 심리테스트" width="800" height="1000" decoding="async">
+    <h1 class="oh-vh">나의 겨울밤 기운은?<br><span>오행 심리테스트</span></h1>
     <p class="oh-lead">나무, 불, 흙, 쇠, 물. 옛사람들은 세상의 기운을 다섯 가지로 나눴어요. 질문 10개에 답하면 지금 내 마음에 가장 가까운 기운과 겨울밤 캐릭터를 알려 드려요.</p>
     <div class="oh-invite" id="ohInvite" hidden></div>
     <div class="oh-elems" aria-hidden="true"><span style="--c:#5FAF6B">🦌</span><span style="--c:#E8643C">🦊</span><span style="--c:#C69A55">🐻</span><span style="--c:#9AA3AE">🐱</span><span style="--c:#4C7BD0">🦦</span></div>
@@ -247,8 +254,8 @@ function finish(){
 }
 function row(dl,k,v){var d=document.createElement("div"),t=document.createElement("dt"),dd=document.createElement("dd"); t.textContent=k; dd.textContent=v; d.append(t,dd); dl.appendChild(d);}
 function result(){
-  var e=EL[mine], c=$("ohCard"); c.textContent=""; c.style.setProperty("--c",e.color); c.style.setProperty("--d",e.deep); c.style.setProperty("--b",e.bg);
-  var top=document.createElement("div"); top.className="top";
+  var e=EL[mine], c=$("ohCard"); c.textContent=""; c.className="oh-card poster"; c.style.setProperty("--c",e.color); c.style.setProperty("--d",e.deep); c.style.setProperty("--b",e.bg);
+  var top=document.createElement("div"); top.className="top"; top.hidden=true;
   var ico=document.createElement("div"); ico.className="ico"; ico.setAttribute("aria-hidden","true"); ico.textContent=e.emoji;
   var el=document.createElement("div"); el.className="el"; el.textContent="나의 겨울밤 기운 · "+e.ko+"("+e.han+")";
   var h=document.createElement("h2"); h.textContent=e.name; top.append(ico,el,h);
@@ -262,7 +269,10 @@ function result(){
   row(dl,"🎧 오늘 밤 처방",e.drink+", "+e.music+", "+e.todo);
   var kw=document.createElement("div"); kw.className="kw"; kw.textContent="🐑 2027 정미년 키워드 · “"+e.keyword+"”";
   var sm=document.createElement("small"); sm.textContent="재미로 보는 한 줄 운세예요"; kw.appendChild(sm);
-  c.append(top,d,dl,kw);
+  var img=document.createElement("img"); img.className="oh-poster"; img.width=1000; img.height=1250; img.alt="겨울밤 오행 테스트 결과: "+e.name; img.decoding="async";
+  img.onerror=function(){img.remove(); top.hidden=false; c.insertBefore(dl,kw);};
+  img.src="/test/ohaeng/img/"+mine+".jpg";
+  c.append(img,top,d,kw);
   var pl=$("ohPlay"); pl.href=e.play[1]+"?ref=test_ohaeng"; pl.textContent=""; var s=document.createElement("small"); s.textContent="🎮 오늘의 무드나잇 놀이 · "+e.play[0]; pl.append(s,document.createTextNode(e.play[2]+" →"));
   var pr=$("ohPair"); pr.hidden=!from; pr.textContent="";
   if(from){var f=EL[from], rel, line;
@@ -285,24 +295,9 @@ $("ohShare").onclick=function(){
   var done=function(){$("ohMsg").textContent="링크를 복사했어요. 친구에게 보내 보세요!"};
   try{navigator.clipboard.writeText(text+" "+url).then(done,function(){prompt("아래 링크를 복사해 주세요",url)});}catch(err){prompt("아래 링크를 복사해 주세요",url)}
 };
-$("ohSave").onclick=function(){
-  var e=EL[mine], W=1080,H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; var g=cv.getContext("2d");
-  var F="'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
-  g.fillStyle="#151A2E"; g.fillRect(0,0,W,H);
-  g.fillStyle=e.bg; rr(g,60,60,W-120,H-120,48); g.fill(); g.lineWidth=10; g.strokeStyle=e.color; g.stroke();
-  g.fillStyle="#fff"; g.beginPath(); g.arc(W/2,300,150,0,Math.PI*2); g.fill(); g.lineWidth=10; g.strokeStyle=e.color; g.stroke();
-  g.textAlign="center"; g.textBaseline="middle"; g.font="170px "+F; g.fillText(e.emoji,W/2,310);
-  g.fillStyle=e.deep; g.font="700 38px "+F; g.fillText("나의 겨울밤 기운 · "+e.ko+"("+e.han+")",W/2,505);
-  g.fillStyle="#221D18"; g.font="800 58px "+F; wrap(g,e.name,W/2,590,860,72);
-  var y=760; g.textAlign="left";
-  [["🎨 행운 아이템",e.item],["💞 잘 맞는 기운",EL[e.good].ko+" · 부딪히는 기운 "+EL[e.bad].ko],["🎁 나에게 주는 선물",e.gift],["🎧 오늘 밤",e.drink]].forEach(function(r){
-    g.fillStyle="rgba(255,255,255,.7)"; rr(g,120,y-44,W-240,88,22); g.fill();
-    g.fillStyle=e.deep; g.font="700 32px "+F; g.fillText(r[0],150,y); g.fillStyle="#3A322C"; g.font="500 32px "+F; g.fillText(r[1],470,y); y+=108;});
-  g.fillStyle=e.color; rr(g,120,y-30,W-240,110,26); g.fill(); g.fillStyle="#fff"; g.textAlign="center"; g.font="800 40px "+F; g.fillText("2027 키워드 “"+e.keyword+"”",W/2,y+25);
-  g.fillStyle="#7a6f66"; g.font="500 30px "+F; g.fillText("moodnight.co.kr/test · 무드나잇 오행 심리테스트",W/2,H-110);
-  cv.toBlob(function(bl){var a=document.createElement("a"); a.href=URL.createObjectURL(bl); a.download="moodnight-ohaeng-"+mine+".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href)},2000); $("ohMsg").textContent="이미지를 저장했어요. 휴대폰에서는 길게 눌러 저장할 수도 있어요.";},"image/png");
-  track("act","ohaeng_save");
-};
+$("ohSave").onclick=function(){var src="/test/ohaeng/img/"+mine+".jpg";track("act","ohaeng_save");
+  fetch(src).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="moodnight-ohaeng-"+mine+".jpg";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);$("ohMsg").textContent="이미지를 저장했어요.";})
+  .catch(function(){$("ohMsg").textContent="결과 이미지를 길게 눌러 저장해 주세요.";});};
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function wrap(g,t,x,y,max,lh){var w=t.split(" "),line="",lines=[];w.forEach(function(s){var tt=line?line+" "+s:s; if(g.measureText(tt).width>max&&line){lines.push(line);line=s}else line=tt}); lines.push(line); lines.forEach(function(l,i){g.fillText(l,x,y+i*lh)});}
 })();

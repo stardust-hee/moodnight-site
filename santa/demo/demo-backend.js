@@ -28,7 +28,7 @@
     const pick = pool.sort((a, b) => hash(a + g.id) - hash(b + g.id)).slice(0, 3);
     const cands = pick.concat(g.sender).sort((a, b) => hash(a + g.id + "o") - hash(b + g.id + "o"));
     return {
-      id: g.id, wrap: g.wrap, item: g.item, message: g.message, real_gift: null, real_for_real: false,
+      id: g.id, wrap: g.wrap, item: g.item, message: g.message, custom_name: g.cn || null, custom_icon: g.ci || null, real_gift: null, real_for_real: false,
       hints: g.result ? g.hints.slice() : g.hints.slice(0, Math.min(3, 1 + g.wrongs.length)),
       candidates: cands.length < 2 ? null : cands, wrong_guesses: g.wrongs.slice(), result: g.result,
       sender_name: g.result ? g.sender : null
@@ -42,7 +42,7 @@
     send_gift: p => {
       if (D.open) return err("closed: 선물 보내기가 마감됐어요");
       const g = G(p.p_wrap, p.p_item, p.p_sender_name, p.p_message, p.p_hints, { decoys: (p.p_decoys || []).slice(0, 3) });
-      gifts.push(g); return { data: g.id };
+      g.cn = p.p_item === "custom" ? p.p_custom_name : null; g.ci = p.p_custom_icon; gifts.push(g); return { data: g.id };
     },
     open_gift: p => { const g = find(p.p_gift_id); if (!g) return err("not_found: 선물을 찾을 수 없어요"); if (!D.open) return err("locked: 12월 25일에 열 수 있어요"); g.opened = true; return { data: view(g) }; },
     guess_sender: p => {

@@ -29,7 +29,9 @@ let firstPaint = true;
 
 const $ = s => document.querySelector(s);
 const localize = g => { if (!g || !EN) return g; const e = (window.GIFT_EN || {})[g.id]; return e ? Object.assign({}, g, { name: e[0], line: e[1] || g.line, shake: e[2] }) : g; };
-const item = id => localize((window.REAL_GIFTS || []).find(g => g.id === id) || ITEMS.find(i => i.id === id)) || { icon: "🎁", name: L("선물", "Gift"), shake: L("뭔가 들어 있어요", "Something's inside") };
+const CUSTOM_ICONS = ["🎁","💌","🍰","📚","🧸","☕","🌹","🎧","🧣","🍫","💄","🎮"];
+const CUSTOM_ITEM = { icon: "🎁", name: L("직접 쓴 선물", "A handwritten gift"), shake: L("정성껏 직접 고른 느낌이 나요", "Feels like it was picked out with care") };
+const item = id => id === "custom" ? CUSTOM_ITEM : localize((window.REAL_GIFTS || []).find(g => g.id === id) || ITEMS.find(i => i.id === id)) || { icon: "🎁", name: L("선물", "Gift"), shake: L("뭔가 들어 있어요", "Something's inside") };
 const POSS = n => L(`${n}의`, /s$/i.test(n) ? `${n}'` : `${n}'s`);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const giftHTML = () => `<span class="spr"></span>`;
@@ -50,7 +52,7 @@ window.demoSwitch = mode => {
 };
 
 let session = null, room = null, sent = false;
-const freshDraft = () => ({ wrap: "red", item: null, msg: "", hints: ["", "", ""], name: "", decoys: ["", "", ""], autoInitial: true, realTier: null });
+const freshDraft = () => ({ wrap: "red", item: null, msg: "", hints: ["", "", ""], name: "", decoys: ["", "", ""], autoInitial: true, realTier: null, customName: "", customIcon: "🎁" });
 let draft = freshDraft(), draftErr = "";
 
 const unlockDate = () => new Date(room ? room.unlock_at : "2026-12-25T00:00:00+09:00");
@@ -311,7 +313,7 @@ async function openList() {
   if (error) { toast(errMsg(error)); closeModal(); return; }
   const list = data || [], open = isOpen();
   const rows = list.map((g, i) => {
-    const it = item(g.item);
+    const it = Object.assign({}, item(g.item)); if (g.item === "custom" && g.custom_name) { it.icon = g.custom_icon || "🎁"; it.name = g.custom_name; }
     const tag = g.hidden ? `<span class="gl-tag off">${L("숨김", "Hidden")}</span>` : g.result === "right" ? `<span class="gl-tag ok">${L("정답", "Solved")}</span>` : g.result === "miss" ? `<span class="gl-tag">${L("공개", "Revealed")}</span>` : g.opened ? `<span class="gl-tag">${L("추리 중", "Guessing")}</span>` : "";
     let body;
     if (!open) body = `<p class="gl-sub">${L("흔들어 보니", "Shake:")} ${esc(it.shake)}</p>`;
@@ -462,7 +464,7 @@ function renderSide() {
     </ol>`;
   el.classList.remove("desk-only");
   if (MODE === "guest" && !sent && !isOpen() && room) {
-    const it = draft.item ? item(draft.item) : null;
+    const it = draft.item ? Object.assign({}, item(draft.item), draft.item === "custom" ? { icon: draft.customIcon, name: draft.customName.trim() || CUSTOM_ITEM.name } : {}) : null;
     const wrapName = (WRAPS.find(w => w.id === draft.wrap) || WRAPS[0]).name;
     el.innerHTML = `<h3>${L("지금 포장 중인 선물", "Your gift so far")}</h3>
       <div class="preview"><span class="gift static w-${draft.wrap}">${giftHTML()}</span>
@@ -523,7 +525,11 @@ function renderSend() {
     <div class="step">
       <div class="step-h"><i>${st()}</i>${L("상자 속 선물", "What's in the box")} <small>${L("진짜 사는 게 아니라 마음만 담는 가상 선물이에요", "It's a virtual gift. You're not buying anything, it's the thought that counts")}</small></div>
       <div class="items">${picks().map(g => `<button class="item-opt" data-item="${g.id}" aria-pressed="${d.item === g.id}"><b>${g.icon}</b>${esc(g.name)}</button>`).join("")}</div>
-      <button type="button" class="chip more" id="morePicks" style="justify-self:start">${L("다른 선물 보기 ↻", "Show other gifts ↻")}</button>
+      <div class="row-more"><button type="button" class="chip more" id="morePicks">${L("다른 선물 보기 ↻", "Show other gifts ↻")}</button>
+        <button type="button" class="chip more ${d.item === "custom" ? "on" : ""}" id="customPick" aria-pressed="${d.item === "custom"}">${L("✍️ 내가 주고 싶은 선물 적기", "✍️ Write my own gift")}</button></div>
+      ${d.item === "custom" ? `<div class="custom-gift"><div class="custom-icons" role="group" aria-label="${L("선물 아이콘", "Gift icon")}">${CUSTOM_ICONS.map(i => `<button type="button" class="ico" data-cico="${i}" aria-pressed="${d.customIcon === i}">${i}</button>`).join("")}</div>
+        <input type="text" id="customName" maxlength="30" value="${esc(d.customName)}" placeholder="${L("예: 같이 먹을 케이크, 읽고 있던 책, 올해 안에 소원 하나", "e.g. a cake to share, that book you wanted, one wish this year")}">
+        <p class="sub" style="margin:0">${L("받는 사람은 12월 25일에 상자를 열어야 이 이름을 볼 수 있어요. 가상 선물이라 실제로 구매하는 건 아니에요.", "Only the recipient sees this when they open the box on Dec 25. It's a virtual gift, nothing is purchased.")}</p></div>` : ""}
     </div>
     <div class="step">
       <div class="step-h"><i>${st()}</i>${L("메시지", "Message")}</div>
@@ -557,7 +563,10 @@ function renderSend() {
   $("#name").oninput = e => { draft.name = e.target.value; const a = document.querySelector(".auto-hint"); if (a) a.textContent = L("세 번째로 공개될 단서", "Clue revealed 3rd") + " · " + (draft.name.trim() ? initialHint(draft.name) : L("이름을 적으면 초성으로 자동 완성돼요", "Fills in automatically with your first letter")); };
   document.querySelectorAll("[data-tier]").forEach(b => b.onclick = () => { draft.realTier = b.dataset.tier; renderSend(); });
   $("#moreIdeas").onclick = () => { ideaPage++; renderSend(); };
-  $("#morePicks").onclick = () => { reshuffle(draft.item); renderSend(); };
+  $("#morePicks").onclick = () => { reshuffle(draft.item === "custom" ? null : draft.item); renderSend(); };
+  $("#customPick").onclick = () => { draft.item = "custom"; renderSend(); renderSide(); };
+  document.querySelectorAll("[data-cico]").forEach(b => b.onclick = () => { draft.customIcon = b.dataset.cico; renderSend(); renderSide(); });
+  if ($("#customName")) $("#customName").oninput = e => { draft.customName = e.target.value; renderSide(); };
   $("#autoInitial").onchange = e => { draft.autoInitial = e.target.checked; renderSend(); };
   document.querySelectorAll("[data-idea]").forEach(b => b.onclick = () => {
     const n = [0, 1, 2].slice(0, hintCount()).find(i => !draft.hints[i].trim());
@@ -573,6 +582,7 @@ async function sendGift() {
   const d = draft;
   const norm = s => s.replace(/\s/g, "").toLowerCase();
   if (!d.item) draftErr = L("상자에 넣을 선물을 골라 주세요.", "Pick what goes in the box.");
+  else if (d.item === "custom" && !d.customName.trim()) draftErr = L("주고 싶은 선물 이름을 적어 주세요.", "Write the name of your gift.");
   else if (d.msg.trim().length < 5) draftErr = L("메시지를 5자 이상 써 주세요.", "Write at least 5 characters.");
   else if (!d.name.trim()) draftErr = L("정답이 될 내 이름을 적어 주세요.", "Enter your name (it's the answer).");
   else if (d.hints.slice(0, hintCount()).some(h => !h.trim())) draftErr = L(`단서 ${hintCount()}개를 모두 채워 주세요. 위의 아이디어 버튼을 눌러도 돼요.`, `Fill in all ${hintCount()} clues. You can tap an idea above.`);
@@ -586,7 +596,9 @@ async function sendGift() {
     p_hints: d.autoInitial ? [d.hints[0].trim(), d.hints[1].trim(), initialHint(d.name)] : d.hints.map(h => h.trim()), p_sender_name: d.name.trim(),
     p_decoys: d.decoys.map(x => x.trim()).filter(Boolean),
     p_real_gift: null,
-    p_real_for_real: false
+    p_real_for_real: false,
+    p_custom_name: d.item === "custom" ? d.customName.trim() : null,
+    p_custom_icon: d.item === "custom" ? d.customIcon : null
   });
   if (error) { draftErr = errMsg(error); renderSend(); return; }
   window.mnTrack && mnTrack("act", "gift");
@@ -631,8 +643,9 @@ function renderUnwrap() {
   $("#unwrapBtn").onclick = () => { $("#bigGift").classList.add("unwrap"); $("#unwrapBtn").disabled = true; setTimeout(fetchView, 700); };
 }
 function renderModal(reportOpen) {
-  const v = view, it = item(v.item);
+  const v = view, it = Object.assign({}, item(v.item));
   const lives = 3 - v.wrong_guesses.length;
+  if (v.item === "custom") { it.icon = v.custom_icon || "🎁"; it.name = v.custom_name || it.name; }
   const wrongSet = new Set(v.wrong_guesses.map(s => s.replace(/\s/g, "")));
   const hintsHTML = [0, 1, 2].map(n => n < v.hints.length ? `<li><em>${L("단서", "Clue")} ${n + 1}</em>${esc(v.hints[n])}</li>` : `<li class="locked"><em>${L("단서", "Clue")} ${n + 1}</em>${L("틀리면 열려요", "Unlocks after a wrong guess")}</li>`).join("");
   let guessHTML = "";
