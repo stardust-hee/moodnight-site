@@ -24,14 +24,24 @@
   .logo small{font-weight:600;font-size:11px;color:var(--dim);margin-left:4px}@media(max-width:480px){.logo small{display:none}}
   .logo{white-space:nowrap}.chip{white-space:nowrap;pointer-events:auto;background:#fbf6eae6;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--ink);box-shadow:0 4px 14px #4a3f3518}
   .chip b{color:var(--sage-d)}
+  .top>div{min-width:0}.top>div:last-child{flex-shrink:0}
+  @media(max-width:430px){.logo{font-size:13px;padding:8px 11px}.chip{font-size:11px;padding:7px 9px}.chip .lg{display:none}}
+  .fab{position:fixed;left:10px;top:calc(140px + env(safe-area-inset-top));z-index:5;display:none;flex-direction:column;gap:8px}
+  .fab.on{display:flex}
+  .fab button[hidden]{display:none}
+  .fab button{width:52px;height:52px;border-radius:18px;background:#fbf6eaf2;box-shadow:0 4px 14px #4a3f3530;display:grid;place-items:center;font-size:21px;line-height:1;color:var(--ink);position:relative}
+  .fab button small{display:block;font-size:10px;font-weight:700;margin-top:2px}
+  .fab button:active{transform:translateY(2px)}
+  .fab button.pulse::after{content:"";position:absolute;inset:-4px;border-radius:21px;border:2px solid #f6c453;animation:fabp 1.6s ease-out infinite}
+  @keyframes fabp{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
 
-  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none;display:flex;justify-content:center}
-  .card{pointer-events:auto;width:min(100%,520px);background:var(--cream);border-radius:22px;padding:14px 14px 12px;box-shadow:0 10px 34px #4a3f3530;transform:translateY(calc(100% + 30px));transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:0 10px calc(26px + env(safe-area-inset-bottom));pointer-events:none;display:flex;justify-content:center}
+  .card{pointer-events:auto;width:min(100%,520px);background:var(--cream);border-radius:22px;padding:12px 14px 10px;box-shadow:0 10px 34px #4a3f3530;transform:translateY(calc(100% + 30px));transition:transform .38s cubic-bezier(.2,.8,.2,1)}
   .card.show{transform:none}
   .card h3{font-size:16px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
   .card p.sub{font-size:12px;color:var(--dim);margin-bottom:10px}
   .row{display:flex;gap:8px}
-  .btn{flex:1;height:46px;border-radius:14px;background:var(--sage);color:#fff;font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--sage-d)}
+  .btn{flex:1;height:44px;border-radius:14px;background:var(--sage);color:#fff;font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--sage-d)}
   .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sage-d)}
   .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line);border:1px solid var(--line)}
   .btn.wood{background:var(--wood);box-shadow:0 3px 0 #74492b}
@@ -116,7 +126,7 @@
   .link{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;text-decoration:underline;margin-top:8px;cursor:pointer}
   .campnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:13px;color:var(--dim)}
   .campnav button{border:0;background:var(--beige);border-radius:999px;width:30px;height:30px;font-size:15px;color:var(--ink)}
-  .campnav{flex-wrap:nowrap}.campnav span{white-space:nowrap}.campnav button{flex:none;white-space:nowrap}
+  .campnav{flex-wrap:nowrap;margin-top:6px}.campnav span{white-space:nowrap}.campnav button{flex:none;white-space:nowrap}
   .campnav button:disabled{opacity:.35}
   .loading{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#dfe8d6;font-weight:700;color:var(--sage-d);transition:opacity .5s}
   .loading.hide{opacity:0;pointer-events:none}
@@ -130,7 +140,7 @@
 
 <div class="top">
   <div class="logo">⛺ MY LITTLE CAMP<small>숲속 호숫가</small></div>
-  <div style="display:flex;gap:6px"><button class="chip snd" id="snd" aria-label="소리 켜기/끄기">🔇</button><div class="chip" id="count">12자리 중 <b>0</b>자리 사용 중</div></div>
+  <div style="display:flex;gap:6px"><button class="chip" id="loginChip" type="button">로그인</button><button class="chip snd" id="snd" aria-label="소리 켜기/끄기">🔇</button><div class="chip" id="count">⛺ <b>0</b> / 12<span class="lg">자리</span></div></div>
 </div>
 
 <div class="tool" id="tool">
@@ -140,6 +150,7 @@
   <button id="tOk">✓ 완료</button>
 </div>
 
+<div class="fab" id="fab"><button id="fBoard" type="button" aria-label="캠핑장 게시판">📌<small>게시판</small></button><button id="fMarsh" type="button" aria-label="마시멜로 굽기">🍡<small>굽기</small></button><button id="fAdmin" type="button" aria-label="공용 꾸미기" hidden>🛠<small>꾸미기</small></button></div>
 <div class="sheet"><div class="card" id="card"></div></div>
 <div class="toast" id="toast"></div>
 <div class="marsh" id="marsh" hidden><div class="mframe">
@@ -157,7 +168,7 @@
   <div class="mbody" id="mEnd" hidden>
     <p class="mres" id="mRes"></p>
     <div class="mrank" id="mRank"></div>
-    <div class="row"><button class="btn ghost" id="mBack">닫기</button><button class="btn" id="mAgain">다시 굽기</button></div>
+    <div class="row"><button class="btn ghost" id="mBack">닫기</button><button class="btn ghost" id="mCard">📸 카드 저장</button><button class="btn" id="mAgain">다시 굽기</button></div>
   </div>
 </div></div>
 <div class="board" id="board" hidden><div class="bframe">
@@ -174,7 +185,7 @@
 </div></div>
 <div class="vol" id="vol" hidden>
   <label>🎵 음악 <input type="range" id="vMusic" min="0" max="100"></label>
-  <label>🔥 모닥불·빗소리 <input type="range" id="vFire" min="0" max="100"></label>
+  <label>🔥 모닥불·빗소리·풀벌레 <input type="range" id="vFire" min="0" max="100"></label>
   <button class="btn ghost" id="vMute">소리 끄기</button>
 </div>
 <div class="intro" id="intro"><div class="intro-box"><b>⛺ MY LITTLE CAMP</b><p>호숫가 숲속 캠핑장에 내 텐트를 치고 꾸며요</p><button class="btn" id="startCamp">캠핑 시작하기</button><small>소리가 나와요 · 오른쪽 위 🔊에서 조절할 수 있어요</small><div id="fbSlot" style="justify-self:center;margin-top:4px"></div><small class="mn-mini-foot" style="font-size:11px;line-height:1.8"><a href="/camp/guide/">이용 안내</a> · <a href="/#services">놀이터 전체</a> · <a href="/test/">심리테스트</a> · <a href="/blog/">읽을거리</a> · <a href="/about">무드나잇 소개</a> · <a href="/privacy">개인정보처리방침</a> · <a href="/terms">이용약관</a></small></div></div>
@@ -372,8 +383,8 @@ function makeLandmark(t){
       const n=new THREE.Mesh(new THREE.PlaneGeometry(.42,.36),M(c)); n.position.set(x,y,.115); n.rotation.z=r; bd.add(n);
       const pin=new THREE.Mesh(new THREE.SphereGeometry(.035,6,4),M([0xe0607e,0x5aa0d8,0xf0c040][Math.abs(Math.round(x*10))%3])); pin.position.set(x,y+.14,.13); bd.add(pin); });
     const arrowG=new THREE.Group(); arrowG.userData.boardArrow=true; const ac=new THREE.Mesh(new THREE.ConeGeometry(.22,.42,4),new THREE.MeshBasicMaterial({color:0xffb52e})); ac.rotation.x=Math.PI; arrowG.add(ac);
-    const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:textTexture('게시판',256,96,'#4a3f35',52,'#fbf6ea'),depthTest:false})); lb.scale.set(.95,.36,1); lb.position.y=.5; lb.renderOrder=6; arrowG.add(lb);
-    arrowG.scale.setScalar(3.2); ac.material.depthTest=false; ac.renderOrder=6; arrowG.position.set(0,3.0,.1); bd.add(arrowG);
+    const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:textTexture('게시판',256,96,'#4a3f35',52,'#fbf6ea'),depthTest:false,toneMapped:false,fog:false})); lb.scale.set(.8,.3,1); lb.position.y=.5; lb.renderOrder=9; arrowG.add(lb);
+    arrowG.scale.setScalar(3.2); ac.material.depthTest=false; ac.renderOrder=6; arrowG.position.set(0,3.9,.1); bd.add(arrowG);
     
     const bh=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.6,1.2),new THREE.MeshBasicMaterial({visible:false})); bh.position.y=1.3; bh.userData.boardHit=true; bd.add(bh);
   
@@ -397,7 +408,7 @@ function makeLandmark(t){
     g.userData.big=true;
     { const fh=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,2.4,10),new THREE.MeshBasicMaterial({visible:false})); fh.position.y=1.2; fh.userData.fireHit=true; g.add(fh);
       const fa=new THREE.Group(); fa.userData.fireArrow=true; const ac=new THREE.Mesh(new THREE.ConeGeometry(.22,.42,4),new THREE.MeshBasicMaterial({color:0xffb52e,depthTest:false})); ac.rotation.x=Math.PI; ac.renderOrder=6; fa.add(ac);
-      const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:textTexture('마시멜로 굽기',400,96,'#4a3f35',50,'#fbf6ea'),depthTest:false})); lb.scale.set(1.5,.36,1); lb.position.y=.5; lb.renderOrder=6; fa.add(lb);
+      const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:textTexture('마시멜로 굽기',400,96,'#4a3f35',50,'#fbf6ea'),depthTest:false,toneMapped:false,fog:false})); lb.scale.set(1.5,.36,1); lb.position.y=.62; lb.renderOrder=9; fa.add(lb);
       fa.scale.setScalar(2.6); fa.position.set(0,3.4,0); g.add(fa); }
   
     return g; }
@@ -503,7 +514,10 @@ function makeProp(t){
 
 /* ================= 숫자 표지 ================= */
 function textTexture(txt,w,h,color,size,bg){ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d');
-  if(bg){ x.fillStyle=bg; x.beginPath(); x.arc(w/2,h/2,Math.min(w,h)/2-4,0,Math.PI*2); x.fill(); }
+  if(bg){ x.fillStyle=bg; x.beginPath();
+    if(w>h*1.6){ const r=h/2-4; x.moveTo(6+r,4); x.arcTo(w-6,4,w-6,h-4,r); x.arcTo(w-6,h-4,6,h-4,r); x.arcTo(6,h-4,6,4,r); x.arcTo(6,4,w-6,4,r); x.closePath(); }
+    else x.arc(w/2,h/2,Math.min(w,h)/2-4,0,Math.PI*2);
+    x.fill(); }
   x.fillStyle=color; x.font=`800 ${size}px Jua,sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(txt,w/2,h/2+2);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; }
 
@@ -559,7 +573,7 @@ function buildSite(st){
   world.add(root); siteObjs[st.no]={root,tent,outGroup,hit};
 }
 function buildAll(){ hitMeshes.length=0; SITES.forEach(buildSite); updateCount(); }
-function updateCount(){ const n=SITES.filter(s=>isTaken(s.no)).length; $('count').innerHTML=`⛺ <b>${n}</b> / 12자리`; }
+function updateCount(){ const n=SITES.filter(s=>isTaken(s.no)).length; $('count').innerHTML=`⛺ <b>${n}</b> / 12<span class="lg">자리</span>`; }
 
 /* ================= 텐트 안 ================= */
 let inRoot=null, inItems=null, inOwner=null, inOwnerType=null;
@@ -606,23 +620,28 @@ function clampRoom(x,z){ const mx=ROOM.W-.55, mz=ROOM.D/2-.5; return [Math.max(-
 const card=$('card'); let mode='world', curSite=null, visitData=null;
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
 const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function setCard(html){ card.classList.remove('show'); setTimeout(()=>{ card.innerHTML=html; if(html) card.classList.add('show'); },html?120:0); }
+function setCard(html){ card.classList.remove('show'); setTimeout(()=>{ card.innerHTML=html; if(html) card.classList.add('show'); if(window.__fabSync) window.__fabSync(); },html?120:0); }
 const tentIcon={bell:'<svg viewBox="0 0 52 38"><path d="M6 34h40l-4-14H10z" fill="#e8d8b8"/><path d="M10 20L26 4l16 16z" fill="#d8c39c"/><path d="M22 34a4 6 0 0 1 8 0z" fill="#5a4636"/></svg>',
   aframe:'<svg viewBox="0 0 52 38"><path d="M6 34L26 4l20 30z" fill="#e8d8b8"/><path d="M20 34l6-12 6 12z" fill="#5a4636"/></svg>',
   dome:'<svg viewBox="0 0 52 38"><path d="M6 34a20 22 0 0 1 40 0z" fill="#e8d8b8"/><path d="M20 34a6 9 0 0 1 12 0z" fill="#5a4636"/></svg>'};
 
-function campNav(){ return `<div class="campnav"><button id="cPrev" ${campNo<=1?'disabled':''}>‹</button><span>${campNo}번 캠핑장${campCount>1?` · 전체 ${campCount}곳`:''}</span><button id="cNext" ${campNo>=campCount?'disabled':''}>›</button><button id="oBoard" style="width:auto;padding:0 12px">📌 게시판</button><button id="oMarsh" style="width:auto;padding:0 12px">🍡 굽기</button>${isAdmin?'<button id="oAdmin" style="width:auto;padding:0 12px">🛠 꾸미기</button>':''}</div>`; }
+function campNav(){ return `<div class="campnav"><button id="cPrev" ${campNo<=1?'disabled':''}>‹</button><span>${campNo}번 캠핑장${campCount>1?` · 전체 ${campCount}곳`:''}</span><button id="cNext" ${campNo>=campCount?'disabled':''}>›</button></div>`; }
+(function(){ const fab=$('fab'), seen=(()=>{ try{ return localStorage.getItem('mlc-fab')==='1'; }catch(e){ return false; } })();
+  if(!seen) ['fBoard','fMarsh'].forEach(id=>$(id).classList.add('pulse'));
+  const done=()=>{ ['fBoard','fMarsh'].forEach(id=>$(id).classList.remove('pulse')); try{ localStorage.setItem('mlc-fab','1'); }catch(e){} };
+  $('fBoard').onclick=()=>{ done(); Board.open(); }; $('fMarsh').onclick=()=>{ done(); Marsh.open(); }; $('fAdmin').onclick=()=>enterAdmin();
+  window.__fabSync=()=>{ fab.classList.toggle('on',mode==='world'); $('fAdmin').hidden=!isAdmin; }; })();
 async function switchCamp(no){ select(null); if(!(await loadCamp(no))) return; buildAll(); focusWorld(); showWorldCard(); }
 function showWorldCard(){
   mode='world'; hideTool();
   const full=SITES.every(s=>isTaken(s.no));
   if(me) setCard(`<div class="hint">${me.site}번 자리가 내 텐트예요 ⛺<small>다른 텐트를 눌러 구경하거나, 내 텐트를 꾸며 보세요</small></div><div class="row" style="margin-top:10px"><button class="btn" id="goMine">내 텐트로 가기</button><button class="btn ghost" id="share">링크 공유</button></div>${campNav()}`);
-  else if(myLoc) setCard(`<div class="hint">놀러 온 캠핑장이에요<small>내 텐트는 ${myLoc.camp}번 캠핑장 ${myLoc.site}번 자리에 있어요</small></div><div class="row" style="margin-top:10px"><button class="btn" id="goHome">내 캠핑장으로</button></div>${campNav()}`);
+  else if(myLoc) setCard(`<div class="hint">놀러 온 캠핑장이에요<small>내 텐트는 ${myLoc.camp}번 캠핑장 ${myLoc.site}번 자리에 있어요</small></div><div class="row" style="margin-top:10px"><button class="btn" id="goHome">내 캠핑장으로</button><button class="btn ghost" id="share">친구 초대</button></div>${campNav()}`);
   else setCard(`<div class="hint">${full?'이 캠핑장은 꽉 찼어요 · 옆 캠핑장(›)으로 가 보세요':'빈자리(＋)를 눌러 내 텐트를 쳐 보세요'}<small>손가락으로 돌려 보고, 두 손가락으로 확대할 수 있어요</small></div>${campNav()}`);
   setTimeout(()=>{ const b=$('goMine'); if(b) b.onclick=()=>enterOutside(me.site);
     const h=$('goHome'); if(h) h.onclick=()=>switchCamp(myLoc.camp);
     const sh=$('share'); if(sh) sh.onclick=shareCamp;
-    const ob=$('oBoard'); if(ob) ob.onclick=()=>Board.open(); const oa=$('oAdmin'); if(oa) oa.onclick=enterAdmin; const om=$('oMarsh'); if(om) om.onclick=()=>Marsh.open(); const p=$('cPrev'), n=$('cNext'); if(p) p.onclick=()=>switchCamp(campNo-1); if(n) n.onclick=()=>switchCamp(campNo+1); },140);
+    const p=$('cPrev'), n=$('cNext'); if(p) p.onclick=()=>switchCamp(campNo-1); if(n) n.onclick=()=>switchCamp(campNo+1); },140);
 }
 async function shareCamp(){ const url=`${location.origin}/camp/?c=${campNo}${me?`&s=${me.site}`:''}`; track('share','camp');
   try{ if(navigator.share){ await navigator.share({title:'MY LITTLE CAMP',text:'내 텐트 구경 와 ⛺',url}); return; } }catch(e){ return; }
@@ -795,10 +814,10 @@ const clock=new THREE.Clock();
 const lightPool=[0,1,2,3,4].map(()=>{ const l=new THREE.PointLight(0xffb060,0,7,1.6); world.add(l); return l; }); let poolT=0; const _gp=new THREE.Vector3();
 function rootOf(o){ while(o.parent) o=o.parent; return o; }
 function updateGlows(t){ const k=nightK, inT=scene===inside;
-  for(const g of glows){ const fl=g.kind==='fire'?(.82+Math.sin(t*9+g.seed)*.1+Math.sin(t*23+g.seed*3)*.08):(.95+Math.sin(t*2+g.seed)*.05);
+  for(const g of glows){ const fl=g.kind==='fire'?(.82+Math.sin(t*9+g.seed)*.1+Math.sin(t*23+g.seed*3)*.08):g.kind==='xmas'?(.65+Math.sin(t*3+g.seed*5)*.35):(.95+Math.sin(t*2+g.seed)*.05);
     const kk=inT&&rootOf(g.sp)===inside?Math.max(.45,k):k; g.sp.material.opacity=Math.min(1,kk*(g.kind==='fire'?.85:.7))*fl; g.sp.visible=kk>.02; g.sp.scale.setScalar(g.size*(.85+.25*fl)*(.6+.4*kk)); }
   if(t-poolT>.25){ poolT=t; const tg=controls.target; const list=[];
-    if(k>.05) for(const g of glows){ if(rootOf(g.sp)!==world) continue; g.sp.getWorldPosition(_gp); list.push({p:_gp.clone(),g,d:Math.hypot(_gp.x-tg.x,_gp.z-tg.z)}); }
+    if(k>.05) for(const g of glows){ if(g.kind==='xmas'||rootOf(g.sp)!==world) continue; g.sp.getWorldPosition(_gp); list.push({p:_gp.clone(),g,d:Math.hypot(_gp.x-tg.x,_gp.z-tg.z)}); }
     list.sort((a,b)=>a.d-b.d); lightPool.forEach((l,i)=>{ const it=list[i]; if(it){ l.position.copy(it.p); l.position.y+=.4; l.color.setHex(it.g.color); l.userData.base=(it.g.kind==='fire'?9:5)*k; l.userData.fire=it.g.kind==='fire'; l.userData.seed=it.g.seed; } else l.userData.base=0; }); }
   lightPool.forEach(l=>{ const b=l.userData.base||0; l.intensity=b*(l.userData.fire?(.8+Math.sin(t*11+l.userData.seed)*.12+Math.sin(t*27)*.08):1); });
 }
@@ -809,7 +828,7 @@ function loop(){
   updateGlows(t);
   if(scene===world){ const tg=controls.target; tg.x=Math.max(-16,Math.min(16,tg.x)); tg.z=Math.max(-12,Math.min(12,tg.z)); }
   if(marker.parent){ marker.userData.arrow.position.y=marker.userData.top+Math.sin(t*5)*.12; marker.userData.arrow.rotation.y=t*2; marker.userData.ring.material.opacity=.65+.3*Math.sin(t*5); }
-  if(fireArrow){ fireArrow.position.y=3.4+Math.abs(Math.sin(t*3+1))*.4; fireArrow.children[0].rotation.y=t*1.5; }
+  if(fireArrow){ fireArrow.position.y=5.8+Math.abs(Math.sin(t*3+1))*.4; fireArrow.children[0].rotation.y=t*1.5; }
   if(boardArrow){ boardArrow.position.y=3.6+Math.abs(Math.sin(t*3))*.45; boardArrow.children[0].rotation.y=t*1.5; }
   fires.forEach((f,i)=>{ f.scale.y=1+Math.sin(t*12+i)*.12; f.scale.x=f.scale.z=1+Math.cos(t*9+i)*.06; });
   Object.values(siteObjs).forEach(s=>{ const p=s.root.userData.pulse; if(p){ const k=1+Math.sin(t*3)*.08; p[0].scale.set(k,k,k); p[1].position.y=.9+Math.sin(t*3)*.12; } });
@@ -853,6 +872,9 @@ const Sky=(()=>{
   const snowGeo=new THREE.BufferGeometry(); snowGeo.setAttribute('position',new THREE.BufferAttribute(spos,3));
   const dot=document.createElement('canvas'); dot.width=dot.height=32; { const x=dot.getContext('2d'); const g=x.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'#fff'); g.addColorStop(.6,'#ffffffcc'); g.addColorStop(1,'#fff0'); x.fillStyle=g; x.fillRect(0,0,32,32); }
   const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({size:1.1,map:new THREE.CanvasTexture(dot),transparent:true,depthWrite:false})); snow.visible=false; snow.frustumCulled=false; world.add(snow);
+  const DEC=(()=>{ const d=new Date(Date.now()+9*3600e3); return d.getUTCMonth()===11&&d.getUTCDate()<=31; })(), q0=new URLSearchParams(location.search), XMAS=DEC||q0.get('xmas')==='1';
+  if(XMAS){ const cols=[0xff5a5a,0xffd75e,0x6ee08a,0x7ab8ff]; const xg=new THREE.Group(); xg.position.set(CENTER.x,Y0+1.1,CENTER.z); world.add(xg);
+    for(let i=0;i<22;i++){ const a=i/22*Math.PI*2; const h=new THREE.Object3D(); h.position.set(Math.cos(a)*4.6,Math.sin(i*1.7)*.18,Math.sin(a)*3.3); xg.add(h); glow(h,cols[i%4],1.7,'xmas',0); const bulb=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:cols[i%4],transparent:true,fog:false,toneMapped:false})); bulb.scale.setScalar(.42); bulb.renderOrder=4; h.add(bulb); } }
   const tmpA=new THREE.Color(), tmpB=new THREE.Color();
   function sample(h){ let i=0; while(i<K.length-2&&h>=K[i+1][0]) i++; const a=K[i], b=K[i+1], t=(h-a[0])/(b[0]-a[0]);
     const mix=(x,y)=>tmpA.set(x).clone().lerp(tmpB.set(y),t); return {bg:mix(a[1],b[1]),sky:mix(a[2],b[2]),gnd:mix(a[3],b[3]),hi:a[4]+(b[4]-a[4])*t,sc:mix(a[5],b[5]),si:a[6]+(b[6]-a[6])*t}; }
@@ -863,11 +885,11 @@ const Sky=(()=>{
     worldLights.hemi.color.copy(S.sky); worldLights.hemi.groundColor.copy(S.gnd); worldLights.hemi.intensity=S.hi*(1-dim*.25);
     worldLights.sun.color.copy(S.sc); worldLights.sun.intensity=S.si*(1-dim*.7);
     const night=S.si<1?1-S.si:0; plazaLight.intensity=4+night*28; nightK=Math.min(1,Math.max(0,(1.6-S.si)/1.2)+dim*.25);
-    rain.visible=k==='rain'||k==='sleet'; snow.visible=k==='snow'||k==='sleet';
+    rain.visible=k==='rain'||k==='sleet'; snow.visible=k==='snow'||k==='sleet'||(XMAS&&!rain.visible);
     Sound.setRain(rain.visible?(k==='sleet'?.6:1):0);
     const ico=k==='rain'?'🌧️':k==='sleet'?'🌨️':k==='snow'?'❄️':k==='overcast'?'☁️':k==='cloudy'?'⛅':(h<6||h>=19?'🌙':'☀️');
     const name={rain:'비',sleet:'진눈깨비',snow:'눈',overcast:'흐림',cloudy:'구름 많음',clear:'맑음'}[k]||'';
-    $('wx').hidden=false; $('wx').textContent=`${ico} 서울 ${name}${wx&&wx.temp!=null?` ${Math.round(wx.temp)}°`:''}`; }
+    $('wx').hidden=false; $('wx').textContent=`${XMAS?'🎄 ':''}${ico} 서울 ${name}${wx&&wx.temp!=null?` ${Math.round(wx.temp)}°`:''}`; }
   function tick(dt){ if(rain.visible){ const a=rainGeo.attributes.position.array; for(let i=0;i<N;i++){ const o=i*6; let y=a[o+1]-dt*22*vel[i]; if(y<Y0){ y=box.y; } a[o+1]=y; a[o+4]=y-.55; a[o+3]=a[o]-.05; } rainGeo.attributes.position.needsUpdate=true; }
     if(snow.visible){ const a=snowGeo.attributes.position.array, t=performance.now()/1000; for(let i=0;i<N;i++){ const o=i*3; let y=a[o+1]-dt*1.6*vel[i]; if(y<Y0) y=box.y; a[o+1]=y; a[o]+=Math.sin(t+i)*dt*.25; } snowGeo.attributes.position.needsUpdate=true; } }
   async function load(){ if(fakeW){ apply(); return; } try{ const r=await fetch('https://gbmlkyfguktjtroczqfw.supabase.co/functions/v1/camp-weather',{headers:{apikey:'sb_publishable_RO92ntdlSM5_Urctc5FD9w_4OHcZQzf'}}); const d=await r.json(); if(d&&d.kind) wx=d; }catch(e){} apply(); }
@@ -904,7 +926,7 @@ const Board=(()=>{
 /* ================= 마시멜로 굽기 ================= */
 const Marsh=(()=>{
   const ROUND=40, LO=.6, HI=.82, STOPS=[[0,[255,250,240]],[.55,[240,201,138]],[.72,[217,160,90]],[.86,[138,90,48]],[1,[42,28,20]]];
-  let raf=0, t0=0, last=0, r=0, speed=.35, holding=false, count=0, locked=false, running=false, flareSeed=0;
+  let lastRes=null, raf=0, t0=0, last=0, r=0, speed=.35, holding=false, count=0, locked=false, running=false, flareSeed=0;
   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const col=v=>{ let i=0; while(i<STOPS.length-2&&v>STOPS[i+1][0]) i++; const [a,ca]=STOPS[i],[b,cb]=STOPS[i+1], k=Math.max(0,Math.min(1,(v-a)/(b-a))); return `rgb(${ca.map((x,j)=>Math.round(x+(cb[j]-x)*k)).join(',')})`; };
   const show=id=>['mIntro','mPlay','mEnd'].forEach(k=>$(k).hidden=k!==id);
@@ -930,11 +952,30 @@ const Marsh=(()=>{
     if(user&&count>0){ const r=await sb.rpc('camp_marsh_add',{p_count:count,p_name:(user.user_metadata&&(user.user_metadata.name||user.user_metadata.full_name))||''}); if(r.error) note=`<br><small>기록하지 못했어요: ${esc(errMsg(r.error))}</small>`; else d=r.data; }
     else if(!user) note='<br><small>로그인하면 랭킹에 기록돼요</small>';
     if(!d){ const r=await sb.rpc('camp_marsh_top'); d=r.data; }
+    lastRes={count,me:d&&d.me?d.me:null}; $('mCard').hidden=count<1;
     $('mRes').innerHTML=`이번 판 <b>${count}개</b> 구웠어요!${d&&d.me?`<br>지금까지 모두 ${d.me.total}개 · ${d.me.rank}등`:''}${note}`; $('mRank').innerHTML=rankHTML(d); }
-  async function ranking(){ show('mEnd'); $('mRes').innerHTML='🏆 <b>마시멜로 랭킹</b><br><small>지금까지 구운 개수 순서예요</small>'; $('mRank').innerHTML='<div><span>불러오는 중…</span></div>'; const r=await sb.rpc('camp_marsh_top'); $('mRank').innerHTML=rankHTML(r.data); }
+  async function ranking(){ lastRes=null; $('mCard').hidden=true; show('mEnd'); $('mRes').innerHTML='🏆 <b>마시멜로 랭킹</b><br><small>지금까지 구운 개수 순서예요</small>'; $('mRank').innerHTML='<div><span>불러오는 중…</span></div>'; const r=await sb.rpc('camp_marsh_top'); $('mRank').innerHTML=rankHTML(r.data); }
   function close(){ running=false; cancelAnimationFrame(raf); $('marsh').hidden=true; }
   ['mHold','mStage'].forEach(id=>{ $(id).addEventListener('pointerdown',down); });
   addEventListener('pointerup',up); addEventListener('pointercancel',up);
+  const TITLES=[[10,'마시멜로 장인'],[6,'모닥불 단골'],[3,'노릇노릇 견습생'],[1,'첫 모닥불']];
+  function cardCanvas(n,me){ const W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'), F="Jua,'Gowun Dodum','Noto Sans KR','Noto Sans CJK KR',sans-serif";
+    const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#2c3550'); gr.addColorStop(.6,'#4a4870'); gr.addColorStop(1,'#5a4636'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+    for(let i=0;i<110;i++){ g.globalAlpha=.25+((i*37)%70)/100; g.fillStyle='#fff'; g.beginPath(); g.arc((i*173)%W,(i*91)%760,.8+((i*13)%25)/10,0,7); g.fill(); } g.globalAlpha=1;
+    const rg=g.createRadialGradient(540,880,10,540,880,420); rg.addColorStop(0,'rgba(255,150,50,.55)'); rg.addColorStop(1,'rgba(255,150,50,0)'); g.fillStyle=rg; g.fillRect(0,400,W,H-400);
+    g.strokeStyle='rgba(255,255,255,.28)'; g.lineWidth=3; g.beginPath(); g.roundRect?g.roundRect(34,34,W-68,H-68,44):g.rect(34,34,W-68,H-68); g.stroke();
+    g.textAlign='center'; g.textBaseline='alphabetic'; g.fillStyle='rgba(255,255,255,.85)'; g.font='400 38px '+F; g.fillText('⛺ MY LITTLE CAMP',W/2,120);
+    g.font='260px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillStyle='#fff'; g.fillText('🍡',W/2,500); g.font='170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText('🔥',W/2,960);
+    g.fillStyle='#ffd58a'; g.font='400 150px '+F; g.fillText(n+'개',W/2,730);
+    const t=(TITLES.find(x=>n>=x[0])||TITLES[3])[1]; g.fillStyle='#fff'; g.font='400 70px '+F; g.fillText(t,W/2,1090);
+    g.fillStyle='rgba(255,255,255,.85)'; g.font='400 38px '+F; g.fillText('모닥불 앞에서 마시멜로를 구웠어요',W/2,1155);
+    if(me) g.fillText('지금까지 모두 '+me.total+'개 · '+me.rank+'등',W/2,1210);
+    g.font="700 26px 'DejaVu Sans',Arial,sans-serif"; const tx='@moodnight', w=g.measureText(tx).width+44; g.fillStyle='rgba(255,255,255,.9)'; g.beginPath(); g.roundRect?g.roundRect((W-w)/2,1262,w,46,23):g.rect((W-w)/2,1262,w,46); g.fill(); g.fillStyle='#2A2A44'; g.fillText(tx,W/2,1295);
+    return c; }
+  $('mCard').onclick=async()=>{ if(!lastRes) return; track('act','camp_marsh_card'); try{ if(document.fonts&&document.fonts.load) await Promise.race([document.fonts.load('40px Jua','한글'),new Promise(r=>setTimeout(r,1200))]); }catch(e){}
+    const c=cardCanvas(lastRes.count,lastRes.me); c.toBlob(async bl=>{ if(!bl) return; const file=new File([bl],'moodnight-camp-marshmallow.png',{type:'image/png'});
+      try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'MY LITTLE CAMP',text:'모닥불 앞에서 마시멜로 '+lastRes.count+'개 구웠어요 🍡 moodnight.co.kr/camp'}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast('카드를 저장했어요'); },'image/png'); };
   $('mStart').onclick=start; $('mAgain').onclick=start; $('mRankBtn').onclick=ranking; $('mBack').onclick=close; $('mClose').onclick=close;
   $('marsh').onclick=e=>{ if(e.target.id==='marsh'&&!running) close(); };
   return {open(){ show('mIntro'); $('marsh').hidden=false; }};
@@ -991,14 +1032,34 @@ const Sound=(()=>{
   addEventListener('pointerdown',e=>{ if(!$('vol').hidden&&!e.target.closest('#vol,#snd')) $('vol').hidden=true; },true);
   $('startCamp').onclick=()=>{ $('intro').classList.add('hide'); setTimeout(()=>$('intro').hidden=true,550); if(cfg.on) start(); };
   document.addEventListener('visibilitychange',()=>{ if(!started) return; if(document.hidden) ctx.suspend(); else ctx.resume(); });
-  setInterval(()=>{ if(!started) return; if(cfg.on&&want()!==cur) applyMusic(); updateFires(); if(rainLv) setRain(rainLv); },120);
+  // 밤에는 풀벌레 소리(합성) — 맑은 밤, 캠핑장 밖에서만
+  let nextChirp=0;
+  function chirp(lv){ const n=ctx.currentTime, f=3800+Math.random()*800, p=ctx.createStereoPanner?ctx.createStereoPanner():null; if(p) p.pan.value=Math.random()*1.6-.8;
+    const bus=ctx.createGain(); bus.gain.value=1; if(p){ bus.connect(p).connect(fireBus); } else bus.connect(fireBus);
+    const k=2+((Math.random()*3)|0); for(let i=0;i<k;i++){ const o=ctx.createOscillator(), g=ctx.createGain(), t=n+i*.085; o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.045*lv,t+.018); g.gain.linearRampToValueAtTime(0,t+.055); o.connect(g).connect(bus); o.start(t); o.stop(t+.07); } }
+  setInterval(()=>{ if(!started) return; if(cfg.on&&want()!==cur) applyMusic(); updateFires(); if(rainLv) setRain(rainLv);
+    const lv=Math.max(0,(nightK-.45)*1.8)*(1-Math.min(1,rainLv))*(mode==='inside'||mode==='visitIn'?.4:1);
+    if(cfg.on&&lv>.05&&!document.hidden&&performance.now()>nextChirp){ chirp(lv); nextChirp=performance.now()+700+Math.random()*2400; } },120);
   ui(); return {start,setRain};
 })();
 (async()=>{
   const q=new URLSearchParams(location.search); const qc=parseInt(q.get('c'))||null, qs=parseInt(q.get('s'))||null;
   const {data}=await sb.auth.getSession(); user=data.session?data.session.user:null;
   if(location.hash.includes('access_token')) history.replaceState(null,'',location.pathname+location.search);
-  sb.auth.onAuthStateChange((ev,ss)=>{ user=ss?ss.user:null; });
+  const loginChip=$('loginChip');
+  const nameOf=u=>{ const m=(u&&u.user_metadata)||{}; return ((m.name||m.full_name||m.nickname||'').trim().split(/\s+/)[0]||'내 계정').slice(0,6); };
+  const paintLogin=()=>{ loginChip.textContent=user?nameOf(user)+' ▾':'로그인'; };
+  loginChip.onclick=()=>{
+    if(!user){ loginCard(null); return; }
+    setCard(`<h3>${nameOf(user)}님</h3><p class="sub">무드나잇 계정으로 로그인되어 있어요</p>
+    <div class="row"><button class="btn ghost" id="lgS">내 선물가게</button><button class="btn ghost" id="lgM">내 맨션</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn ghost" id="lgO">로그아웃</button><button class="btn" id="lgX">닫기</button></div>`);
+    setTimeout(()=>{ $('lgS').onclick=()=>{ location.href='/santa/'; }; $('lgM').onclick=()=>{ location.href='/mansion/'; };
+      $('lgX').onclick=()=>{ focusWorld(); showWorldCard(); };
+      $('lgO').onclick=async()=>{ try{ await sb.auth.signOut(); }catch(e){} location.reload(); }; },140);
+  };
+  sb.auth.onAuthStateChange((ev,ss)=>{ user=ss?ss.user:null; paintLogin(); });
+  paintLogin();
   let after=null; try{ after=JSON.parse(sessionStorage.getItem('mlc-after')||'null'); sessionStorage.removeItem('mlc-after'); }catch(e){}
   await loadCamp(after&&user?after.camp:qc); buildAll();
   try{ const {data:w}=await sb.rpc('camp_world_get'); if(w){ isAdmin=!!w.admin; if(Array.isArray(w.items)&&w.items.length) buildCommon(w.items); } }catch(e){}
@@ -1014,5 +1075,6 @@ window.__camp={Marsh,marker,get selected(){return selected},get mode(){return mo
 <style>html{--mnfb-bg:#FBF6EA;--mnfb-fg:#4A3F35;--mnfb-soft:#6E6255;--mnfb-line:#E6DCC8;--mnfb-accent:#C9673A;--mnfb-accent-text:#FFFFFF}</style>
 <script src="/feedback.js?v=2" data-page="camp" data-inline="#fbSlot" defer></script>
 <script src="/suneung.js?v=3" data-mode="float" defer></script>
+<p class="mn-copy" style="position:fixed;left:0;right:0;bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:1;margin:0;padding:0 8px;text-align:center;font:9px/1.3 system-ui,sans-serif;color:#8D9BB8;opacity:.55;pointer-events:none">© 2026 무드나잇. All rights reserved. · <span data-en="‘MOODNIGHT 무드나잇’ is a registered trademark in the Republic of Korea (Reg. No. 40-2026-0064293)">‘무드나잇 MOODNIGHT’은 대한민국 등록상표입니다 (상표등록 제40-2026-0064293호)</span></p>
 </body>
 </html>

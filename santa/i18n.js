@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 산타의 선물가게 영어 데이터 (언어 고르기와 🌐 버튼은 /lang.js) */
 (function () {
   /* 선물 이름·흔들 때 소리 (영어) */

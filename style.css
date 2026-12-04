@@ -237,6 +237,10 @@ section + section{border-top:1px solid var(--night-3)}
 .mt-thumb .e{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:1.5rem;line-height:1}
 .mt-thumb .e.one{font-size:2.6rem}
 .mt-thumb .l{font-size:.75rem;color:rgba(255,246,230,.75)}
+.mt-thumb.mt-pic{display:block;padding:0;background:#2E2A55}
+.mt-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mt-pic .mt-tag{z-index:1}
+
 .mt-tag{position:absolute;top:10px;left:10px;font-size:.66rem;font-weight:800;letter-spacing:.06em;background:var(--lamp);color:#151A2E;border-radius:6px;padding:3px 6px}
 .mt-soon .mt-thumb{filter:saturate(.55) brightness(.8)}
 .mt-soon .mt-tag{background:var(--night-3);color:var(--cream)}
