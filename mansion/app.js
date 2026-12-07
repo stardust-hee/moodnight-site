@@ -473,7 +473,7 @@ function openMove() {
     if (!nick) { err.textContent = L('닉네임을 적어 주세요. 문패에 들어가요.', 'Enter a nickname. It goes on your door.'); ni.focus(); return; }
     $('#fgo').disabled = true; $('#fgo').textContent = L('이삿짐 옮기는 중…', 'Moving in…');
     const { error } = await sb.rpc('move_in', { p_slug: S.slug, p_unit: F.unit, p_nick: nick, p_light: F.light, p_sil: F.sil, p_item: F.item, p_pose: F.pose, p_msg: F.msg.trim(), p_vis: F.vis, p_device: DEVICE });
-    if (error) { err.textContent = errMsg(error); $('#fgo').disabled = false; $('#fgo').textContent = L(`${F.unit}호에 입주하기`, `Move into #${F.unit}`); if (/taken|full/.test(error.message || '')) { await reload(); } return; }
+    if (error) { err.textContent = errMsg(error); try { const c = String((error.message || '').split(':')[0]).trim(); window.mnTrack && mnTrack('act', 'mvfail_' + (/^(not_found|nick|banned|dup|taken|full|rate_limit|bad)$/.test(c) ? c : 'other')); } catch (e) {} toast(err.textContent); err.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); $('#fgo').disabled = false; $('#fgo').textContent = L(`${F.unit}호에 입주하기`, `Move into #${F.unit}`); if (/taken|full/.test(error.message || '')) { await reload(); } return; }
     window.mnTrack && mnTrack('act', 'movein');
     const no = F.unit; lastNew = no; Object.assign(F, { unit: null, nick: '', msg: '' });
     closeSheet(); await reload(); $('#frame').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); stamp(L(`${no}호에 불이 켜졌어요`, `#${no} lights up!`));
