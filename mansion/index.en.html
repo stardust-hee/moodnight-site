@@ -223,9 +223,11 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div class="main">
     <section class="yard" aria-label="맨션">
       <div class="frame" id="frame">
-        <canvas id="cv" width="240" height="264" role="img" aria-label="눈 내리는 밤, 창문마다 불이 켜진 작은 맨션" data-en-label="A small mansion on a snowy night, with lit windows"></canvas>
+        <canvas id="cv" width="480" height="264" role="img" aria-label="눈 내리는 밤, 창문마다 불이 켜진 작은 맨션" data-en-label="A small mansion on a snowy night, with lit windows"></canvas>
+        <button class="pan l" type="button" aria-label="Back to the mansion">‹</button><button class="pan r" type="button" aria-label="See the neighborhood">›</button>
         <div class="hits" id="hits"></div>
         <span class="plaque" data-en="MANSION">성탄맨션</span><span class="shopsign" data-en="GIFT SHOP">산타의 선물가게</span><span class="shoptip" data-en="Tap to enter">눌러서 들어가기</span><span class="factsign" data-en="SOCK FACTORY">루돌프네 양말공장</span><span class="boardtag" id="boardTag" data-en="Notes">벽보</span><span class="b1sign" data-en="B1 SMASH">B1 박살방</span><span class="campsign" data-en="CAMP →">캠핑장 →</span>
+        <span class="nsign mart" data-en="Mugunghwa Mart">무궁화마트</span><span class="nsign shoe" data-en="Snowman Shoes">눈사람 신발가게</span>
         <span class="hint-chip" id="hintChip" data-en="Loading…">불러오는 중…</span>
         <div class="stamp" id="stamp" hidden><b id="stampText"></b></div>
       </div>
@@ -362,6 +364,22 @@ details.resbox>summary:focus-visible{outline:3px dashed var(--candle);outline-of
   .mn-guide h3{margin:18px 0 6px;font-size:1rem}
 }
 @media (min-width:861px){details.gfold>summary{display:none}}
+
+/* 옆으로 밀면 옆 동네가 보여요 (캔버스 2칸 폭) */
+.frame{touch-action:pan-y;cursor:grab}
+.frame canvas{position:absolute;left:0;top:0;width:200%;max-width:none;height:100%;transform:translateX(calc(var(--pan,0) * -50%))}
+.hits{inset:auto;left:0;top:0;width:200%;height:100%;transform:translateX(calc(var(--pan,0) * -50%))}
+.frame .pan{position:absolute;top:46%;z-index:3;width:34px;height:52px;border:0;padding:0;background:rgba(14,22,36,.7);color:var(--candle);font:inherit;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 -2px var(--edge),0 2px var(--edge),-2px 0 var(--edge),2px 0 var(--edge)}
+.frame .pan.l{left:4px}.frame .pan.r{right:4px;animation:panHint 1.6s ease-in-out infinite}
+.frame.at-start .pan.l,.frame.at-end .pan.r{display:none}
+@keyframes panHint{50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.frame .pan.r{animation:none}}
+
+.nsign{font-family:var(--px);font-size:clamp(9px,1.4vw,12px);line-height:1.5;white-space:nowrap;pointer-events:none;position:absolute;top:53%;text-align:center;color:#FFF4DE;padding:0 2px}
+.nsign.mart{left:109%;width:42%;background:#2F6B3F;box-shadow:0 -2px #FFD27A,0 2px #FFD27A,-2px 0 #FFD27A,2px 0 #FFD27A}
+.nsign.shoe{left:156.5%;width:32%;background:#3F6C8E;box-shadow:0 -2px #EEF3F8,0 2px #EEF3F8,-2px 0 #EEF3F8,2px 0 #EEF3F8}
+.plaque,.boardtag,.b1sign,.campsign,.shopsign,.factsign,.shoptip,.nsign{translate:calc(var(--panpx,0px) * -1) 0}
+.frame.at-end .hint-chip{display:none}
 </style>
 <script src="/feedback.js?v=2" data-page="mansion" data-inline="#fbSlot" defer></script>
 <script src="/suneung.js?v=3" defer></script>
