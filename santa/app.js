@@ -126,7 +126,7 @@ function renderGifts(newId) {
 function onGift(g, el) {
   if (MODE === "host" && isOpen()) { openModal(g); return; }
   el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
-  toast(isOpen() ? L(`${room.display_name}님만 열어볼 수 있어요`, `Only ${room.display_name} can open these`) : L(`흔들어 보니 ${item(g.item).shake}. 12월 25일에 열려요`, `You give it a shake... ${item(g.item).shake}. Opens on Dec 25`));
+  toast(isOpen() ? L(`${room.display_name}님만 열어볼 수 있어요`, `Only ${room.display_name} can open these`) : L(`흔들어 보니 ${item(g.item).shake}\n12월 25일에 열려요`, `You give it a shake... ${item(g.item).shake}\nOpens on Dec 25`));
 }
 
 function panel(html) { $("#panelBody").innerHTML = html; }

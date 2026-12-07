@@ -175,7 +175,7 @@ textarea:focus,input[type="text"]:focus{outline:2px solid var(--gold);border-col
 .result{background:#FFF2D9;border-radius:14px;padding:12px 14px;font-size:.92rem}
 .result b{font-family:var(--font-display);font-weight:400;font-size:1.1rem}
 
-.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:#FFF8EA;padding:10px 16px;border-radius:14px;font-size:.9rem;opacity:0;transition:.25s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:#FFF8EA;padding:11px 18px;border-radius:16px;font-size:.92rem;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;white-space:pre-line;opacity:0;transition:.25s;z-index:60;width:max-content;max-width:min(calc(100% - 40px),320px);text-align:center;pointer-events:none;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ── 친구 화면 움직임 (움직임 줄이기 설정이면 아래 규칙으로 꺼져요) ── */
