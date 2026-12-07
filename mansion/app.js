@@ -131,8 +131,8 @@ function drawUnit(u,r){
 function drawStatic(state){
   /* 하늘 */
   const sky=['#0B1724','#0E1D2D','#112437','#152B40','#193249','#1C3A52','#21425B'];
-  sky.forEach((c,i)=>R(0,i*28,240,28,c));
-  for(let i=0;i<6;i++)for(let x=(i%2);x<240;x+=2)P(x,i*28+27,sky[i+1]);
+  sky.forEach((c,i)=>R(0,i*28,480,28,c));
+  for(let i=0;i<6;i++)for(let x=(i%2);x<480;x+=2)P(x,i*28+27,sky[i+1]);
   /* 먼 건물 */
   R(0,62,62,170,'#1E1922');R(178,74,62,160,'#1E1922');R(0,58,30,6,'#E3EAF2');R(178,70,40,5,'#E3EAF2');
   [[6,80],[22,80],[38,80],[6,104],[38,104],[22,128],[6,152],[38,152],[188,92],[204,92],[220,92],[188,116],[220,116],[204,140],[188,164],[220,164]].forEach(([x,y],i)=>{const c=['#FFB25C','#FFD27A','#F79A55'][i%3];if(i%5===3){R(x,y,10,12,'#1A2430');return}C.fillStyle=rgba(c,.18);C.fillRect(x-2,y-2,14,16);R(x,y,10,12,c);R(x+4,y,1,12,'#2A1E22')});
@@ -163,21 +163,59 @@ function drawStatic(state){
   [[24,200]].forEach(([tx,ty])=>{for(let i=0;i<26;i++){const w=Math.round(2+i*.42);R(tx-w,ty+i,w*2+1,1,i%7<1?'#EEF3F8':'#2E5A3A')}R(tx-1,ty+26,3,4,'#5A3A2A');
     for(let i=0;i<10;i++)P(tx-8+((i*7)%17),ty+4+i*2,['#FFE08A','#FF9A3C','#FFD27A'][i%3]);P(tx,ty-1,'#FFE08A')});
   /* 거리 */
-  for(let i=0;i<38;i++)R(0,226+i,240,1,mix('#E8EFF6','#A9BCD0',i/38));
-  R(0,226,240,2,'#F6F9FC');
-  for(let x=0;x<240;x+=1){const t=Math.sin(x/9)*1.2;P(x,240+t,'#B6C6D7');P(x,252+t*.8,'#B6C6D7')}
+  for(let i=0;i<38;i++)R(0,226+i,480,1,mix('#E8EFF6','#A9BCD0',i/38));
+  R(0,226,480,2,'#F6F9FC');
+  for(let x=0;x<480;x+=1){const t=Math.sin(x/9)*1.2;P(x,240+t,'#B6C6D7');P(x,252+t*.8,'#B6C6D7')}
   C.fillStyle=rgba('#FFB25C',.18);C.fillRect(0,228,54,10);C.fillRect(180,228,60,10);C.fillRect(100,228,40,8);
   C.fillStyle=rgba('#FFC86A',.12);C.fillRect(34,230,36,30);
   /* 길 끝 오른쪽: 숲속 캠핑장 이정표 */
   R(222,236,3,22,'#5A3A2A');R(223,234,1,24,'#7A4A2A');R(219,256,9,2,'#DCE6F0');
   [[206,240],[214,236],[236,242]].forEach(([tx,ty])=>{for(let i=0;i<12;i++){const w=Math.round(1+i*.35);R(tx-w,ty+i,w*2+1,1,i%5<1?'#EEF3F8':'#24452E')}R(tx,ty+12,1,3,'#3A2418')});
 }
+/* 옆 동네: 맨션을 옆으로 밀면 보이는 무궁화마트와 눈사람 신발가게 (x 240~480) */
+function drawNeighbors(){
+  C.save();C.translate(240,0);
+  const WC=['#FFB25C','#FFD27A','#F79A55','#FFE3A0'];
+  const win=(x,y,w,h,c,on)=>{if(!on){R(x,y,w,h,'#1A2430');return}C.fillStyle=rgba(c,.18);C.fillRect(x-2,y-2,w+4,h+4);R(x,y,w,h,c);R(x+(w>>1),y,1,h,'#2A1E22')};
+  /* 뒤쪽 동네 건물 */
+  R(0,78,34,148,'#1E1922');R(0,74,38,4,'#E3EAF2');
+  for(let r=0;r<5;r++)win(6,90+r*26,10,14,WC[r%4],r!==2),win(20,90+r*26,10,14,WC[(r+1)%4],r!==3);
+  R(204,70,36,156,'#1E1922');R(200,66,40,4,'#E3EAF2');
+  for(let r=0;r<5;r++)win(210,84+r*28,10,14,WC[(r+2)%4],r!==1),win(224,84+r*28,10,14,WC[r%4],r!==4);
+  /* 무궁화마트 */
+  R(18,152,104,74,'#3A3040');R(14,147,112,6,'#EEF3F8');R(14,153,112,3,'#2F6B3F');
+  for(let k=0;k<112;k+=8){R(14+k,156,4,4,'#EEF3F8');R(18+k,156,4,4,'#2F6B3F')}
+  C.fillStyle=rgba('#FFE7B0',.2);C.fillRect(20,166,100,60);
+  for(let i=0;i<50;i++)R(26,172+i,88,1,mix('#FFF3D0','#F2C66A',i/50));
+  for(let sh=0;sh<3;sh++){R(26,186+sh*14,88,2,'#8A6A4A');for(let k=0;k<11;k++)R(29+k*8,178+sh*14,5,8,['#C8423A','#4A78C0','#F2B84B','#5B8C5A','#D07A8C'][(k+sh)%5])}
+  R(60,190,22,36,'#B8D8E8');R(70,190,2,36,'#3A3040');R(58,188,26,3,'#3A3040');
+  R(104,152,9,8,'#C75B8A');R(106,150,5,4,'#E58BB0');P(108,156,'#FFE08A'); /* 무궁화 */
+  R(22,212,16,10,'#8A8F98');R(24,210,12,2,'#8A8F98');R(24,222,3,3,'#2A2A30');R(33,222,3,3,'#2A2A30');
+  /* 가로등 */
+  R(131,150,2,76,'#1B1E24');R(127,146,10,3,'#1B1E24');R(128,149,8,8,'#FFE7B0');R(127,157,10,2,'#1B1E24');glow(132,153,13,'#FFC86A',.45);
+  /* 눈사람 신발가게 */
+  R(142,160,70,66,'#2E3E52');R(138,155,78,6,'#EEF3F8');R(138,161,78,3,'#3F6C8E');
+  for(let k=0;k<78;k+=8){R(138+k,164,4,4,'#EEF3F8');R(142+k,164,4,4,'#3F6C8E')}
+  C.fillStyle=rgba('#FFC86A',.22);C.fillRect(146,174,62,52);
+  for(let i=0;i<40;i++)R(150,178+i,54,1,mix('#FFF0C8','#F0B860',i/40));
+  R(150,194,54,2,'#7A4A2A');R(150,208,54,2,'#7A4A2A');
+  [[154,186,'#C8423A'],[166,186,'#3F6C8E'],[178,186,'#F2B84B'],[190,186,'#5B8C5A'],[158,200,'#D07A8C'],[172,200,'#8A5A9E'],[186,200,'#C8423A'],[198,200,'#4E8C8A']].forEach(([x,y,c])=>{R(x,y,3,6,c);R(x,y+5,7,3,c);P(x+4,y+5,'#2A1E22')});
+  R(176,212,12,14,'#B8D8E8');R(181,212,1,14,'#2E3E52');
+  /* 가게 앞 눈사람 (장화 신음) */
+  R(216,208,18,18,'#F6F9FC');R(220,196,11,12,'#F6F9FC');R(223,199,1,1,'#2A1E22');R(228,199,1,1,'#2A1E22');R(225,201,4,1,'#FF9A3C');
+  R(219,208,14,2,'#C8423A');R(219,210,3,6,'#C8423A');R(219,191,13,3,'#2A1E22');R(222,187,7,4,'#2A1E22');
+  R(214,224,9,5,'#3F6C8E');R(227,224,9,5,'#3F6C8E');
+  /* 눈 쌓인 나무 */
+  [[6,204]].forEach(([tx,ty])=>{for(let i=0;i<20;i++){const w=Math.round(2+i*.36);R(tx-w,ty+i,w*2+1,1,i%7<1?'#EEF3F8':'#2E5A3A')}R(tx-1,ty+20,3,4,'#5A3A2A')});
+  C.restore();
+}
 /* 움직이는 것: 눈, 불빛 망울 */
 const LANTERNS=[[12,30,'#E0584A',0],[48,14,'#F2B84B',1.7],[84,36,'#E07A9A',3.1],[120,20,'#F2B84B',4.2],[158,40,'#E0584A',.5],[196,24,'#F2B84B',2.3],[232,12,'#E07A9A',5.1],[268,34,'#E0584A',.8]],LAN_W=300;
-const FL=Array.from({length:90},()=>({x:Math.random()*240,y:Math.random()*264,v:.12+Math.random()*.28,s:Math.random()<.2?2:1,p:Math.random()*6}));
-const BOK=Array.from({length:22},(_,i)=>({x:(i*47+13)%240,y:(i*31)%150+6,r:2+(i%4),c:['#FFC86A','#FFB25C','#FFE3A0'][i%3],p:i*.7}));
-let base=document.createElement('canvas');base.width=240;base.height=264;
-function rebuild(){C=base.getContext('2d');drawStatic(S)}
+const FL=Array.from({length:150},()=>({x:Math.random()*480,y:Math.random()*264,v:.12+Math.random()*.28,s:Math.random()<.2?2:1,p:Math.random()*6}));
+const BOK=Array.from({length:34},(_,i)=>({x:(i*47+13)%480,y:(i*31)%150+6,r:2+(i%4),c:['#FFC86A','#FFB25C','#FFE3A0'][i%3],p:i*.7}));
+const WW=480;
+let base=document.createElement('canvas');base.width=WW;base.height=264;
+function rebuild(){C=base.getContext('2d');drawStatic(S);drawNeighbors()}
 function drawOverlay(cx,t,still){
   const reduce=still||REDUCE;
   /* 루돌프네 양말공장: 뿔로 양말 뜨는 그림자 (2배 도트) */
@@ -200,14 +238,14 @@ function drawOverlay(cx,t,still){
   for(let x=2;x<=52;x+=3){[[x,181],[x,198]].forEach(([bx,by],j)=>{const on=((x/3|0)+j+k)%2===0;cx.fillStyle=on?'#FFE7A0':'#7A4A2A';cx.fillRect(bx,by,2,2);if(on){cx.fillStyle='rgba(255,220,140,.35)';cx.fillRect(bx-1,by-1,4,4)}})}
   [[6,176,0],[50,178,1.3],[30,173,2.6],[56,196,3.9]].forEach(([sx,sy,ph])=>{const a=reduce?.8:Math.max(0,Math.sin(t/380+ph));if(a<.2)return;const c=`rgba(255,240,200,${a})`;cx.fillStyle=c;cx.fillRect(sx,sy-2,1,5);cx.fillRect(sx-2,sy,5,1);cx.fillStyle=`rgba(255,255,255,${a})`;cx.fillRect(sx,sy,1,1)});
 }
-const cv=$('#cv'),cx=cv.getContext('2d');let t0=0;
+const cv=$('#cv');cv.width=WW;const cx=cv.getContext('2d');let t0=0;
 function frame(t){
   if(!reduce&&t-t0<50){requestAnimationFrame(frame);return}t0=t;
   cx.drawImage(base,0,0);C=cx;
   if(!reduce)UNITS.forEach((u,i)=>{const r=S.res[u.no];if(r)winPane(r,u.x+6,u.y+5,t,i*173)});
   BOK.forEach(b=>{const a=.1+.12*(1+Math.sin(t/900+b.p));glow(b.x,b.y,b.r*2,b.c,a)});
   drawOverlay(cx,t,false);
-  FL.forEach(f=>{const a=f.y>226?.0:.9;cx.fillStyle=`rgba(255,255,255,${a})`;cx.fillRect(Math.round(f.x+Math.sin(f.y/14+f.p)*2),Math.round(f.y),f.s,f.s);if(!reduce){f.y+=f.v;if(f.y>264){f.y=-2;f.x=Math.random()*240}}});
+  FL.forEach(f=>{const a=f.y>226?.0:.9;cx.fillStyle=`rgba(255,255,255,${a})`;cx.fillRect(Math.round(f.x+Math.sin(f.y/14+f.p)*2),Math.round(f.y),f.s,f.s);if(!reduce){f.y+=f.v;if(f.y>264){f.y=-2;f.x=Math.random()*480}}});
   if(!reduce)requestAnimationFrame(frame);
 }
 /* 집 안 장면 */
@@ -267,13 +305,14 @@ function render() {
   const live = !!S.slug;
   UNITS.forEach(u => {
     const r = S.res[u.no], b = document.createElement('button'); b.className = 'unit' + (lastNew === u.no ? ' new' : '');
-    Object.assign(b.style, { left: (u.x / 240 * 100) + '%', top: (u.y / 264 * 100) + '%', width: (40 / 240 * 100) + '%', height: (36 / 264 * 100) + '%' });
+    Object.assign(b.style, { left: (u.x / WW * 100) + '%', top: (u.y / 264 * 100) + '%', width: (40 / WW * 100) + '%', height: (36 / 264 * 100) + '%' });
     b.innerHTML = `<span class="no">${HO(u.no)}${r ? (r.mine ? L(' · 내 집', ' · mine') : '') : L(' · 빈 집', ' · empty')}</span>`;
     b.setAttribute('aria-label', r ? L(`${u.no}호, ${canRead(r) ? whoOf(r) : '친구'}네 집`, `#${u.no}, ${canRead(r) ? whoOf(r) : 'a friend'}'s home`) : L(`${u.no}호, 빈 집`, `#${u.no}, empty`));
     b.onclick = () => live && openUnit(u.no); hits.appendChild(b);
   });
-  const spot = (x, y, w, h, label, fn) => { const b = document.createElement('button'); b.className = 'spot'; Object.assign(b.style, { left: (x / 240 * 100) + '%', top: (y / 264 * 100) + '%', width: (w / 240 * 100) + '%', height: (h / 264 * 100) + '%' }); b.setAttribute('aria-label', label); b.onclick = fn; hits.appendChild(b); };
+  const spot = (x, y, w, h, label, fn) => { const b = document.createElement('button'); b.className = 'spot'; Object.assign(b.style, { left: (x / WW * 100) + '%', top: (y / 264 * 100) + '%', width: (w / WW * 100) + '%', height: (h / 264 * 100) + '%' }); b.setAttribute('aria-label', label); b.onclick = fn; hits.appendChild(b); };
   spot(0, 184, 54, 42, L('산타의 선물가게 들어가기', "Enter Santa's Gift Shop"), openShop); spot(182, 184, 58, 42, L('루돌프네 양말공장 엿보기', "Peek into Rudolph's Sock Factory"), openFactory);
+  spot(240 + 18, 150, 104, 76, L('무궁화마트 구경하기', 'Peek into Mugunghwa Mart'), openMart); spot(240 + 138, 158, 78, 68, L('눈사람 신발가게 구경하기', 'Peek into Snowman Shoes'), openShoeShop);
   spot(0, 8, 240, 42, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa);
   spot(64, 203, 32, 23, L('지하 박살방 내려가기', 'Go down to the Smash Room'), openSmash); spot(196, 226, 44, 36, L('숲속 캠핑장 가는 길', 'Path to the forest camp'), openCamp);
   if (live) spot(138, 205, 38, 21, L(`벽보 보기, ${S.notes.length}장`, `Notice board, ${S.notes.length} notes`), () => openBoard());
@@ -534,6 +573,14 @@ function openBoard(lead) {
     Object.assign(B, { who: '', text: '' }); await reload(); newNote = S.notes.length - 1; openBoard(); toast(L('벽보를 붙였어요', 'Note posted'));
   };
 }
+function openMart() {
+  openSheet(L('무궁화마트', 'Mugunghwa Mart'), `<div class="shop" style="background-color:#1E3A2A"><h3>${L('무궁화마트', 'Mugunghwa Mart')}</h3><p>${L('맨션 옆 골목의 작은 동네 마트예요. 겨울밤에도 불이 환해서, 야식거리 사러 나온 입주자들이 자주 들러요. 계산대 옆에는 호빵 찜기가 김을 폴폴 내고 있어요.', 'A small neighborhood mart on the street next to the mansion. Its lights stay on all winter night, so residents drop by for late-night snacks. A steamer of hot buns puffs away by the register.')}</p></div>
+    <p class="hint">${L('동네 구경용 가게예요. 더 많은 가게가 생길 수도 있어요.', 'Just for a neighborhood stroll. More shops may open here later.')}</p>`);
+}
+function openShoeShop() {
+  openSheet(L('눈사람 신발가게', 'Snowman Shoes'), `<div class="shop" style="background-color:#1F3042"><h3>${L('눈사람 신발가게', 'Snowman Shoes')}</h3><p>${L('눈길에 딱 맞는 장화와 털신만 파는 가게예요. 가게 앞 눈사람은 장화를 신고 있어서 사장님이라는 소문이 있어요.', 'A shop that sells nothing but snow boots and fuzzy slippers. The snowman out front wears boots, and rumor has it he is the owner.')}</p></div>
+    <p class="hint">${L('동네 구경용 가게예요. 더 많은 가게가 생길 수도 있어요.', 'Just for a neighborhood stroll. More shops may open here later.')}</p>`);
+}
 function openFactory() {
   openSheet(L('루돌프네 양말공장', "Rudolph's Sock Factory"), EN ? `<div class="shop" style="background-color:#3A2418"><h3>Rudolph's Sock Factory</h3><p>A tiny factory next to the gift shop. Rudolph hooks yarn on his antlers and knits socks all night. When his nose blinks, one sock is done!</p><p style="color:var(--candle)">It's closed for now. Too many Christmas stocking orders.</p></div><p class="hint">Opening soon. For now you can only watch Rudolph work through the window.</p>` : `<div class="shop" style="background-color:#3A2418"><h3>루돌프네 양말공장</h3><p>선물가게 옆 작은 공장이에요. 루돌프가 뿔에 실을 걸고 밤새 양말을 떠요. 코가 깜빡이면 한 짝 완성!</p><p style="color:var(--candle)">지금은 크리스마스 양말 주문이 밀려서 문이 닫혀 있어요.</p></div><p class="hint">곧 열려요. 창문 너머로 루돌프가 일하는 모습만 볼 수 있어요.</p>`);
 }
@@ -691,6 +738,20 @@ if ($('#boardBtn')) $('#boardBtn').onclick = () => openBoard();
 /* 다른 친구가 입주하면 보이게, 화면을 보고 있을 때 30초마다 새로고침 */
 setInterval(() => { if (S.slug && document.visibilityState === 'visible' && $('#overlay').hidden) reload(); }, 30000);
 
+
+/* 맨션 옆으로 밀기: 왼쪽으로 밀면 옆 동네가 보여요 */
+(function(){
+  const fr=$('#frame');let pan=0,vel=0,down=false,lastX=0,moved=0,anim=0;
+  const set=v=>{pan=Math.max(0,Math.min(1,v));fr.style.setProperty('--pan',pan);fr.style.setProperty('--panpx',(pan*fr.clientWidth)+'px');fr.classList.toggle('at-end',pan>.98);fr.classList.toggle('at-start',pan<.02)};
+  const go=to=>{cancelAnimationFrame(anim);const from=pan;const t1=performance.now(),d=reduce?1:420;const step=n=>{const k=Math.min(1,(n-t1)/d),e=1-Math.pow(1-k,3);set(from+(to-from)*e);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)};
+  set(0);window.addEventListener('resize',()=>set(pan));
+  fr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;down=true;moved=0;vel=0;lastX=e.clientX;cancelAnimationFrame(anim)});
+  window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX;lastX=e.clientX;moved+=Math.abs(dx);const w=fr.clientWidth||360;vel=-dx/w;set(pan+vel)});
+  const up=()=>{if(!down)return;down=false;if(moved>6){go(pan+vel*6>.5?1:0)}};
+  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+  fr.addEventListener('click',e=>{if(moved>6){e.stopPropagation();e.preventDefault();moved=0}},true);
+  fr.querySelectorAll('.pan').forEach(b=>b.onclick=e=>{e.stopPropagation();go(b.classList.contains('r')?1:0)});
+})();
 render(); requestAnimationFrame(frame);
 (async function init() {
   const { data } = await sb.auth.getSession(); session = data.session;
