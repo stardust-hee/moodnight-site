@@ -173,7 +173,7 @@ function drawStatic(state){
   [[206,240],[214,236],[236,242]].forEach(([tx,ty])=>{for(let i=0;i<12;i++){const w=Math.round(1+i*.35);R(tx-w,ty+i,w*2+1,1,i%5<1?'#EEF3F8':'#24452E')}R(tx,ty+12,1,3,'#3A2418')});
 }
 /* 움직이는 것: 눈, 불빛 망울 */
-const LANTERNS=[[12,30,'#E0584A',0],[30,16,'#F2B84B',1.7],[46,38,'#E07A9A',3.1],[196,24,'#F2B84B',2.3],[220,44,'#E0584A',.8]];
+const LANTERNS=[[12,30,'#E0584A',0],[48,14,'#F2B84B',1.7],[84,36,'#E07A9A',3.1],[120,20,'#F2B84B',4.2],[158,40,'#E0584A',.5],[196,24,'#F2B84B',2.3],[232,12,'#E07A9A',5.1],[268,34,'#E0584A',.8]],LAN_W=300;
 const FL=Array.from({length:90},()=>({x:Math.random()*240,y:Math.random()*264,v:.12+Math.random()*.28,s:Math.random()<.2?2:1,p:Math.random()*6}));
 const BOK=Array.from({length:22},(_,i)=>({x:(i*47+13)%240,y:(i*31)%150+6,r:2+(i%4),c:['#FFC86A','#FFB25C','#FFE3A0'][i%3],p:i*.7}));
 let base=document.createElement('canvas');base.width=240;base.height=264;
@@ -192,7 +192,7 @@ function drawOverlay(cx,t,still){
    Q(fx+34,fy+24,5,4,'#C8423A');Q(fx+35,fy+23,3,1,'#C8423A');Q(fx+35,fy+25,2,1,'#E05A4A');
    if(nose){C=cx;glow(fx+24,oy+15,5,'#FF5A4A',.55);Q(fx+23,oy+14,3,3,'#FF3B30');Q(fx+23,oy+14,1,1,'#FFB0A8')}else Q(fx+23,oy+14,3,3,'#7A1E18');}
   /* 하늘에 떠가는 연등 (누르면 무드나잇 산사) */
-  LANTERNS.forEach(([lx0,ly,c,ph])=>{const bob=reduce?0:Math.round(Math.sin(t/900+ph)*1.5),y=ly+bob,lx=lx0+(reduce?0:Math.round(Math.sin(t/1500+ph*1.3)*8)),Q=(x,yy,w,h,cc)=>{cx.fillStyle=cc;cx.fillRect(x,yy,w,h)};
+  LANTERNS.forEach(([lx0,ly,c,ph])=>{const bob=reduce?0:Math.round(Math.sin(t/900+ph)*1.5),y=ly+bob,lx=reduce?lx0%LAN_W:Math.round(((lx0-t*(.0065+(ph%2)*.0012))%LAN_W+LAN_W)%LAN_W)-30,Q=(x,yy,w,h,cc)=>{cx.fillStyle=cc;cx.fillRect(x,yy,w,h)};
     C=cx;glow(lx+3,y+4,6,c,.45);
     Q(lx+1,y,4,1,'#3A2418');Q(lx,y+1,6,6,c);Q(lx+1,y+2,1,4,'rgba(255,240,200,.55)');Q(lx,y+3,6,1,'rgba(90,30,20,.35)');Q(lx+1,y+7,4,1,'#3A2418');Q(lx+2,y+8,2,2,'#FFD27A')});
   /* 선물가게 간판 전구 + 반짝임 */
@@ -274,7 +274,7 @@ function render() {
   });
   const spot = (x, y, w, h, label, fn) => { const b = document.createElement('button'); b.className = 'spot'; Object.assign(b.style, { left: (x / 240 * 100) + '%', top: (y / 264 * 100) + '%', width: (w / 240 * 100) + '%', height: (h / 264 * 100) + '%' }); b.setAttribute('aria-label', label); b.onclick = fn; hits.appendChild(b); };
   spot(0, 184, 54, 42, L('산타의 선물가게 들어가기', "Enter Santa's Gift Shop"), openShop); spot(182, 184, 58, 42, L('루돌프네 양말공장 엿보기', "Peek into Rudolph's Sock Factory"), openFactory);
-  spot(4, 10, 54, 42, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa); spot(188, 18, 46, 40, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa);
+  spot(0, 8, 240, 42, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa);
   spot(64, 203, 32, 23, L('지하 박살방 내려가기', 'Go down to the Smash Room'), openSmash); spot(196, 226, 44, 36, L('숲속 캠핑장 가는 길', 'Path to the forest camp'), openCamp);
   if (live) spot(138, 205, 38, 21, L(`벽보 보기, ${S.notes.length}장`, `Notice board, ${S.notes.length} notes`), () => openBoard());
   $('#title').textContent = live ? MN(S.name) : L('성탄맨션', 'Christmas Mansion');
