@@ -107,7 +107,6 @@ function mount() {
     <div class="hearth"></div>
     <div class="fire"><img src="/santa/3d/fire0.webp${V}" alt=""><img src="/santa/3d/fire1.webp${V}" alt=""><img src="/santa/3d/fire2.webp${V}" alt=""></div>
     ${glows}
-    ${colored}${garland}
     <span class="rays" style="left:57.1%;top:14.9%;width:42%"></span>
     ${sparks}
   </div>`;
