@@ -192,7 +192,7 @@ function drawOverlay(cx,t,still){
    Q(fx+34,fy+24,5,4,'#C8423A');Q(fx+35,fy+23,3,1,'#C8423A');Q(fx+35,fy+25,2,1,'#E05A4A');
    if(nose){C=cx;glow(fx+24,oy+15,5,'#FF5A4A',.55);Q(fx+23,oy+14,3,3,'#FF3B30');Q(fx+23,oy+14,1,1,'#FFB0A8')}else Q(fx+23,oy+14,3,3,'#7A1E18');}
   /* 하늘에 떠가는 연등 (누르면 무드나잇 산사) */
-  LANTERNS.forEach(([lx,ly,c,ph])=>{const bob=reduce?0:Math.round(Math.sin(t/900+ph)*2),y=ly+bob,Q=(x,yy,w,h,cc)=>{cx.fillStyle=cc;cx.fillRect(x,yy,w,h)};
+  LANTERNS.forEach(([lx0,ly,c,ph])=>{const bob=reduce?0:Math.round(Math.sin(t/900+ph)*1.5),y=ly+bob,lx=lx0+(reduce?0:Math.round(Math.sin(t/1500+ph*1.3)*8)),Q=(x,yy,w,h,cc)=>{cx.fillStyle=cc;cx.fillRect(x,yy,w,h)};
     C=cx;glow(lx+3,y+4,6,c,.45);
     Q(lx+1,y,4,1,'#3A2418');Q(lx,y+1,6,6,c);Q(lx+1,y+2,1,4,'rgba(255,240,200,.55)');Q(lx,y+3,6,1,'rgba(90,30,20,.35)');Q(lx+1,y+7,4,1,'#3A2418');Q(lx+2,y+8,2,2,'#FFD27A')});
   /* 선물가게 간판 전구 + 반짝임 */
