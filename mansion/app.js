@@ -65,16 +65,42 @@ const glow=(cx,cy,r,c,a)=>{[[r,a*.35],[r*.7,a*.55],[r*.42,a*.8]].forEach(([rr,aa
 const MAN_UP=['X.XXX.X','.XXXXX.','..XXX..','.XXXXX.','.XXXXX.','..XXX..','..XXX..','..X.X..','..X.X..'];
 const MAN=['.XXX.','.XXX.','..X..','XXXXX','XXXXX','.XXX.','.XXX.','.X.X.','.X.X.'];
 const DANCE=['.XXX..X','.XXX.X.','..XXX..','XXXXX..','.XXX...','.XXX...','.X..X..','X....X.','......X'];
-function sil(type,x,y,light){
-  const k=mix(light,'#1A0E08',.62);
-  if(type==='party'){SPR(x+2,y+8,MAN_UP,{X:k});SPR(x+11,y+7,MAN_UP,{X:k});SPR(x+20,y+9,MAN,{X:k});[[4,3],[9,2],[15,4],[22,2],[25,5],[13,6]].forEach(([a,b],i)=>P(x+a,y+b,['#FF6B6B','#FFE08A','#7FD1FF','#B4F08A'][i%4]))}
-  if(type==='blanket'){SPR(x+3,y+9,['..XXXX....','.XXXXXX...','XXXXXXXX..','XXXXXXXXX.','XXXXXXXXXX','XXXXXXXXXX'],{X:k});R(x+15,y+7,9,6,'#DDEBFF');R(x+16,y+8,7,4,'#F4F8FF');R(x+18,y+13,3,2,k);R(x+11,y+6,14,10,rgba('#BFD8FF',.18))}
-  if(type==='lean'){SPR(x+10,y+11,['..XXX..','..XXX..','.XXXXX.','XXXXXXX','XXXXXXX'],{X:k});R(x+15,y+1,12,15,rgba('#0F1B28',.35))}
-  if(type==='cat'){SPR(x+3,y+12,['X.X......','XXX......','XXXXXXX.X','.XXXXXXX.','.X....X..'],{X:k});SPR(x+18,y+5,['..X..','.XXX.','..X..','XXXXX','.XXX.','XXXXX','..X..'],{X:k})}
-  if(type==='cook'){SPR(x+6,y+8,MAN,{X:k});R(x+14,y+12,7,4,k);R(x+13,y+12,9,1,k);[[15,9],[16,8],[18,7],[17,10],[19,9]].forEach(([a,b])=>P(x+a,y+b,mix(light,'#FFFFFF',.6)))}
-  if(type==='dance'){SPR(x+11,y+8,DANCE,{X:k});[[4,4],[23,6],[6,12]].forEach(([a,b])=>P(x+a,y+b,mix(light,'#FFFFFF',.7)))}
+function sil(type,x,y,light,t,ph){
+  const k=mix(light,'#1A0E08',.62), tt=t==null?null:(t+(ph||0)), a=tt==null?0:Math.floor(tt/320), b=tt==null?0:Math.floor(tt/160), f=a%2, still=tt==null;
+  if(type==='party'){
+    const F=f?[[MAN,9],[MAN,8],[MAN_UP,8]]:[[MAN_UP,8],[MAN_UP,7],[MAN,9]];
+    [2,11,20].forEach((dx,n)=>SPR(x+dx,y+F[n][1],F[n][0],{X:k}));
+    [[4,3],[9,2],[15,4],[22,2],[25,5],[13,6]].forEach(([a2,b2],i)=>{if(!still&&(b+i)%5===0)return;P(x+a2,y+b2+(still?0:((b+i)%3===0?1:0)),['#FF6B6B','#FFE08A','#7FD1FF','#B4F08A'][i%4])})}
+  if(type==='blanket'){
+    SPR(x+3,y+9,['..XXXX....','.XXXXXX...','XXXXXXXX..','XXXXXXXXX.','XXXXXXXXXX','XXXXXXXXXX'],{X:k});
+    if(!still&&Math.floor(tt/900)%2)R(x+5,y+8,3,1,k);
+    R(x+15,y+7,9,6,'#DDEBFF');R(x+16,y+8,7,4,still||f?'#F4F8FF':'#C6DBFF');R(x+18,y+13,3,2,k);R(x+11,y+6,14,10,rgba('#BFD8FF',.18));
+    if(!still&&b%7===0)R(x+17,y+9,2,1,'#9FC0F0')}
+  if(type==='lean'){
+    const dx=still?0:[0,0,1,1,1,0][Math.floor(tt/500)%6];
+    SPR(x+10+dx,y+11,['..XXX..','..XXX..','.XXXXX.','XXXXXXX','XXXXXXX'],{X:k});R(x+15,y+1,12,15,rgba('#0F1B28',.35));
+    if(!still&&Math.floor(tt/1800)%3===0)SPR(x+22,y+8,['X.X','.X.'],{X:k})}
+  if(type==='cat'){
+    const tail=!still&&f;
+    SPR(x+3,y+12,tail?['X.X.....X','XXX.....X','XXXXXXX.X','.XXXXXXX.','.X....X..']:['X.X......','XXX......','XXXXXXX.X','.XXXXXXX.','.X....X..'],{X:k});
+    SPR(x+18,y+5+(!still&&Math.floor(tt/960)%2?1:0),['..X..','.XXX.','..X..','XXXXX','.XXX.','XXXXX','..X..'],{X:k})}
+  if(type==='cook'){
+    SPR(x+6,y+8,MAN,{X:k});R(x+14,y+12,7,4,k);R(x+13,y+12,9,1,k);
+    if(!still){const sx=f?2:0;P(x+13+sx,y+10,k);P(x+14+sx,y+11,k)}
+    [[15,9],[16,8],[18,7],[17,10],[19,9]].forEach(([a2,b2],i)=>{const up=still?0:(b+i*2)%4;if(up===3)return;P(x+a2,y+b2-up,mix(light,'#FFFFFF',.6))})}
+  if(type==='dance'){
+    SPR(x+11,y+8+(still?0:(f?1:0)),DANCE,{X:k},!still&&f);
+    [[4,4],[23,6],[6,12]].forEach(([a2,b2],i)=>{if(!still&&(b+i)%3===0)return;P(x+a2,y+b2,mix(light,'#FFFFFF',.7))})}
 }
-/* 베란다 소품 (난간 위 y는 난간 꼭대기) */
+/* 창 안쪽 (정지 그림과 움직이는 그림이 같이 써요) */
+function winPane(r,wx,wy,t,ph){
+  const L=lc(r.light);
+  for(let i=0;i<18;i++)R(wx,wy+i,28,1,mix(mix(L,'#FFFFFF',.25),L,i/18));
+  R(wx,wy,4,18,mix(L,'#7A3A2A',.35));R(wx+24,wy,4,18,mix(L,'#7A3A2A',.35));
+  sil(r.sil,wx,wy,L,t,ph);
+  R(wx+13,wy,2,18,'#2A1E22');R(wx,wy+8,28,1,mix(L,'#2A1E22',.5));
+  flyers(r,wx,wy);
+}
 function item(type,x,y){
   if(type==='sock'){SPR(x+28,y-1,['WW..','WW..','RR..','RR..','RRR.','RRRR','.RR.'],{W:'#F4F1EA',R:'#C8423A'})}
   if(type==='wreath'){SPR(x+15,y-9,['..GGGG..','.GGRGGG.','GG....GG','GR....GG','GG....RG','.GGGGGG.','..GRRG..','...RR...'],{G:'#3F7A48',R:'#D9473B'})}
@@ -93,11 +119,7 @@ function drawUnit(u,r){
   if(r){
     const L=lc(r.light);
     C.fillStyle=rgba(L,.16);C.fillRect(wx-3,wy-3,34,24);C.fillStyle=rgba(L,.1);C.fillRect(wx-5,wy-4,38,27);
-    for(let i=0;i<18;i++)R(wx,wy+i,28,1,mix(mix(L,'#FFFFFF',.25),L,i/18));
-    R(wx,wy,4,18,mix(L,'#7A3A2A',.35));R(wx+24,wy,4,18,mix(L,'#7A3A2A',.35));
-    sil(r.sil,wx,wy,L);
-    R(wx+13,wy,2,18,'#2A1E22');R(wx,wy+8,28,1,mix(L,'#2A1E22',.5));
-    flyers(r,wx,wy);
+    winPane(r,wx,wy);
   }else{
     R(wx,wy,28,18,'#1A2836');R(wx+2,wy+2,6,1,'#2B3E52');R(wx+2,wy+3,3,1,'#2B3E52');R(wx+13,wy,2,18,'#141E28');
   }
@@ -182,6 +204,7 @@ const cv=$('#cv'),cx=cv.getContext('2d');let t0=0;
 function frame(t){
   if(!reduce&&t-t0<50){requestAnimationFrame(frame);return}t0=t;
   cx.drawImage(base,0,0);C=cx;
+  if(!reduce)UNITS.forEach((u,i)=>{const r=S.res[u.no];if(r)winPane(r,u.x+6,u.y+5,t,i*173)});
   BOK.forEach(b=>{const a=.1+.12*(1+Math.sin(t/900+b.p));glow(b.x,b.y,b.r*2,b.c,a)});
   drawOverlay(cx,t,false);
   FL.forEach(f=>{const a=f.y>226?.0:.9;cx.fillStyle=`rgba(255,255,255,${a})`;cx.fillRect(Math.round(f.x+Math.sin(f.y/14+f.p)*2),Math.round(f.y),f.s,f.s);if(!reduce){f.y+=f.v;if(f.y>264){f.y=-2;f.x=Math.random()*240}}});

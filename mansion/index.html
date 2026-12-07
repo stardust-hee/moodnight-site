@@ -321,7 +321,23 @@ details.resbox>summary:focus-visible{outline:3px dashed var(--candle);outline-of
 <script src="/door.js"></script>
 <script src="/music/player.js?v=7" defer></script>
 <script src="/track.js?v=2" defer></script>
-<style>html{--mnfb-bg:#172738;--mnfb-fg:#EEF3F8;--mnfb-soft:#9FB2C6;--mnfb-line:#24384C;--mnfb-accent:#FFD27A;--mnfb-accent-text:#0F1B28}</style>
+<style>html{--mnfb-bg:#172738;--mnfb-fg:#EEF3F8;--mnfb-soft:#9FB2C6;--mnfb-line:#24384C;--mnfb-accent:#FFD27A;--mnfb-accent-text:#0F1B28}
+/* 모바일: 건물이 먼저 보이게 머리글을 얇게 */
+@media (max-width:860px){
+  .site-nav{margin-bottom:8px;font-size:13px}
+  .app{gap:12px}
+  .top{flex-wrap:nowrap;gap:8px}
+  .brand{gap:8px;min-width:0}
+  .brand-mark{width:28px;height:28px;flex:none}
+  .brand-mark svg{width:18px;height:18px}
+  .brand h1{font-size:20px;text-shadow:2px 2px 0 var(--ember-d)}
+  .brand p{display:none}
+  .pill{font-size:12px;padding:3px 8px;white-space:nowrap}
+  .main{gap:16px}
+  .yard{gap:10px}
+  .frame{margin:3px 0}
+}
+</style>
 <script src="/feedback.js?v=2" data-page="mansion" data-inline="#fbSlot" defer></script>
 <script src="/suneung.js?v=3" defer></script>
 </body>
