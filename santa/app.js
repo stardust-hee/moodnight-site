@@ -52,6 +52,18 @@ window.demoSwitch = mode => {
 };
 
 let session = null, room = null, sent = false;
+/* 친구 화면 단계 기록: 어디서 그만두는지 보려고 단계 이름만 남겨요 (이름·메시지 내용은 안 보내요). 한 번 열 때 단계마다 한 번씩 */
+const _trk = new Set();
+const trk = d => { if (MODE !== "guest" || _trk.has(d)) return; _trk.add(d); try { window.mnTrack && mnTrack("act", d); } catch (e) {} };
+const prefersReduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function burst(n = 26) {
+  if (prefersReduce()) return;
+  const host = document.createElement("div"); host.className = "burst"; host.setAttribute("aria-hidden", "true");
+  const cols = ["#FFD27A", "#EEF3F8", "#C8553D", "#6FBF7F", "#FFA347"];
+  for (let i = 0; i < n; i++) { const e = document.createElement("i"); const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 130;
+    e.style.cssText = `--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r - 40}px;--rot:${Math.round(Math.random() * 360)}deg;background:${cols[i % cols.length]};animation-delay:${Math.random() * 120}ms`; host.appendChild(e); }
+  document.body.appendChild(host); setTimeout(() => host.remove(), 1700);
+}
 const freshDraft = () => ({ wrap: "red", item: null, msg: "", hints: ["", "", ""], name: "", decoys: ["", "", ""], autoInitial: true, realTier: null, customName: "", customIcon: "🎁" });
 let draft = freshDraft(), draftErr = "";
 
@@ -107,7 +119,7 @@ function renderGifts(newId) {
   if (room && MODE !== "host" && !isOpen() && !sent) {
     if (!cta) { cta = document.createElement("div"); cta.id = "guestCta"; cta.className = "room-tools one"; $("#room").after(cta); }
     cta.innerHTML = `<button class="btn red wide" id="ctaBtn">${L(`🎁 ${esc(room.display_name)}에게 몰래 선물 두고 가기`, `🎁 Leave ${esc(room.display_name)} a secret gift`)}</button>`;
-    $("#ctaBtn").onclick = () => { const t = document.querySelector(".panel"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    $("#ctaBtn").onclick = () => { trk("gcta"); const t = document.querySelector(".panel"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
   } else if (cta) cta.remove();
 }
 
@@ -518,6 +530,7 @@ function renderSend() {
         <li data-i="🔍"><b>${L("누구게?", "Guess who?")}</b>${L(`${host}님이 단서를 보고 보낸 사람을 맞혀요. 틀릴 때마다 단서가 하나씩 더 열려요`, `${host} reads your clues and guesses who sent it. Each wrong guess unlocks one more clue`)}</li>
       </ol>
       <p class="sub how-note">${L("이름은 맞히기 전까지 숨겨져요 · 무료 · 로그인 없이 1분", "Your name stays hidden until guessed · Free · 1 minute, no sign-up")}</p></div>
+    <div class="gprog" id="gprog" role="status" aria-live="polite"><span id="gprogTxt"></span><b><i id="gprogFill"></i></b></div>
     <div class="step">
       <div class="step-h"><i>${st()}</i>${L("포장지 고르기", "Pick a wrapping")}</div>
       <div class="wraps">${WRAPS.map(w => `<button class="wrap-opt" data-wrap="${w.id}" aria-pressed="${d.wrap === w.id}"><span class="gift static w-${w.id}">${giftHTML()}</span>${w.name}</button>`).join("")}</div>
@@ -576,6 +589,32 @@ function renderSend() {
     const at = text.indexOf("___"); if (at >= 0) el.setSelectionRange(at, at + 3);
   });
   $("#sendBtn").onclick = sendGift;
+  const stack = document.querySelector("#panelBody .stack");
+  stack.addEventListener("pointerdown", () => trk("gstart"), { once: true });
+  stack.addEventListener("input", () => updateProg(true));
+  stack.addEventListener("click", () => setTimeout(() => updateProg(true), 0));
+  updateProg(false);
+}
+
+/* 진행 표시: 단계가 채워질 때마다 번호가 ✓로 바뀌고 막대가 차올라요 */
+function updateProg(animate) {
+  const d = draft, bar = $("#gprogFill"); if (!bar) return;
+  const itemOk = !!d.item && (d.item !== "custom" || !!d.customName.trim());
+  const msgOk = d.msg.trim().length >= 5;
+  const clueOk = d.hints.slice(0, hintCount()).every(h => h.trim());
+  const nameOk2 = !!d.name.trim();
+  const flags = [true, itemOk, msgOk, clueOk, nameOk2];
+  document.querySelectorAll("#panelBody .stack > div.step").forEach((st, k) => {
+    const i = st.querySelector(".step-h i"); if (!i || k >= flags.length) return;
+    const was = i.classList.contains("done");
+    i.classList.toggle("done", flags[k]); i.textContent = flags[k] ? "✓" : String(k + 1);
+    if (animate && flags[k] && !was) { i.classList.remove("pop"); void i.offsetWidth; i.classList.add("pop"); }
+  });
+  const n = flags.slice(1).filter(Boolean).length;
+  bar.style.width = (n / 4 * 100) + "%";
+  $("#gprogTxt").textContent = n === 4 ? L("다 됐어요! 이제 두고 오기만 하면 돼요", "All set! Just drop it off") : L(`선물 포장 ${n}/4`, `Gift wrapping ${n}/4`);
+  const btn = $("#sendBtn"); if (btn) btn.classList.toggle("ready", n === 4);
+  if (msgOk) trk("gmsg"); if (clueOk && msgOk) trk("gclue"); if (nameOk2) trk("gname");
 }
 
 async function sendGift() {
@@ -589,7 +628,10 @@ async function sendGift() {
   else if (d.hints.slice(0, hintCount()).some(h => h.includes("___"))) draftErr = L("단서의 ___ 부분을 채워 주세요.", "Fill in the ___ in your clue.");
   else if (d.decoys.some(x => x.trim() && norm(x) === norm(d.name))) draftErr = L("헷갈리게 할 이름에 내 이름이 들어가 있어요.", "One of the decoy names is your own name.");
   else draftErr = "";
-  if (draftErr) { renderSend(); return; }
+  if (draftErr) {
+    trk("gerr_" + (!d.item ? "item" : d.item === "custom" && !d.customName.trim() ? "custom" : d.msg.trim().length < 5 ? "msg" : !d.name.trim() ? "name" : d.hints.slice(0, hintCount()).some(h => !h.trim()) ? "clue" : d.hints.slice(0, hintCount()).some(h => h.includes("___")) ? "blank" : "decoy"));
+    renderSend(); const e = document.querySelector("#panelBody .err"); if (e) e.scrollIntoView({ block: "center", behavior: prefersReduce() ? "auto" : "smooth" }); return;
+  }
   $("#sendBtn").disabled = true; $("#sendBtn").textContent = L("두고 오는 중…", "Dropping it off…");
   const { data: id, error } = await sb.rpc("send_gift", {
     p_slug: room.slug, p_wrap: d.wrap, p_item: d.item, p_message: d.msg.trim(),
@@ -600,12 +642,12 @@ async function sendGift() {
     p_custom_name: d.item === "custom" ? d.customName.trim() : null,
     p_custom_icon: d.item === "custom" ? d.customIcon : null
   });
-  if (error) { draftErr = errMsg(error); renderSend(); return; }
+  if (error) { trk("gfail"); draftErr = errMsg(error); renderSend(); return; }
   window.mnTrack && mnTrack("act", "gift");
   sent = true; lastItem = d.item;
   draft = freshDraft();
   await refreshRoom(id);
-  renderSent(); renderSide();
+  renderSent(); renderSide(); burst();
 }
 
 function renderSent() {

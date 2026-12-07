@@ -180,6 +180,23 @@ textarea:focus,input[type="text"]:focus{outline:2px solid var(--gold);border-col
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:#FFF8EA;padding:10px 16px;border-radius:14px;font-size:.9rem;opacity:0;transition:.25s;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ── 친구 화면 움직임 (움직임 줄이기 설정이면 아래 규칙으로 꺼져요) ── */
+#ctaBtn{animation:ctaBob 3.2s ease-in-out 1.2s infinite}
+@keyframes ctaBob{0%,78%,100%{transform:none}84%{transform:translateY(-6px)}90%{transform:none}94%{transform:translateY(-3px)}}
+.gprog{position:sticky;top:6px;z-index:6;display:grid;gap:5px;padding:8px 12px;background:var(--cream);border-radius:14px;box-shadow:0 6px 16px -8px rgba(80,50,20,.45),0 0 0 1px var(--line);font-size:.85rem;line-height:1.4;color:var(--ink)}
+.gprog b{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.gprog i{display:block;height:100%;width:0;border-radius:99px;background:var(--gold);transition:width .5s cubic-bezier(.3,.7,.3,1)}
+.step-h i.done{background:var(--green)!important;color:#fff!important}
+.step-h i.pop{animation:stepPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes stepPop{0%{scale:1}45%{scale:1.6}100%{scale:1}}
+#sendBtn.ready{animation:readyPulse 1.6s ease-in-out infinite}
+@keyframes readyPulse{0%,100%{scale:1}50%{scale:1.03}}
+.sent-mark .gift{animation:sentHop .8s cubic-bezier(.34,1.56,.64,1) 1}
+@keyframes sentHop{0%{translate:0 20px;scale:.6;opacity:0}60%{translate:0 -10px;scale:1.1;opacity:1}100%{translate:0 0;scale:1}}
+.burst{position:fixed;left:50%;top:38%;z-index:80;pointer-events:none}
+.burst i{position:absolute;width:9px;height:9px;border-radius:2px;opacity:0;animation:burstOut 1.2s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes burstOut{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(var(--rot));opacity:0}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
