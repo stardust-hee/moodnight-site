@@ -258,12 +258,12 @@ function renderHost() {
   const solved = visible.filter(b => b.result === "right").length;
   panel(`
   <div class="stack">
-    <div id="nameView"><h2>${esc(L(`${room.display_name}의 선물가게`, `${POSS(room.display_name)} Gift Shop`))}</h2><p class="sub">${L("누가 보냈는지는 크리스마스에 직접 맞혀야 알 수 있어요.", "You'll only find out who sent what by guessing on Christmas.")} <button class="linkish" id="renameBtn">${L("이름 바꾸기", "Rename")}</button></p></div>
-    <div id="nameEdit" class="stack" style="gap:10px" hidden>
-      <span class="label">${L("친구들이 부르는 이름이나 별명 (2~3글자)", "The name or nickname your friends use (2–12 characters)")}</span>
-      <input type="text" id="renameIn" maxlength="${EN ? 12 : 3}" value="${esc(room.display_name)}">
-      <p class="err" id="renameErr" hidden></p>
-      <div class="link-row"><button class="btn red" id="renameSave">${L("저장", "Save")}</button><button class="btn ghost" id="renameCancel">${L("취소", "Cancel")}</button></div>
+    <div class="box share">
+      <span class="label">${L("친구들에게 링크 보내기", "Send your link to friends")}</span>
+      ${EN ? "" : `<button class="login kakao" id="kakaoShare">카카오톡으로 링크 보내기</button>`}
+      <div class="link-row"><code id="linkTxt">${esc(roomUrl().replace(/^https?:\/\//, ""))}</code><button class="btn" id="copyBtn">${L("복사", "Copy")}</button></div>
+      ${navigator.share ? `<button class="btn ${EN ? "red" : "ghost"} wide" id="moreShare">${L("다른 앱으로 공유", "Share link")}</button>` : ""}
+      <span class="sub" style="margin:0">${L("선물이 <b>3개만</b> 모여도 재밌어요. 단톡방 하나면 충분해요. 인스타 스토리는 링크를 복사해 링크 스티커로 붙여 주세요.", "It gets fun with just <b>3 gifts</b>. One group chat is enough. For Instagram Stories, copy the link and add it as a link sticker.")}</span>
     </div>
     <div class="stats">
       <div class="stat"><b>${visible.length}</b><span>${L("받은 선물", "Gifts")}</span></div>
@@ -276,13 +276,12 @@ function renderHost() {
         : `<div><p>${L("12월 25일 0시에 열려요", "Opens Dec 25, 00:00 (KST)")}</p><strong>D-${daysLeft()}</strong></div><p class="count-note">${L("그전엔 흔들어서 소리만 들을 수 있어요", "Until then, you can only shake them and listen")}</p>`}
     </div>
     ${isOpen() ? "" : `<button class="btn ghost wide" id="remindBtn">${L("📅 12월 25일 0시 알림 받기", "📅 Remind me on Dec 25")}</button>`}
-    ${visible.length ? `<button class="btn ${isOpen() ? "red" : "ghost"} wide" id="cardBtn">${isOpen() ? L("결과 카드 만들기", "Make my result card") : L("내 선물가게 이미지 만들기", "Make a shareable image")}</button>` : ""}
-    <div class="box">
-      <span class="label">${L("내 선물가게 링크", "My gift shop link")}</span>
-      <div class="link-row"><code id="linkTxt">${esc(roomUrl().replace(/^https?:\/\//, ""))}</code><button class="btn" id="copyBtn">${L("복사", "Copy")}</button></div>
-      ${EN ? "" : `<button class="login kakao" id="kakaoShare">카카오톡으로 링크 보내기</button>`}
-      ${navigator.share ? `<button class="btn ${EN ? "red" : "ghost"} wide" id="moreShare">${L("다른 앱으로 공유", "Share link")}</button>` : ""}
-      <span class="sub" style="margin:0">${L("선물이 <b>3개만</b> 모여도 추리가 재밌어져요. 단톡방 하나에 올리는 걸로 충분해요. 인스타 스토리에는 링크를 복사해서 링크 스티커로 붙여 주세요.", "It gets fun with just <b>3 gifts</b>. One group chat is enough. For Instagram Stories, copy the link and add it as a link sticker.")}</span>
+    <div id="nameView"><h2>${esc(L(`${room.display_name}의 선물가게`, `${POSS(room.display_name)} Gift Shop`))}</h2><p class="sub">${L("누가 보냈는지는 크리스마스에 직접 맞혀야 알 수 있어요.", "You'll only find out who sent what by guessing on Christmas.")} <button class="linkish" id="renameBtn">${L("이름 바꾸기", "Rename")}</button></p></div>
+    <div id="nameEdit" class="stack" style="gap:10px" hidden>
+      <span class="label">${L("친구들이 부르는 이름이나 별명 (2~3글자)", "The name or nickname your friends use (2–12 characters)")}</span>
+      <input type="text" id="renameIn" maxlength="${EN ? 12 : 3}" value="${esc(room.display_name)}">
+      <p class="err" id="renameErr" hidden></p>
+      <div class="link-row"><button class="btn red" id="renameSave">${L("저장", "Save")}</button><button class="btn ghost" id="renameCancel">${L("취소", "Cancel")}</button></div>
     </div>
     <p class="fine">${L("다음에 들어올 때도 처음 로그인한 방법으로 로그인해야 이 선물가게가 보여요.", "Next time, log in the same way to see this gift shop.")} <button class="linkish" id="logout">${L("로그아웃", "Log out")}</button> · <button class="linkish" id="delRoom">${L("선물가게 삭제", "Delete gift shop")}</button></p>
   </div>`);
@@ -301,7 +300,6 @@ function renderHost() {
   if ($("#kakaoShare")) $("#kakaoShare").onclick = kakaoShare;
   if ($("#moreShare")) $("#moreShare").onclick = () => { window.mnTrack && mnTrack("share", "more"); navigator.share({ title: L(`${room.display_name}의 선물가게`, `${POSS(room.display_name)} Gift Shop`), text: L("누가 보냈게? 이름 숨기고 몰래 선물이랑 단서 남겨 줘. 크리스마스에 누가 보냈는지 맞혀 볼게!", "Guess who? Leave me a secret gift with a message and clues. I'll try to guess who sent it on Christmas!"), url: roomUrl() }).catch(() => {}); };
   $("#logout").onclick = logout;
-  if ($("#cardBtn")) $("#cardBtn").onclick = openCard;
   if ($("#remindBtn")) $("#remindBtn").onclick = openRemind;
   $("#delRoom").onclick = askDelete;
   // 방 그림 바로 아래 버튼: 선물 목록, 이미지 저장 (방 그림을 꾹 눌러 저장하면 선물 없는 배경만 저장돼서)

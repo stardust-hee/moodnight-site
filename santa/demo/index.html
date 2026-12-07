@@ -195,6 +195,29 @@ textarea:focus,input[type="text"]:focus{outline:2px solid var(--gold);border-col
 .burst i{position:absolute;width:9px;height:9px;border-radius:2px;opacity:0;animation:burstOut 1.2s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes burstOut{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(var(--rot));opacity:0}}
 
+
+/* ── 휴대폰: 맨 위를 줄여서 방과 공유 버튼이 첫 화면에 보이게 ── */
+@media (max-width:600px){
+  body{padding-top:8px}
+  .site-nav{margin-bottom:6px;gap:6px}
+  .site-nav a{font-size:.8rem}
+  .site-nav .lang-btn,.site-nav .mn-fb-btn,.site-nav .mn-login-btn{padding:4px 10px;font-size:.78rem}
+  .site-nav a:last-of-type{display:none}
+  .app{gap:10px}
+  .top{flex-wrap:nowrap;gap:8px}
+  .brand{min-width:0;gap:8px}
+  .brand-mark{width:32px;height:32px;border-radius:9px;flex:none}
+  .brand h1{font-size:1.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{display:none}
+  .dday{padding:4px 11px;font-size:.86rem;white-space:nowrap;flex:none}
+  .main{gap:12px}
+  .left-col{gap:8px}
+  .room-tools{padding-top:6px}
+  .box.share{padding:14px}
+  .count{padding:10px 14px}
+  .count strong{font-size:1.5rem}
+  .stat{padding:6px 8px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
