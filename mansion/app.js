@@ -271,15 +271,17 @@ function statsHTML() {
   const n = order().length;
   return `<div class="stats"><div class="stat"><b>${n}</b><span>${L('입주한 집', 'Moved in')}</span></div><div class="stat"><b>${12 - n}</b><span>${L('빈 집', 'Empty')}</span></div><div class="stat"><b>${S.notes.length}</b><span>${L('벽보', 'Notes')}</span></div></div>`;
 }
+let listOpen = null;   // null이면 화면 크기에 따라(휴대폰은 접힘, 넓은 화면은 펼침)
+const isListOpen = () => listOpen === null ? matchMedia('(min-width:601px)').matches : listOpen;
 function listHTML() {
-  return `<div style="display:grid;gap:8px"><p class="h2">${L('입주자 명단', 'Residents')}</p><ul class="res">${UNITS.map(u => {
+  return `<details class="resbox"${isListOpen() ? ' open' : ''}><summary class="h2">${L('입주자 명단', 'Residents')}<span class="lock">${order().length}/12</span></summary><ul class="res">${UNITS.map(u => {
     const r = S.res[u.no];
     if (!r) return `<li><button data-unit="${u.no}"><span class="ho off">${u.no}</span><span><b style="color:var(--snow-soft)">${L('빈 집', 'Empty')}</b><p>${S.owner ? L('아직 아무도 안 들어왔어요', 'No one yet') : L('눌러서 입주하기', 'Tap to move in')}</p></span></button></li>`;
     const ok = canRead(r);
     return `<li><button data-unit="${u.no}"><span class="ho">${u.no}</span><span style="min-width:0"><b>${esc(ok ? whoOf(r) : L('친구', 'A friend'))}</b>${r.mine ? `<span class="lock" style="background:var(--candle);color:#2A1608">${L('내 집', 'Mine')}</span>` : ''}${r.vis === 'owner' ? `<span class="lock">${L('주인만', 'Owner only')}</span>` : ''}<p>${ok ? esc(r.msg || L('(말 없이 불만 켜 뒀어요)', '(Just left the light on)')) : L(`${esc(OWNER_NAME())}님만 볼 수 있는 편지예요`, `Only ${esc(OWNER_NAME())} can read this`)}</p></span></button></li>`;
-  }).join('')}</ul></div>`;
+  }).join('')}</ul></details>`;
 }
-function bindList() { document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => openUnit(b.dataset.unit)); }
+function bindList() { document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => openUnit(b.dataset.unit)); document.querySelectorAll('details.resbox').forEach(d => d.addEventListener('toggle', () => { listOpen = d.open; })); }
 
 function renderHost() {
   const n = order().length;
