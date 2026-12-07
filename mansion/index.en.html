@@ -285,6 +285,23 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .mn-guide a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .mn-guide-more{margin-top:24px}
 html[lang="en"] .mn-guide{display:none}
+
+/* ── 가독성: 줄간격 줄이고, 휴대폰에서 글자 조금 키우고, 입주자 명단은 접었다 펼 수 있게 ── */
+body{line-height:1.55}
+.sub,.hint,.fine,.how li,.sbody p{line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+.sub,.hint{font-size:13px}
+.mn-guide{line-height:1.65;font-size:.9rem}
+.mn-guide h3{margin:20px 0 6px}
+.mn-guide p{margin:0 0 10px}
+.mn-guide li{margin:3px 0}
+details.resbox{display:grid;gap:8px}
+details.resbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 0;-webkit-tap-highlight-color:transparent}
+details.resbox>summary::-webkit-details-marker{display:none}
+details.resbox>summary.h2::before{content:"▶ "}
+details.resbox[open]>summary.h2::before{content:"▼ "}
+details.resbox>summary .lock{margin-left:auto}
+details.resbox>summary:focus-visible{outline:3px dashed var(--candle);outline-offset:2px}
+@media (max-width:600px){.res{max-height:none}}
 </style>
 <div class="mn-ad" data-ad-slot="bottom" hidden style="width:100%;max-width:320px;min-height:100px;margin:12px auto"></div>
 <div class="mnfb-slot" id="fbSlot" style="display:flex;justify-content:center;padding:4px 16px 28px"></div>
