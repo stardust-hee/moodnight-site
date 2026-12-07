@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 (()=>{
 'use strict';
 const A='assets/';

@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/test/:t(gift|ohaeng|relation)/s/:k",
+      "source": "/test/:t(gift|ohaeng|relation|party|sky|night|talk)/s/:k",
       "has": [
         {
           "type": "header",
@@ -12,7 +12,7 @@
       "destination": "/api/testog?t=:t&k=:k"
     },
     {
-      "source": "/test/:t(gift|ohaeng|relation)/s/:k",
+      "source": "/test/:t(gift|ohaeng|relation|party|sky|night|talk)/s/:k",
       "destination": "/test/:t/index.html"
     },
     {
@@ -175,11 +175,29 @@
       ]
     },
     {
-      "source": "/test/:t(gift|ohaeng|relation)/s/:k",
+      "source": "/test/:t(gift|ohaeng|relation|party|sky|night|talk)/s/:k",
       "headers": [
         {
           "key": "X-Robots-Tag",
           "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/reunion/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/reunion",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

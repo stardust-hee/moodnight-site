@@ -1,3 +1,4 @@
+/*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 무드나잇 방문·공유 기록 (관리자 페이지 숫자용)
  * 어떤 페이지를 열었는지와 기기 구분 값(무작위 문자열)만 남겨요. 이름, 메시지 같은 내용은 안 보내요.
  * 공유 버튼은 window.mnTrack("share", "kakao") 처럼 불러요.
@@ -25,4 +26,20 @@
   };
   window.mnTrack = (kind, detail) => send(kind, detail);
   send("visit", ref);
+  /* 읽을거리 글별 기록: 어떤 글을 열었는지(p_글주소), 끝까지 읽었는지(d_글주소)만 남겨요. 글 주소는 공개된 글 이름이에요. 한 기기당 글마다 한 번씩만 보내요 */
+  if (page === "blog") {
+    const m = p.match(/^\/blog\/([a-z0-9-]{1,18})(?:\.html|\/)?$/);
+    const slug = m && m[1] !== "index" ? m[1] : null;
+    if (slug) {
+      const once = k => { try { const key = "mn_blog_" + k; if (sessionStorage.getItem(key)) return false; sessionStorage.setItem(key, "1"); return true; } catch (e) { return true; } };
+      if (once("p_" + slug)) send("act", "p_" + slug);
+      let done = false;
+      const check = () => {
+        if (done) return;
+        const h = document.documentElement, total = h.scrollHeight - innerHeight;
+        if (total > 200 && (scrollY || h.scrollTop) / total >= 0.8) { done = true; removeEventListener("scroll", check); if (once("d_" + slug)) send("act", "d_" + slug); }
+      };
+      addEventListener("scroll", check, { passive: true });
+    }
+  }
 })();

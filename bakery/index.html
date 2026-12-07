@@ -101,8 +101,46 @@ button{font:inherit;color:inherit}
 .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--cream);transition:transform .2s}
 .toggle[aria-pressed="true"] i{background:var(--lamp)}
 .toggle[aria-pressed="true"] i::after{transform:translateX(18px)}
-.nav{display:flex;gap:8px;margin-top:12px}
-.nav .btn{flex:1;padding:14px}
+.nav{display:flex;gap:8px;margin-top:8px;padding:2px 0 4px}
+/* 꽉 찬 케이크 화면 + 옆에서 열리는 선택 서랍 */
+#vEdit .hero{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+#vEdit .pin{padding:0}
+#vEdit .stage-wrap{height:max(430px,calc(100dvh - var(--above,150px) - 4px));margin:0 -16px;border-radius:0;border-left:0;border-right:0}
+#vEdit .stage{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform-origin:50% 55%;transition:transform .38s cubic-bezier(.2,.9,.3,1)}
+.app.sheet-open #vEdit .stage{transform:translateX(92px) scale(.56)}
+#vEdit .tabs{position:absolute;left:8px;top:10px;z-index:6;display:flex;flex-direction:column;gap:8px;width:54px;margin:0}
+#vEdit .tabs button{width:54px;padding:7px 0 6px;border-radius:15px;font-size:.66rem;line-height:1.15;display:grid;justify-items:center;gap:2px;background:rgba(14,22,38,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#vEdit .tabs button i{font-style:normal;font-size:1.25rem;line-height:1}
+.sheet{position:absolute;left:70px;top:8px;bottom:8px;z-index:5;width:min(172px,calc(100% - 80px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;background:rgba(30,38,66,.93);border:1px solid var(--night-3);border-radius:18px;box-shadow:8px 0 26px rgba(0,0,0,.4);padding:0 12px 8px;transform:translateX(-30px);opacity:0;visibility:hidden;transition:transform .34s cubic-bezier(.2,.9,.3,1),opacity .24s ease,visibility 0s .34s,width .25s ease}
+.sheet.open{transform:none;opacity:1;visibility:visible;transition:transform .34s cubic-bezier(.2,.9,.3,1),opacity .24s ease,width .25s ease}
+.sheet.wide{width:calc(100% - 80px)}
+.sheet-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(30,38,66,.97);padding:12px 0 8px}
+.sheet-bar b{font-family:var(--display);font-weight:400;color:var(--lamp);font-size:.95rem;line-height:1.2}
+.sheet-bar button{border:1px solid var(--night-3);background:var(--night);color:var(--cream-soft);border-radius:99px;font-size:.74rem;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.sheet .panel{border:0;background:none;padding:0;margin:0;box-shadow:none;gap:12px}
+.sheet .panel[data-panel="0"]>h2:first-child,.sheet .panel[data-panel="1"]>h2:first-child{display:none}
+.sheet{overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.sheet::-webkit-scrollbar{display:none;width:0;height:0}
+.sheet *{min-width:0;box-sizing:border-box}
+.sheet .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet .tops{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sheet .field input,.sheet .field textarea{width:100%;max-width:100%}
+.sheet::after{content:"";position:sticky;bottom:-8px;display:block;height:26px;margin:-18px -12px -8px;background:linear-gradient(rgba(30,38,66,0),rgba(30,38,66,.96));pointer-events:none}
+.sheet .sw{width:38px;height:38px}
+.sheet .swatches{gap:9px}
+.sheet .nav{margin-top:6px}
+.sheet .nav .btn{padding:9px 4px;font-size:.84rem}
+.sheet .sub{font-size:.78rem}
+#vEdit .hint{bottom:12px;z-index:4}
+.quick{position:absolute;right:10px;top:10px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.quick button{border:1px solid var(--night-3);background:rgba(14,22,38,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:var(--cream);border-radius:99px;padding:8px 12px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.quick button:disabled{opacity:.38;cursor:default}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet.open,#vEdit .stage{transition:none}}
+.msg.err{font-weight:700;margin-top:10px}
+.hero p{display:none}
+.hero{margin:0 0 6px}
+.hero h1{font-size:1.05rem;line-height:1.3}.hero h1 br{display:none}
+.nav .btn{flex:1;padding:11px}
 .msg{min-height:1.3em;margin:8px 0 0;text-align:center;font-size:.88rem;color:var(--lamp)}
 .note{font-size:.78rem;color:var(--cream-soft);line-height:1.6;margin:0}
 
@@ -182,18 +220,19 @@ button{font:inherit;color:inherit}
       <h1>친구에게 <em>한밤의 빵</em>을<br>배달해 볼까요?</h1>
       <p>골라서 꾸미고, 편지를 넣어 링크로 보내요.</p>
     </div>
+    <div class="pin" id="pin">
     <div class="stage-wrap">
       <svg class="stage" id="stage" viewBox="0 0 360 340" role="img" aria-label="꾸미고 있는 빵"></svg>
       <div class="hint" id="hint" hidden></div>
-    </div>
-
+      <div class="quick" id="quick"><button type="button" id="qUndo">↶ 되돌리기</button><button type="button" id="qClear">🧹 모두 치우기</button></div>
     <div class="tabs" role="tablist" aria-label="꾸미기 단계">
-      <button role="tab" aria-selected="true" data-step="0">① 빵</button>
-      <button role="tab" aria-selected="false" data-step="1">② 토핑</button>
-      <button role="tab" aria-selected="false" data-step="2">③ 초·문구</button>
-      <button role="tab" aria-selected="false" data-step="3">④ 편지</button>
+      <button role="tab" aria-selected="true" data-step="0"><i>🍰</i>빵</button>
+      <button role="tab" aria-selected="false" data-step="1"><i>🍓</i>토핑</button>
+      <button role="tab" aria-selected="false" data-step="2"><i>🕯️</i>초·문구</button>
+      <button role="tab" aria-selected="false" data-step="3"><i>💌</i>편지</button>
     </div>
-
+    <div class="sheet" id="sheet" role="dialog" aria-label="꾸미기 선택">
+    <div class="sheet-bar"><b id="sheetTitle">빵</b><button type="button" id="sheetX" aria-label="닫기">⌄ 접기</button></div>
     <div class="panel" data-panel="0">
       <h2>무엇을 구울까요?</h2>
       <div class="chips" id="bases"></div>
@@ -235,11 +274,16 @@ button{font:inherit;color:inherit}
       <h2>포장 상자 색</h2>
       <div class="swatches" id="boxes"></div>
       <button class="btn main big" type="button" id="bake">🔥 굽고 배달 링크 만들기</button>
+      <p class="msg err" id="eMsg" role="status" aria-live="polite"></p>
       <p class="note">편지는 링크를 받은 사람만 볼 수 있어요. 받는 사람 이름은 카톡 미리보기 제목에 들어가요.</p>
     </div>
 
-    <div class="nav"><button class="btn" type="button" id="prev">이전</button><button class="btn main" type="button" id="next">다음</button></div>
-    <p class="msg" id="eMsg" role="status" aria-live="polite"></p>
+    <div class="nav" id="nav"><button class="btn" type="button" id="prev">이전</button><button class="btn main" type="button" id="next">다음</button></div>
+    </div>
+    </div>
+    </div>
+
+
   </section>
 
   <!-- 링크 완성 -->
@@ -501,7 +545,7 @@ function unpack(base,d){var o={base:base,color:d.c,tops:d.t||[],candles:d.n|0,cs
 
 /* ---------- 편집 화면 ---------- */
 var stage=$("stage");
-function render(){stage.innerHTML=scene(st,{edit:true});save();}
+function render(){stage.innerHTML=scene(st,{edit:true});save();var u=$("qUndo"),c=$("qClear");if(u){u.disabled=!hist.length;c.disabled=!st.tops.length;}}
 function renderBases(){var box=$("bases");box.textContent="";BASE_KEYS.forEach(function(k){var b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("aria-pressed",st.base===k);b.innerHTML='<span class="ic" aria-hidden="true">'+BASES[k].ic+'</span>'+BASES[k].ko;
  b.onclick=function(){if(st.base===k)return;var old=BASES[st.base].top,nw=BASES[k].top;st.tops=st.tops.map(function(t){return [t[0],nw.cx+(t[1]-old.cx)/old.rx*nw.rx,nw.cy+(t[2]-old.cy)/old.ry*nw.ry]});st.base=k;st.color=BASES[k].colors[0][0];if(k!=="bread")st.ears=false;renderBases();renderColors();renderToggles();render();};box.appendChild(b);});}
 function renderColors(){var B=BASES[st.base],box=$("colors");$("colorTitle").textContent=B.colorTitle;box.textContent="";B.colors.forEach(function(c){var b=document.createElement("button");b.type="button";b.className="sw";b.style.background=c[0];b.setAttribute("aria-label",c[1]);b.setAttribute("aria-pressed",st.color===c[0]);b.onclick=function(){st.color=c[0];renderColors();render();};box.appendChild(b);});
@@ -523,6 +567,8 @@ stage.addEventListener("click",function(e){if(step!==1)return;
  if(st.tops.length>=40){hint("토핑은 40개까지 올릴 수 있어요");return;}
  hist.push(JSON.stringify(st.tops));st.tops.push([curTop,p[0],p[1]]);render();});
 $("undo").onclick=function(){if(hist.length){st.tops=JSON.parse(hist.pop());render();}};
+$("qUndo").onclick=function(){$("undo").onclick();};
+$("qClear").onclick=function(){if(!st.tops.length)return;$("clear").onclick();hint("토핑을 모두 치웠어요 (되돌리기로 복구)");};
 $("clear").onclick=function(){if(!st.tops.length)return;hist.push(JSON.stringify(st.tops));st.tops=[];render();};
 $("random").onclick=function(){hist.push(JSON.stringify(st.tops));var T=BASES[st.base].top,n=8+Math.floor(Math.random()*8),pick=[];for(var k=0;k<3;k++)pick.push(Math.floor(Math.random()*TOPS.length));st.tops=[];
  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.9;st.tops.push([pick[i%3],T.cx+Math.cos(a)*r*T.rx,T.cy+Math.sin(a)*r*T.ry]);}render();track("act","bake_random");};
@@ -533,10 +579,16 @@ $("numIn").oninput=function(){this.value=this.value.replace(/[^0-9]/g,"").slice(
 $("earToggle").onclick=function(){st.ears=!st.ears;renderToggles();render();};
 $("letter").oninput=function(){$("lCount").textContent=this.value.length;};
 function setStep(n){step=n;document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",+b.dataset.step===n)});document.querySelectorAll("[data-panel]").forEach(function(p){p.hidden=+p.dataset.panel!==n});
- $("prev").hidden=n===0;$("next").hidden=n===3;stage.classList.toggle("placing",n===1);if(n===1)hint("토핑을 고르고 빵 위를 톡!");$("eMsg").textContent="";}
-document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){setStep(+b.dataset.step)}});
-$("prev").onclick=function(){setStep(Math.max(0,step-1));window.scrollTo({top:0,behavior:"smooth"});};
-$("next").onclick=function(){setStep(Math.min(3,step+1));window.scrollTo({top:0,behavior:"smooth"});};
+ $("prev").hidden=n===0;$("next").hidden=n===3;$("sheetTitle").textContent=["무엇을 구울까요?","토핑 올리기","초 · 문구 · 친구","편지 쓰기"][n];$("sheet").classList.toggle("wide",n===3);stage.classList.toggle("placing",n===1);if(n===1)hint("토핑을 고르고 빵 위를 톡!");$("eMsg").textContent="";}
+var sheet=$("sheet"),appEl=document.querySelector(".app"),sheetOpen=false;
+function openSheet(n){setStep(n);sheetOpen=true;sheet.classList.add("open");appEl.classList.add("sheet-open");sheet.scrollTop=0;}
+function closeSheet(){sheetOpen=false;sheet.classList.remove("open");appEl.classList.remove("sheet-open");document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected","false")});}
+function fitTabs(){var w=document.querySelector("#vEdit .stage-wrap");if(!w)return;var y=Math.round(w.getBoundingClientRect().top+window.scrollY);if(y>0)document.documentElement.style.setProperty("--above",y+"px");}
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){var n=+b.dataset.step;if(sheetOpen&&step===n)closeSheet();else openSheet(n);}});
+$("sheetX").onclick=closeSheet;
+$("prev").onclick=function(){openSheet(Math.max(0,step-1));};
+$("next").onclick=function(){openSheet(Math.min(3,step+1));};
+window.addEventListener("resize",fitTabs);
 function device(){try{var d=localStorage.getItem("mn_device");if(d&&/^[a-z0-9]{16,40}$/.test(d))return d;}catch(e){}return null;}
 $("bake").onclick=function(){var to=$("toName").value.trim(),fr=$("fromName").value.trim(),msg=$("letter").value.trim(),m=$("eMsg");
  if(!to){m.textContent="받는 사람 이름을 적어 주세요.";$("toName").focus();return;}
@@ -551,7 +603,7 @@ $("bake").onclick=function(){var to=$("toName").value.trim(),fr=$("fromName").va
 function share(url,to){var text=to+"님에게 한밤의 빵집에서 빵이 배달됐어요 🧁 상자를 열어 보세요!";track("share","bakery");
  if(navigator.share){navigator.share({title:"한밤의 빵집 배달",text:text,url:url}).catch(function(){});return;}
  try{navigator.clipboard.writeText(text+" "+url).then(function(){$("dMsg").textContent="링크를 복사했어요. 카톡에 붙여 넣어 보내 주세요!"},function(){$("dMsg").textContent="위 링크를 길게 눌러 복사해 주세요."});}catch(e){$("dMsg").textContent="위 링크를 길게 눌러 복사해 주세요.";}}
-$("dAgain").onclick=function(){show("vEdit");setStep(0);};
+$("dAgain").onclick=function(){show("vEdit");fitTabs();closeSheet();setStep(0);};
 function show(id){["vEdit","vDone","vRecv","vErr"].forEach(function(v){$(v).hidden=v!==id});$("about").hidden=id==="vRecv";window.scrollTo(0,0);}
 
 /* ---------- 음악: 오르골 소리로 생일 축하 노래 (작자 미상, 공유 저작물 멜로디) ---------- */
@@ -603,10 +655,12 @@ function saveImage(o,to,from){
 var m=location.pathname.match(/^\/bakery\/r\/([a-z0-9]{10})\/?$/);
 if(m){recv(m[1]);}
 else if(/^\/bakery\/r\//.test(location.pathname)){fail();}
-else{renderBases();renderColors();renderTops();renderBoxes();renderToggles();renderPets();renderCStyles();render();setStep(0);}
+else{renderBases();renderColors();renderTops();renderBoxes();renderToggles();renderPets();renderCStyles();render();fitTabs();setStep(0);setTimeout(function(){fitTabs();hint("왼쪽 메뉴를 눌러 꾸며 보세요");},500);}
 })();
 </script>
 <script src="/track.js?v=5" defer></script>
 <script src="/feedback.js?v=2" data-page="other" data-inline="#fbSlot" defer></script>
+<script src="/login-nav.js?v=3" defer></script>
+<p class="mn-copy" style="margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));text-align:center;font:11px/1.6 system-ui,sans-serif;color:#8D9BB8;background:#0E1624">© 2026 무드나잇. All rights reserved.<br><span data-en="‘MOODNIGHT 무드나잇’ is a registered trademark in the Republic of Korea (Reg. No. 40-2026-0064293)">‘무드나잇 MOODNIGHT’은 대한민국 등록상표입니다 (상표등록 제40-2026-0064293호)</span></p>
 </body>
 </html>
