@@ -220,6 +220,14 @@ textarea:focus,input[type="text"]:focus{outline:2px solid var(--gold);border-col
   .count strong{font-size:1.5rem}
   .stat{padding:6px 8px}
 }
+
+/* ── D-day 블록·안내 문구 가독성: 세로로 쌓고, 줄간격·줄바꿈 정리 ── */
+.count{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;padding:14px 16px}
+.count>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.count>div p{margin:0;font-size:.95rem;line-height:1.35;word-break:keep-all}
+.count strong{font-size:2rem;line-height:1;flex:none}
+.count .count-note{max-width:none;width:100%;margin:0;padding-top:8px;border-top:1px solid rgba(255,248,234,.25);font-size:.88rem;line-height:1.45;opacity:.92;text-align:left;word-break:keep-all}
+.panel .sub,.panel .fine,.box .sub{line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
