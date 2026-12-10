@@ -220,9 +220,11 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div class="main">
     <section class="yard" aria-label="맨션">
       <div class="frame" id="frame">
-        <canvas id="cv" width="240" height="264" role="img" aria-label="눈 내리는 밤, 창문마다 불이 켜진 작은 맨션" data-en-label="A small mansion on a snowy night, with lit windows"></canvas>
+        <canvas id="cv" width="480" height="264" role="img" aria-label="눈 내리는 밤, 창문마다 불이 켜진 작은 맨션" data-en-label="A small mansion on a snowy night, with lit windows"></canvas>
+        <button class="pan l" type="button" aria-label="앞으로 돌아오기">‹</button><button class="pan r" type="button" aria-label="옆 동네 보기">›</button>
         <div class="hits" id="hits"></div>
         <span class="plaque" data-en="MANSION">성탄맨션</span><span class="shopsign" data-en="GIFT SHOP">산타의 선물가게</span><span class="shoptip" data-en="Tap to enter">눌러서 들어가기</span><span class="factsign" data-en="SOCK FACTORY">루돌프네 양말공장</span><span class="boardtag" id="boardTag" data-en="Notes">벽보</span><span class="b1sign" data-en="B1 SMASH">B1 박살방</span><span class="campsign" data-en="CAMP →">캠핑장 →</span>
+        <span class="nsign mart" data-en="Mugunghwa Mart">무궁화마트</span><span class="nsign shoe" data-en="Snowman Shoes">눈사람 신발가게</span>
         <span class="hint-chip" id="hintChip" data-en="Loading…">불러오는 중…</span>
         <div class="stamp" id="stamp" hidden><b id="stampText"></b></div>
       </div>
@@ -240,6 +242,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <section class="mn-guide" lang="ko" aria-labelledby="mnGuideTitle">
   <h2 id="mnGuideTitle">성탄맨션, 이렇게 놀아요</h2>
   <p>성탄맨션은 링크 하나로 열리는 12채짜리 작은 맨션이에요. 맨션 주인이 링크를 뿌리면 친구들이 빈 집을 하나씩 골라 입주하고, 창문에 불을 켜 두고 짧은 편지를 남겨요. 롤링페이퍼를 건물 한 채로 바꿔 놓은 놀이라고 보면 돼요.</p>
+  <details class="gfold" id="gfold"><summary>안내 전체 보기</summary>
 
   <h3>왜 만들었냐면요</h3>
   <p>친구들이랑 한집에 사는 꿈, 살면서 한 번쯤은 꾸잖아요. 내 집 마련은 어렵지만 여기서라도 이뤄 보자는 마음으로 만들었어요. 친구들이 한 채씩 입주해 불을 켜 두면 그냥 귀여워요.</p>
@@ -268,6 +271,8 @@ a.btn{display:block;text-align:center;text-decoration:none}
     <dt>영어로도 볼 수 있나요?</dt>
     <dd>네. <a href="/mansion/en">영어 버전</a>이 따로 있어요.</dd>
   </dl>
+  </details>
+  <script>try{if(matchMedia("(min-width:861px)").matches)document.getElementById("gfold").open=true}catch(e){}</script>
   <p class="mn-guide-more">같은 겨울밤을 함께 보내는 <a href="/santa/">산타의 선물가게</a>와, 화난 날 들러 보는 <a href="/smash/">박살방</a>도 있어요.</p>
 </section>
 <style>
@@ -282,6 +287,23 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .mn-guide a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .mn-guide-more{margin-top:24px}
 html[lang="en"] .mn-guide{display:none}
+
+/* ── 가독성: 줄간격 줄이고, 휴대폰에서 글자 조금 키우고, 입주자 명단은 접었다 펼 수 있게 ── */
+body{line-height:1.55}
+.sub,.hint,.fine,.how li,.sbody p{line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+.sub,.hint{font-size:13px}
+.mn-guide{line-height:1.65;font-size:.9rem}
+.mn-guide h3{margin:20px 0 6px}
+.mn-guide p{margin:0 0 10px}
+.mn-guide li{margin:3px 0}
+details.resbox{display:grid;gap:8px}
+details.resbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 0;-webkit-tap-highlight-color:transparent}
+details.resbox>summary::-webkit-details-marker{display:none}
+details.resbox>summary.h2::before{content:"▶ "}
+details.resbox[open]>summary.h2::before{content:"▼ "}
+details.resbox>summary .lock{margin-left:auto}
+details.resbox>summary:focus-visible{outline:3px dashed var(--candle);outline-offset:2px}
+@media (max-width:600px){.res{max-height:none}}
 </style>
 <div class="mn-ad" data-ad-slot="bottom" hidden style="width:100%;max-width:320px;min-height:100px;margin:12px auto"></div>
 <div class="mnfb-slot" id="fbSlot" style="display:flex;justify-content:center;padding:4px 16px 28px"></div>
@@ -304,7 +326,58 @@ html[lang="en"] .mn-guide{display:none}
 <script src="/door.js"></script>
 <script src="/music/player.js?v=7" defer></script>
 <script src="/track.js?v=2" defer></script>
-<style>html{--mnfb-bg:#172738;--mnfb-fg:#EEF3F8;--mnfb-soft:#9FB2C6;--mnfb-line:#24384C;--mnfb-accent:#FFD27A;--mnfb-accent-text:#0F1B28}</style>
+<style>html{--mnfb-bg:#172738;--mnfb-fg:#EEF3F8;--mnfb-soft:#9FB2C6;--mnfb-line:#24384C;--mnfb-accent:#FFD27A;--mnfb-accent-text:#0F1B28}
+/* 모바일: 건물이 먼저 보이게 머리글을 얇게 */
+@media (max-width:860px){
+  .site-nav{margin-bottom:8px;font-size:13px}
+  .app{gap:12px}
+  .top{flex-wrap:nowrap;gap:8px}
+  .brand{gap:8px;min-width:0}
+  .brand-mark{width:28px;height:28px;flex:none}
+  .brand-mark svg{width:18px;height:18px}
+  .brand h1{font-size:27px;line-height:1.15;text-shadow:2px 2px 0 var(--ember-d)}
+  .brand p{display:none}
+  .pill{font-size:12px;padding:3px 8px;white-space:nowrap}
+  .main{gap:16px}
+  .yard{gap:10px}
+  .frame{margin:3px -10px;max-width:none}
+}
+
+/* 모바일: 한 줄 메뉴 + 긴 안내글은 접어 두기 */
+@media (max-width:860px){
+  .site-nav{flex-wrap:nowrap;gap:12px;margin-bottom:16px;padding:0 4px}
+  .site-nav .lang-btn,.site-nav .mn-fb-btn,.site-nav .mn-login-btn{margin-left:0!important}
+  .site-nav .mn-fb-btn{margin-left:auto!important}
+  .site-nav a[data-door]{display:none}
+  .site-nav a{font-size:13px;white-space:nowrap}
+  .mn-topbar{gap:4px}
+  .mn-topbar .mn-tb{padding:5px 8px;font-size:11px}
+  .mn-guide{margin-top:16px;padding:0 16px}
+  .mn-guide h2{font-size:1.05rem}
+  details.gfold>summary{cursor:pointer;color:var(--candle);padding:8px 0;list-style:none;font-weight:700}
+  details.gfold>summary::-webkit-details-marker{display:none}
+  details.gfold>summary::before{content:"▶ ";font-size:.8em}
+  details.gfold[open]>summary::before{content:"▼ "}
+  .mn-guide h3{margin:18px 0 6px;font-size:1rem}
+}
+@media (min-width:861px){details.gfold>summary{display:none}}
+
+/* 옆으로 밀면 옆 동네가 보여요 (캔버스 2칸 폭) */
+.frame{touch-action:pan-y;cursor:grab}
+.frame canvas{position:absolute;left:0;top:0;width:200%;max-width:none;height:100%;transform:translateX(calc(var(--pan,0) * -50%))}
+.hits{inset:auto;left:0;top:0;width:200%;height:100%;transform:translateX(calc(var(--pan,0) * -50%))}
+.frame .pan{position:absolute;top:46%;z-index:3;width:34px;height:52px;border:0;padding:0;background:rgba(14,22,36,.7);color:var(--candle);font:inherit;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 -2px var(--edge),0 2px var(--edge),-2px 0 var(--edge),2px 0 var(--edge)}
+.frame .pan.l{left:4px}.frame .pan.r{right:4px;animation:panHint 1.6s ease-in-out infinite}
+.frame.at-start .pan.l,.frame.at-end .pan.r{display:none}
+@keyframes panHint{50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.frame .pan.r{animation:none}}
+
+.nsign{font-family:var(--px);font-size:clamp(9px,1.4vw,12px);line-height:1.5;white-space:nowrap;pointer-events:none;position:absolute;top:53%;text-align:center;color:#FFF4DE;padding:0 2px}
+.nsign.mart{left:109%;width:42%;background:#2F6B3F;box-shadow:0 -2px #FFD27A,0 2px #FFD27A,-2px 0 #FFD27A,2px 0 #FFD27A}
+.nsign.shoe{left:156.5%;width:32%;background:#3F6C8E;box-shadow:0 -2px #EEF3F8,0 2px #EEF3F8,-2px 0 #EEF3F8,2px 0 #EEF3F8}
+.plaque,.boardtag,.b1sign,.campsign,.shopsign,.factsign,.shoptip,.nsign{translate:calc(var(--panpx,0px) * -1) 0}
+.frame.at-end .hint-chip{display:none}
+</style>
 <script src="/feedback.js?v=2" data-page="mansion" data-inline="#fbSlot" defer></script>
 <script src="/suneung.js?v=3" defer></script>
 </body>

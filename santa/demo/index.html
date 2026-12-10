@@ -175,9 +175,57 @@ textarea:focus,input[type="text"]:focus{outline:2px solid var(--gold);border-col
 .result{background:#FFF2D9;border-radius:14px;padding:12px 14px;font-size:.92rem}
 .result b{font-family:var(--font-display);font-weight:400;font-size:1.1rem}
 
-.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:#FFF8EA;padding:10px 16px;border-radius:14px;font-size:.9rem;opacity:0;transition:.25s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:#FFF8EA;padding:11px 18px;border-radius:16px;font-size:.92rem;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;white-space:pre-line;opacity:0;transition:.25s;z-index:60;width:max-content;max-width:min(calc(100% - 40px),320px);text-align:center;pointer-events:none;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ── 친구 화면 움직임 (움직임 줄이기 설정이면 아래 규칙으로 꺼져요) ── */
+#ctaBtn{animation:ctaBob 3.2s ease-in-out 1.2s infinite}
+@keyframes ctaBob{0%,78%,100%{transform:none}84%{transform:translateY(-6px)}90%{transform:none}94%{transform:translateY(-3px)}}
+.gprog{position:sticky;top:6px;z-index:6;display:grid;gap:5px;padding:8px 12px;background:var(--cream);border-radius:14px;box-shadow:0 6px 16px -8px rgba(80,50,20,.45),0 0 0 1px var(--line);font-size:.85rem;line-height:1.4;color:var(--ink)}
+.gprog b{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.gprog i{display:block;height:100%;width:0;border-radius:99px;background:var(--gold);transition:width .5s cubic-bezier(.3,.7,.3,1)}
+.step-h i.done{background:var(--green)!important;color:#fff!important}
+.step-h i.pop{animation:stepPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes stepPop{0%{scale:1}45%{scale:1.6}100%{scale:1}}
+#sendBtn.ready{animation:readyPulse 1.6s ease-in-out infinite}
+@keyframes readyPulse{0%,100%{scale:1}50%{scale:1.03}}
+.sent-mark .gift{animation:sentHop .8s cubic-bezier(.34,1.56,.64,1) 1}
+@keyframes sentHop{0%{translate:0 20px;scale:.6;opacity:0}60%{translate:0 -10px;scale:1.1;opacity:1}100%{translate:0 0;scale:1}}
+.burst{position:fixed;left:50%;top:38%;z-index:80;pointer-events:none}
+.burst i{position:absolute;width:9px;height:9px;border-radius:2px;opacity:0;animation:burstOut 1.2s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes burstOut{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(var(--rot));opacity:0}}
+
+
+/* ── 휴대폰: 맨 위를 줄여서 방과 공유 버튼이 첫 화면에 보이게 ── */
+@media (max-width:600px){
+  body{padding-top:8px}
+  .site-nav{margin-bottom:6px;gap:6px}
+  .site-nav a{font-size:.8rem}
+  .site-nav .lang-btn,.site-nav .mn-fb-btn,.site-nav .mn-login-btn{padding:4px 10px;font-size:.78rem}
+  .site-nav a:last-of-type{display:none}
+  .app{gap:10px}
+  .top{flex-wrap:nowrap;gap:8px}
+  .brand{min-width:0;gap:8px}
+  .brand-mark{width:32px;height:32px;border-radius:9px;flex:none}
+  .brand h1{font-size:1.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{display:none}
+  .dday{padding:4px 11px;font-size:.86rem;white-space:nowrap;flex:none}
+  .main{gap:12px}
+  .left-col{gap:8px}
+  .room-tools{padding-top:6px}
+  .box.share{padding:14px}
+  .count{padding:10px 14px}
+  .count strong{font-size:1.5rem}
+  .stat{padding:6px 8px}
+}
+
+/* ── D-day 블록·안내 문구 가독성: 세로로 쌓고, 줄간격·줄바꿈 정리 ── */
+.count{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;padding:14px 16px}
+.count>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.count>div p{margin:0;font-size:.95rem;line-height:1.35;word-break:keep-all}
+.count strong{font-size:2rem;line-height:1;flex:none}
+.count .count-note{max-width:none;width:100%;margin:0;padding-top:8px;border-top:1px solid rgba(255,248,234,.25);font-size:.88rem;line-height:1.45;opacity:.92;text-align:left;word-break:keep-all}
+.panel .sub,.panel .fine,.box .sub{line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
@@ -405,12 +453,12 @@ body.is-demo #kakaoShare,body.is-demo #moreShare,body.is-demo #logout,body.is-de
 <div class="overlay" id="overlay" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="/santa/room3d.js?v=2"></script>
+<script src="/santa/room3d.js?v=4"></script>
 <script src="/santa/demo/demo-backend.js"></script>
 <script src="/lang.js?v=1"></script>
 <script src="/santa/i18n.js?v=3"></script>
 <script src="/santa/gifts.js"></script>
-<script src="/santa/app.js?v=16"></script>
+<script src="/santa/app.js?v=20"></script>
 <script>
 (function () {
   const tabs = { host: document.getElementById("tabHost"), guest: document.getElementById("tabSend") };

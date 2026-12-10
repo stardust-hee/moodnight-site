@@ -65,16 +65,42 @@ const glow=(cx,cy,r,c,a)=>{[[r,a*.35],[r*.7,a*.55],[r*.42,a*.8]].forEach(([rr,aa
 const MAN_UP=['X.XXX.X','.XXXXX.','..XXX..','.XXXXX.','.XXXXX.','..XXX..','..XXX..','..X.X..','..X.X..'];
 const MAN=['.XXX.','.XXX.','..X..','XXXXX','XXXXX','.XXX.','.XXX.','.X.X.','.X.X.'];
 const DANCE=['.XXX..X','.XXX.X.','..XXX..','XXXXX..','.XXX...','.XXX...','.X..X..','X....X.','......X'];
-function sil(type,x,y,light){
-  const k=mix(light,'#1A0E08',.62);
-  if(type==='party'){SPR(x+2,y+8,MAN_UP,{X:k});SPR(x+11,y+7,MAN_UP,{X:k});SPR(x+20,y+9,MAN,{X:k});[[4,3],[9,2],[15,4],[22,2],[25,5],[13,6]].forEach(([a,b],i)=>P(x+a,y+b,['#FF6B6B','#FFE08A','#7FD1FF','#B4F08A'][i%4]))}
-  if(type==='blanket'){SPR(x+3,y+9,['..XXXX....','.XXXXXX...','XXXXXXXX..','XXXXXXXXX.','XXXXXXXXXX','XXXXXXXXXX'],{X:k});R(x+15,y+7,9,6,'#DDEBFF');R(x+16,y+8,7,4,'#F4F8FF');R(x+18,y+13,3,2,k);R(x+11,y+6,14,10,rgba('#BFD8FF',.18))}
-  if(type==='lean'){SPR(x+10,y+11,['..XXX..','..XXX..','.XXXXX.','XXXXXXX','XXXXXXX'],{X:k});R(x+15,y+1,12,15,rgba('#0F1B28',.35))}
-  if(type==='cat'){SPR(x+3,y+12,['X.X......','XXX......','XXXXXXX.X','.XXXXXXX.','.X....X..'],{X:k});SPR(x+18,y+5,['..X..','.XXX.','..X..','XXXXX','.XXX.','XXXXX','..X..'],{X:k})}
-  if(type==='cook'){SPR(x+6,y+8,MAN,{X:k});R(x+14,y+12,7,4,k);R(x+13,y+12,9,1,k);[[15,9],[16,8],[18,7],[17,10],[19,9]].forEach(([a,b])=>P(x+a,y+b,mix(light,'#FFFFFF',.6)))}
-  if(type==='dance'){SPR(x+11,y+8,DANCE,{X:k});[[4,4],[23,6],[6,12]].forEach(([a,b])=>P(x+a,y+b,mix(light,'#FFFFFF',.7)))}
+function sil(type,x,y,light,t,ph){
+  const k=mix(light,'#1A0E08',.62), tt=t==null?null:(t+(ph||0)), a=tt==null?0:Math.floor(tt/320), b=tt==null?0:Math.floor(tt/160), f=a%2, still=tt==null;
+  if(type==='party'){
+    const F=f?[[MAN,9],[MAN,8],[MAN_UP,8]]:[[MAN_UP,8],[MAN_UP,7],[MAN,9]];
+    [2,11,20].forEach((dx,n)=>SPR(x+dx,y+F[n][1],F[n][0],{X:k}));
+    [[4,3],[9,2],[15,4],[22,2],[25,5],[13,6]].forEach(([a2,b2],i)=>{if(!still&&(b+i)%5===0)return;P(x+a2,y+b2+(still?0:((b+i)%3===0?1:0)),['#FF6B6B','#FFE08A','#7FD1FF','#B4F08A'][i%4])})}
+  if(type==='blanket'){
+    SPR(x+3,y+9,['..XXXX....','.XXXXXX...','XXXXXXXX..','XXXXXXXXX.','XXXXXXXXXX','XXXXXXXXXX'],{X:k});
+    if(!still&&Math.floor(tt/900)%2)R(x+5,y+8,3,1,k);
+    R(x+15,y+7,9,6,'#DDEBFF');R(x+16,y+8,7,4,still||f?'#F4F8FF':'#C6DBFF');R(x+18,y+13,3,2,k);R(x+11,y+6,14,10,rgba('#BFD8FF',.18));
+    if(!still&&b%7===0)R(x+17,y+9,2,1,'#9FC0F0')}
+  if(type==='lean'){
+    const dx=still?0:[0,0,1,1,1,0][Math.floor(tt/500)%6];
+    SPR(x+10+dx,y+11,['..XXX..','..XXX..','.XXXXX.','XXXXXXX','XXXXXXX'],{X:k});R(x+15,y+1,12,15,rgba('#0F1B28',.35));
+    if(!still&&Math.floor(tt/1800)%3===0)SPR(x+22,y+8,['X.X','.X.'],{X:k})}
+  if(type==='cat'){
+    const tail=!still&&f;
+    SPR(x+3,y+12,tail?['X.X.....X','XXX.....X','XXXXXXX.X','.XXXXXXX.','.X....X..']:['X.X......','XXX......','XXXXXXX.X','.XXXXXXX.','.X....X..'],{X:k});
+    SPR(x+18,y+5+(!still&&Math.floor(tt/960)%2?1:0),['..X..','.XXX.','..X..','XXXXX','.XXX.','XXXXX','..X..'],{X:k})}
+  if(type==='cook'){
+    SPR(x+6,y+8,MAN,{X:k});R(x+14,y+12,7,4,k);R(x+13,y+12,9,1,k);
+    if(!still){const sx=f?2:0;P(x+13+sx,y+10,k);P(x+14+sx,y+11,k)}
+    [[15,9],[16,8],[18,7],[17,10],[19,9]].forEach(([a2,b2],i)=>{const up=still?0:(b+i*2)%4;if(up===3)return;P(x+a2,y+b2-up,mix(light,'#FFFFFF',.6))})}
+  if(type==='dance'){
+    SPR(x+11,y+8+(still?0:(f?1:0)),DANCE,{X:k},!still&&f);
+    [[4,4],[23,6],[6,12]].forEach(([a2,b2],i)=>{if(!still&&(b+i)%3===0)return;P(x+a2,y+b2,mix(light,'#FFFFFF',.7))})}
 }
-/* 베란다 소품 (난간 위 y는 난간 꼭대기) */
+/* 창 안쪽 (정지 그림과 움직이는 그림이 같이 써요) */
+function winPane(r,wx,wy,t,ph){
+  const L=lc(r.light);
+  for(let i=0;i<18;i++)R(wx,wy+i,28,1,mix(mix(L,'#FFFFFF',.25),L,i/18));
+  R(wx,wy,4,18,mix(L,'#7A3A2A',.35));R(wx+24,wy,4,18,mix(L,'#7A3A2A',.35));
+  sil(r.sil,wx,wy,L,t,ph);
+  R(wx+13,wy,2,18,'#2A1E22');R(wx,wy+8,28,1,mix(L,'#2A1E22',.5));
+  flyers(r,wx,wy);
+}
 function item(type,x,y){
   if(type==='sock'){SPR(x+28,y-1,['WW..','WW..','RR..','RR..','RRR.','RRRR','.RR.'],{W:'#F4F1EA',R:'#C8423A'})}
   if(type==='wreath'){SPR(x+15,y-9,['..GGGG..','.GGRGGG.','GG....GG','GR....GG','GG....RG','.GGGGGG.','..GRRG..','...RR...'],{G:'#3F7A48',R:'#D9473B'})}
@@ -93,11 +119,7 @@ function drawUnit(u,r){
   if(r){
     const L=lc(r.light);
     C.fillStyle=rgba(L,.16);C.fillRect(wx-3,wy-3,34,24);C.fillStyle=rgba(L,.1);C.fillRect(wx-5,wy-4,38,27);
-    for(let i=0;i<18;i++)R(wx,wy+i,28,1,mix(mix(L,'#FFFFFF',.25),L,i/18));
-    R(wx,wy,4,18,mix(L,'#7A3A2A',.35));R(wx+24,wy,4,18,mix(L,'#7A3A2A',.35));
-    sil(r.sil,wx,wy,L);
-    R(wx+13,wy,2,18,'#2A1E22');R(wx,wy+8,28,1,mix(L,'#2A1E22',.5));
-    flyers(r,wx,wy);
+    winPane(r,wx,wy);
   }else{
     R(wx,wy,28,18,'#1A2836');R(wx+2,wy+2,6,1,'#2B3E52');R(wx+2,wy+3,3,1,'#2B3E52');R(wx+13,wy,2,18,'#141E28');
   }
@@ -109,8 +131,8 @@ function drawUnit(u,r){
 function drawStatic(state){
   /* 하늘 */
   const sky=['#0B1724','#0E1D2D','#112437','#152B40','#193249','#1C3A52','#21425B'];
-  sky.forEach((c,i)=>R(0,i*28,240,28,c));
-  for(let i=0;i<6;i++)for(let x=(i%2);x<240;x+=2)P(x,i*28+27,sky[i+1]);
+  sky.forEach((c,i)=>R(0,i*28,480,28,c));
+  for(let i=0;i<6;i++)for(let x=(i%2);x<480;x+=2)P(x,i*28+27,sky[i+1]);
   /* 먼 건물 */
   R(0,62,62,170,'#1E1922');R(178,74,62,160,'#1E1922');R(0,58,30,6,'#E3EAF2');R(178,70,40,5,'#E3EAF2');
   [[6,80],[22,80],[38,80],[6,104],[38,104],[22,128],[6,152],[38,152],[188,92],[204,92],[220,92],[188,116],[220,116],[204,140],[188,164],[220,164]].forEach(([x,y],i)=>{const c=['#FFB25C','#FFD27A','#F79A55'][i%3];if(i%5===3){R(x,y,10,12,'#1A2430');return}C.fillStyle=rgba(c,.18);C.fillRect(x-2,y-2,14,16);R(x,y,10,12,c);R(x+4,y,1,12,'#2A1E22')});
@@ -141,21 +163,59 @@ function drawStatic(state){
   [[24,200]].forEach(([tx,ty])=>{for(let i=0;i<26;i++){const w=Math.round(2+i*.42);R(tx-w,ty+i,w*2+1,1,i%7<1?'#EEF3F8':'#2E5A3A')}R(tx-1,ty+26,3,4,'#5A3A2A');
     for(let i=0;i<10;i++)P(tx-8+((i*7)%17),ty+4+i*2,['#FFE08A','#FF9A3C','#FFD27A'][i%3]);P(tx,ty-1,'#FFE08A')});
   /* 거리 */
-  for(let i=0;i<38;i++)R(0,226+i,240,1,mix('#E8EFF6','#A9BCD0',i/38));
-  R(0,226,240,2,'#F6F9FC');
-  for(let x=0;x<240;x+=1){const t=Math.sin(x/9)*1.2;P(x,240+t,'#B6C6D7');P(x,252+t*.8,'#B6C6D7')}
+  for(let i=0;i<38;i++)R(0,226+i,480,1,mix('#E8EFF6','#A9BCD0',i/38));
+  R(0,226,480,2,'#F6F9FC');
+  for(let x=0;x<480;x+=1){const t=Math.sin(x/9)*1.2;P(x,240+t,'#B6C6D7');P(x,252+t*.8,'#B6C6D7')}
   C.fillStyle=rgba('#FFB25C',.18);C.fillRect(0,228,54,10);C.fillRect(180,228,60,10);C.fillRect(100,228,40,8);
   C.fillStyle=rgba('#FFC86A',.12);C.fillRect(34,230,36,30);
   /* 길 끝 오른쪽: 숲속 캠핑장 이정표 */
   R(222,236,3,22,'#5A3A2A');R(223,234,1,24,'#7A4A2A');R(219,256,9,2,'#DCE6F0');
   [[206,240],[214,236],[236,242]].forEach(([tx,ty])=>{for(let i=0;i<12;i++){const w=Math.round(1+i*.35);R(tx-w,ty+i,w*2+1,1,i%5<1?'#EEF3F8':'#24452E')}R(tx,ty+12,1,3,'#3A2418')});
 }
+/* 옆 동네: 맨션을 옆으로 밀면 보이는 무궁화마트와 눈사람 신발가게 (x 240~480) */
+function drawNeighbors(){
+  C.save();C.translate(240,0);
+  const WC=['#FFB25C','#FFD27A','#F79A55','#FFE3A0'];
+  const win=(x,y,w,h,c,on)=>{if(!on){R(x,y,w,h,'#1A2430');return}C.fillStyle=rgba(c,.18);C.fillRect(x-2,y-2,w+4,h+4);R(x,y,w,h,c);R(x+(w>>1),y,1,h,'#2A1E22')};
+  /* 뒤쪽 동네 건물 */
+  R(0,78,34,148,'#1E1922');R(0,74,38,4,'#E3EAF2');
+  for(let r=0;r<5;r++)win(6,90+r*26,10,14,WC[r%4],r!==2),win(20,90+r*26,10,14,WC[(r+1)%4],r!==3);
+  R(204,70,36,156,'#1E1922');R(200,66,40,4,'#E3EAF2');
+  for(let r=0;r<5;r++)win(210,84+r*28,10,14,WC[(r+2)%4],r!==1),win(224,84+r*28,10,14,WC[r%4],r!==4);
+  /* 무궁화마트 */
+  R(18,152,104,74,'#3A3040');R(14,147,112,6,'#EEF3F8');R(14,153,112,3,'#2F6B3F');
+  for(let k=0;k<112;k+=8){R(14+k,156,4,4,'#EEF3F8');R(18+k,156,4,4,'#2F6B3F')}
+  C.fillStyle=rgba('#FFE7B0',.2);C.fillRect(20,166,100,60);
+  for(let i=0;i<50;i++)R(26,172+i,88,1,mix('#FFF3D0','#F2C66A',i/50));
+  for(let sh=0;sh<3;sh++){R(26,186+sh*14,88,2,'#8A6A4A');for(let k=0;k<11;k++)R(29+k*8,178+sh*14,5,8,['#C8423A','#4A78C0','#F2B84B','#5B8C5A','#D07A8C'][(k+sh)%5])}
+  R(60,190,22,36,'#B8D8E8');R(70,190,2,36,'#3A3040');R(58,188,26,3,'#3A3040');
+  R(104,152,9,8,'#C75B8A');R(106,150,5,4,'#E58BB0');P(108,156,'#FFE08A'); /* 무궁화 */
+  R(22,212,16,10,'#8A8F98');R(24,210,12,2,'#8A8F98');R(24,222,3,3,'#2A2A30');R(33,222,3,3,'#2A2A30');
+  /* 가로등 */
+  R(131,150,2,76,'#1B1E24');R(127,146,10,3,'#1B1E24');R(128,149,8,8,'#FFE7B0');R(127,157,10,2,'#1B1E24');glow(132,153,13,'#FFC86A',.45);
+  /* 눈사람 신발가게 */
+  R(142,160,70,66,'#2E3E52');R(138,155,78,6,'#EEF3F8');R(138,161,78,3,'#3F6C8E');
+  for(let k=0;k<78;k+=8){R(138+k,164,4,4,'#EEF3F8');R(142+k,164,4,4,'#3F6C8E')}
+  C.fillStyle=rgba('#FFC86A',.22);C.fillRect(146,174,62,52);
+  for(let i=0;i<40;i++)R(150,178+i,54,1,mix('#FFF0C8','#F0B860',i/40));
+  R(150,194,54,2,'#7A4A2A');R(150,208,54,2,'#7A4A2A');
+  [[154,186,'#C8423A'],[166,186,'#3F6C8E'],[178,186,'#F2B84B'],[190,186,'#5B8C5A'],[158,200,'#D07A8C'],[172,200,'#8A5A9E'],[186,200,'#C8423A'],[198,200,'#4E8C8A']].forEach(([x,y,c])=>{R(x,y,3,6,c);R(x,y+5,7,3,c);P(x+4,y+5,'#2A1E22')});
+  R(176,212,12,14,'#B8D8E8');R(181,212,1,14,'#2E3E52');
+  /* 가게 앞 눈사람 (장화 신음) */
+  R(216,208,18,18,'#F6F9FC');R(220,196,11,12,'#F6F9FC');R(223,199,1,1,'#2A1E22');R(228,199,1,1,'#2A1E22');R(225,201,4,1,'#FF9A3C');
+  R(219,208,14,2,'#C8423A');R(219,210,3,6,'#C8423A');R(219,191,13,3,'#2A1E22');R(222,187,7,4,'#2A1E22');
+  R(214,224,9,5,'#3F6C8E');R(227,224,9,5,'#3F6C8E');
+  /* 눈 쌓인 나무 */
+  [[6,204]].forEach(([tx,ty])=>{for(let i=0;i<20;i++){const w=Math.round(2+i*.36);R(tx-w,ty+i,w*2+1,1,i%7<1?'#EEF3F8':'#2E5A3A')}R(tx-1,ty+20,3,4,'#5A3A2A')});
+  C.restore();
+}
 /* 움직이는 것: 눈, 불빛 망울 */
-const LANTERNS=[[12,30,'#E0584A',0],[30,16,'#F2B84B',1.7],[46,38,'#E07A9A',3.1],[196,24,'#F2B84B',2.3],[220,44,'#E0584A',.8]];
-const FL=Array.from({length:90},()=>({x:Math.random()*240,y:Math.random()*264,v:.12+Math.random()*.28,s:Math.random()<.2?2:1,p:Math.random()*6}));
-const BOK=Array.from({length:22},(_,i)=>({x:(i*47+13)%240,y:(i*31)%150+6,r:2+(i%4),c:['#FFC86A','#FFB25C','#FFE3A0'][i%3],p:i*.7}));
-let base=document.createElement('canvas');base.width=240;base.height=264;
-function rebuild(){C=base.getContext('2d');drawStatic(S)}
+const LANTERNS=[[12,30,'#E0584A',0],[48,14,'#F2B84B',1.7],[84,36,'#E07A9A',3.1],[120,20,'#F2B84B',4.2],[158,40,'#E0584A',.5],[196,24,'#F2B84B',2.3],[232,12,'#E07A9A',5.1],[268,34,'#E0584A',.8]],LAN_W=300;
+const FL=Array.from({length:150},()=>({x:Math.random()*480,y:Math.random()*264,v:.12+Math.random()*.28,s:Math.random()<.2?2:1,p:Math.random()*6}));
+const BOK=Array.from({length:34},(_,i)=>({x:(i*47+13)%480,y:(i*31)%150+6,r:2+(i%4),c:['#FFC86A','#FFB25C','#FFE3A0'][i%3],p:i*.7}));
+const WW=480;
+let base=document.createElement('canvas');base.width=WW;base.height=264;
+function rebuild(){C=base.getContext('2d');drawStatic(S);drawNeighbors()}
 function drawOverlay(cx,t,still){
   const reduce=still||REDUCE;
   /* 루돌프네 양말공장: 뿔로 양말 뜨는 그림자 (2배 도트) */
@@ -170,7 +230,7 @@ function drawOverlay(cx,t,still){
    Q(fx+34,fy+24,5,4,'#C8423A');Q(fx+35,fy+23,3,1,'#C8423A');Q(fx+35,fy+25,2,1,'#E05A4A');
    if(nose){C=cx;glow(fx+24,oy+15,5,'#FF5A4A',.55);Q(fx+23,oy+14,3,3,'#FF3B30');Q(fx+23,oy+14,1,1,'#FFB0A8')}else Q(fx+23,oy+14,3,3,'#7A1E18');}
   /* 하늘에 떠가는 연등 (누르면 무드나잇 산사) */
-  LANTERNS.forEach(([lx,ly,c,ph])=>{const bob=reduce?0:Math.round(Math.sin(t/900+ph)*2),y=ly+bob,Q=(x,yy,w,h,cc)=>{cx.fillStyle=cc;cx.fillRect(x,yy,w,h)};
+  LANTERNS.forEach(([lx0,ly,c,ph])=>{const bob=reduce?0:Math.round(Math.sin(t/900+ph)*1.5),y=ly+bob,lx=reduce?lx0%LAN_W:Math.round(((lx0-t*(.0065+(ph%2)*.0012))%LAN_W+LAN_W)%LAN_W)-30,Q=(x,yy,w,h,cc)=>{cx.fillStyle=cc;cx.fillRect(x,yy,w,h)};
     C=cx;glow(lx+3,y+4,6,c,.45);
     Q(lx+1,y,4,1,'#3A2418');Q(lx,y+1,6,6,c);Q(lx+1,y+2,1,4,'rgba(255,240,200,.55)');Q(lx,y+3,6,1,'rgba(90,30,20,.35)');Q(lx+1,y+7,4,1,'#3A2418');Q(lx+2,y+8,2,2,'#FFD27A')});
   /* 선물가게 간판 전구 + 반짝임 */
@@ -178,13 +238,14 @@ function drawOverlay(cx,t,still){
   for(let x=2;x<=52;x+=3){[[x,181],[x,198]].forEach(([bx,by],j)=>{const on=((x/3|0)+j+k)%2===0;cx.fillStyle=on?'#FFE7A0':'#7A4A2A';cx.fillRect(bx,by,2,2);if(on){cx.fillStyle='rgba(255,220,140,.35)';cx.fillRect(bx-1,by-1,4,4)}})}
   [[6,176,0],[50,178,1.3],[30,173,2.6],[56,196,3.9]].forEach(([sx,sy,ph])=>{const a=reduce?.8:Math.max(0,Math.sin(t/380+ph));if(a<.2)return;const c=`rgba(255,240,200,${a})`;cx.fillStyle=c;cx.fillRect(sx,sy-2,1,5);cx.fillRect(sx-2,sy,5,1);cx.fillStyle=`rgba(255,255,255,${a})`;cx.fillRect(sx,sy,1,1)});
 }
-const cv=$('#cv'),cx=cv.getContext('2d');let t0=0;
+const cv=$('#cv');cv.width=WW;const cx=cv.getContext('2d');let t0=0;
 function frame(t){
   if(!reduce&&t-t0<50){requestAnimationFrame(frame);return}t0=t;
   cx.drawImage(base,0,0);C=cx;
+  if(!reduce)UNITS.forEach((u,i)=>{const r=S.res[u.no];if(r)winPane(r,u.x+6,u.y+5,t,i*173)});
   BOK.forEach(b=>{const a=.1+.12*(1+Math.sin(t/900+b.p));glow(b.x,b.y,b.r*2,b.c,a)});
   drawOverlay(cx,t,false);
-  FL.forEach(f=>{const a=f.y>226?.0:.9;cx.fillStyle=`rgba(255,255,255,${a})`;cx.fillRect(Math.round(f.x+Math.sin(f.y/14+f.p)*2),Math.round(f.y),f.s,f.s);if(!reduce){f.y+=f.v;if(f.y>264){f.y=-2;f.x=Math.random()*240}}});
+  FL.forEach(f=>{const a=f.y>226?.0:.9;cx.fillStyle=`rgba(255,255,255,${a})`;cx.fillRect(Math.round(f.x+Math.sin(f.y/14+f.p)*2),Math.round(f.y),f.s,f.s);if(!reduce){f.y+=f.v;if(f.y>264){f.y=-2;f.x=Math.random()*480}}});
   if(!reduce)requestAnimationFrame(frame);
 }
 /* 집 안 장면 */
@@ -244,14 +305,15 @@ function render() {
   const live = !!S.slug;
   UNITS.forEach(u => {
     const r = S.res[u.no], b = document.createElement('button'); b.className = 'unit' + (lastNew === u.no ? ' new' : '');
-    Object.assign(b.style, { left: (u.x / 240 * 100) + '%', top: (u.y / 264 * 100) + '%', width: (40 / 240 * 100) + '%', height: (36 / 264 * 100) + '%' });
+    Object.assign(b.style, { left: (u.x / WW * 100) + '%', top: (u.y / 264 * 100) + '%', width: (40 / WW * 100) + '%', height: (36 / 264 * 100) + '%' });
     b.innerHTML = `<span class="no">${HO(u.no)}${r ? (r.mine ? L(' · 내 집', ' · mine') : '') : L(' · 빈 집', ' · empty')}</span>`;
     b.setAttribute('aria-label', r ? L(`${u.no}호, ${canRead(r) ? whoOf(r) : '친구'}네 집`, `#${u.no}, ${canRead(r) ? whoOf(r) : 'a friend'}'s home`) : L(`${u.no}호, 빈 집`, `#${u.no}, empty`));
     b.onclick = () => live && openUnit(u.no); hits.appendChild(b);
   });
-  const spot = (x, y, w, h, label, fn) => { const b = document.createElement('button'); b.className = 'spot'; Object.assign(b.style, { left: (x / 240 * 100) + '%', top: (y / 264 * 100) + '%', width: (w / 240 * 100) + '%', height: (h / 264 * 100) + '%' }); b.setAttribute('aria-label', label); b.onclick = fn; hits.appendChild(b); };
+  const spot = (x, y, w, h, label, fn) => { const b = document.createElement('button'); b.className = 'spot'; Object.assign(b.style, { left: (x / WW * 100) + '%', top: (y / 264 * 100) + '%', width: (w / WW * 100) + '%', height: (h / 264 * 100) + '%' }); b.setAttribute('aria-label', label); b.onclick = fn; hits.appendChild(b); };
   spot(0, 184, 54, 42, L('산타의 선물가게 들어가기', "Enter Santa's Gift Shop"), openShop); spot(182, 184, 58, 42, L('루돌프네 양말공장 엿보기', "Peek into Rudolph's Sock Factory"), openFactory);
-  spot(4, 10, 54, 42, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa); spot(188, 18, 46, 40, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa);
+  spot(240 + 18, 150, 104, 76, L('무궁화마트 구경하기', 'Peek into Mugunghwa Mart'), openMart); spot(240 + 138, 158, 78, 68, L('눈사람 신발가게 구경하기', 'Peek into Snowman Shoes'), openShoeShop);
+  spot(0, 8, 240, 42, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa);
   spot(64, 203, 32, 23, L('지하 박살방 내려가기', 'Go down to the Smash Room'), openSmash); spot(196, 226, 44, 36, L('숲속 캠핑장 가는 길', 'Path to the forest camp'), openCamp);
   if (live) spot(138, 205, 38, 21, L(`벽보 보기, ${S.notes.length}장`, `Notice board, ${S.notes.length} notes`), () => openBoard());
   $('#title').textContent = live ? MN(S.name) : L('성탄맨션', 'Christmas Mansion');
@@ -271,15 +333,17 @@ function statsHTML() {
   const n = order().length;
   return `<div class="stats"><div class="stat"><b>${n}</b><span>${L('입주한 집', 'Moved in')}</span></div><div class="stat"><b>${12 - n}</b><span>${L('빈 집', 'Empty')}</span></div><div class="stat"><b>${S.notes.length}</b><span>${L('벽보', 'Notes')}</span></div></div>`;
 }
+let listOpen = null;   // null이면 화면 크기에 따라(휴대폰은 접힘, 넓은 화면은 펼침)
+const isListOpen = () => listOpen === null ? matchMedia('(min-width:601px)').matches : listOpen;
 function listHTML() {
-  return `<div style="display:grid;gap:8px"><p class="h2">${L('입주자 명단', 'Residents')}</p><ul class="res">${UNITS.map(u => {
+  return `<details class="resbox"${isListOpen() ? ' open' : ''}><summary class="h2">${L('입주자 명단', 'Residents')}<span class="lock">${order().length}/12</span></summary><ul class="res">${UNITS.map(u => {
     const r = S.res[u.no];
     if (!r) return `<li><button data-unit="${u.no}"><span class="ho off">${u.no}</span><span><b style="color:var(--snow-soft)">${L('빈 집', 'Empty')}</b><p>${S.owner ? L('아직 아무도 안 들어왔어요', 'No one yet') : L('눌러서 입주하기', 'Tap to move in')}</p></span></button></li>`;
     const ok = canRead(r);
     return `<li><button data-unit="${u.no}"><span class="ho">${u.no}</span><span style="min-width:0"><b>${esc(ok ? whoOf(r) : L('친구', 'A friend'))}</b>${r.mine ? `<span class="lock" style="background:var(--candle);color:#2A1608">${L('내 집', 'Mine')}</span>` : ''}${r.vis === 'owner' ? `<span class="lock">${L('주인만', 'Owner only')}</span>` : ''}<p>${ok ? esc(r.msg || L('(말 없이 불만 켜 뒀어요)', '(Just left the light on)')) : L(`${esc(OWNER_NAME())}님만 볼 수 있는 편지예요`, `Only ${esc(OWNER_NAME())} can read this`)}</p></span></button></li>`;
-  }).join('')}</ul></div>`;
+  }).join('')}</ul></details>`;
 }
-function bindList() { document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => openUnit(b.dataset.unit)); }
+function bindList() { document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => openUnit(b.dataset.unit)); document.querySelectorAll('details.resbox').forEach(d => d.addEventListener('toggle', () => { listOpen = d.open; })); }
 
 function renderHost() {
   const n = order().length;
@@ -473,7 +537,7 @@ function openMove() {
     if (!nick) { err.textContent = L('닉네임을 적어 주세요. 문패에 들어가요.', 'Enter a nickname. It goes on your door.'); ni.focus(); return; }
     $('#fgo').disabled = true; $('#fgo').textContent = L('이삿짐 옮기는 중…', 'Moving in…');
     const { error } = await sb.rpc('move_in', { p_slug: S.slug, p_unit: F.unit, p_nick: nick, p_light: F.light, p_sil: F.sil, p_item: F.item, p_pose: F.pose, p_msg: F.msg.trim(), p_vis: F.vis, p_device: DEVICE });
-    if (error) { err.textContent = errMsg(error); $('#fgo').disabled = false; $('#fgo').textContent = L(`${F.unit}호에 입주하기`, `Move into #${F.unit}`); if (/taken|full/.test(error.message || '')) { await reload(); } return; }
+    if (error) { err.textContent = errMsg(error); try { const c = String((error.message || '').split(':')[0]).trim(); window.mnTrack && mnTrack('act', 'mvfail_' + (/^(not_found|nick|banned|dup|taken|full|rate_limit|bad)$/.test(c) ? c : 'other')); } catch (e) {} toast(err.textContent); err.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); $('#fgo').disabled = false; $('#fgo').textContent = L(`${F.unit}호에 입주하기`, `Move into #${F.unit}`); if (/taken|full/.test(error.message || '')) { await reload(); } return; }
     window.mnTrack && mnTrack('act', 'movein');
     const no = F.unit; lastNew = no; Object.assign(F, { unit: null, nick: '', msg: '' });
     closeSheet(); await reload(); $('#frame').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); stamp(L(`${no}호에 불이 켜졌어요`, `#${no} lights up!`));
@@ -508,6 +572,14 @@ function openBoard(lead) {
     window.mnTrack && mnTrack('act', 'note');
     Object.assign(B, { who: '', text: '' }); await reload(); newNote = S.notes.length - 1; openBoard(); toast(L('벽보를 붙였어요', 'Note posted'));
   };
+}
+function openMart() {
+  openSheet(L('무궁화마트', 'Mugunghwa Mart'), `<div class="shop" style="background-color:#1E3A2A"><h3>${L('무궁화마트', 'Mugunghwa Mart')}</h3><p>${L('맨션 옆 골목의 작은 동네 마트예요. 겨울밤에도 불이 환해서, 야식거리 사러 나온 입주자들이 자주 들러요. 계산대 옆에는 호빵 찜기가 김을 폴폴 내고 있어요.', 'A small neighborhood mart on the street next to the mansion. Its lights stay on all winter night, so residents drop by for late-night snacks. A steamer of hot buns puffs away by the register.')}</p></div>
+    <p class="hint">${L('동네 구경용 가게예요. 더 많은 가게가 생길 수도 있어요.', 'Just for a neighborhood stroll. More shops may open here later.')}</p>`);
+}
+function openShoeShop() {
+  openSheet(L('눈사람 신발가게', 'Snowman Shoes'), `<div class="shop" style="background-color:#1F3042"><h3>${L('눈사람 신발가게', 'Snowman Shoes')}</h3><p>${L('눈길에 딱 맞는 장화와 털신만 파는 가게예요. 가게 앞 눈사람은 장화를 신고 있어서 사장님이라는 소문이 있어요.', 'A shop that sells nothing but snow boots and fuzzy slippers. The snowman out front wears boots, and rumor has it he is the owner.')}</p></div>
+    <p class="hint">${L('동네 구경용 가게예요. 더 많은 가게가 생길 수도 있어요.', 'Just for a neighborhood stroll. More shops may open here later.')}</p>`);
 }
 function openFactory() {
   openSheet(L('루돌프네 양말공장', "Rudolph's Sock Factory"), EN ? `<div class="shop" style="background-color:#3A2418"><h3>Rudolph's Sock Factory</h3><p>A tiny factory next to the gift shop. Rudolph hooks yarn on his antlers and knits socks all night. When his nose blinks, one sock is done!</p><p style="color:var(--candle)">It's closed for now. Too many Christmas stocking orders.</p></div><p class="hint">Opening soon. For now you can only watch Rudolph work through the window.</p>` : `<div class="shop" style="background-color:#3A2418"><h3>루돌프네 양말공장</h3><p>선물가게 옆 작은 공장이에요. 루돌프가 뿔에 실을 걸고 밤새 양말을 떠요. 코가 깜빡이면 한 짝 완성!</p><p style="color:var(--candle)">지금은 크리스마스 양말 주문이 밀려서 문이 닫혀 있어요.</p></div><p class="hint">곧 열려요. 창문 너머로 루돌프가 일하는 모습만 볼 수 있어요.</p>`);
@@ -666,6 +738,20 @@ if ($('#boardBtn')) $('#boardBtn').onclick = () => openBoard();
 /* 다른 친구가 입주하면 보이게, 화면을 보고 있을 때 30초마다 새로고침 */
 setInterval(() => { if (S.slug && document.visibilityState === 'visible' && $('#overlay').hidden) reload(); }, 30000);
 
+
+/* 맨션 옆으로 밀기: 왼쪽으로 밀면 옆 동네가 보여요 */
+(function(){
+  const fr=$('#frame');let pan=0,vel=0,down=false,lastX=0,moved=0,anim=0;
+  const set=v=>{pan=Math.max(0,Math.min(1,v));fr.style.setProperty('--pan',pan);fr.style.setProperty('--panpx',(pan*fr.clientWidth)+'px');fr.classList.toggle('at-end',pan>.98);fr.classList.toggle('at-start',pan<.02)};
+  const go=to=>{cancelAnimationFrame(anim);const from=pan;const t1=performance.now(),d=reduce?1:420;const step=n=>{const k=Math.min(1,(n-t1)/d),e=1-Math.pow(1-k,3);set(from+(to-from)*e);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)};
+  set(0);window.addEventListener('resize',()=>set(pan));
+  fr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;down=true;moved=0;vel=0;lastX=e.clientX;cancelAnimationFrame(anim)});
+  window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX;lastX=e.clientX;moved+=Math.abs(dx);const w=fr.clientWidth||360;vel=-dx/w;set(pan+vel)});
+  const up=()=>{if(!down)return;down=false;if(moved>6){go(pan+vel*6>.5?1:0)}};
+  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+  fr.addEventListener('click',e=>{if(moved>6){e.stopPropagation();e.preventDefault();moved=0}},true);
+  fr.querySelectorAll('.pan').forEach(b=>b.onclick=e=>{e.stopPropagation();go(b.classList.contains('r')?1:0)});
+})();
 render(); requestAnimationFrame(frame);
 (async function init() {
   const { data } = await sb.auth.getSession(); session = data.session;
@@ -674,20 +760,17 @@ render(); requestAnimationFrame(frame);
   if (location.hash.includes('access_token')) history.replaceState(null, '', '/mansion/');
   loadHost();
 })();
-/* ── 새 소식 팝업: 방 꾸미기 업데이트를 한 번만 알려줘요 ── */
+/* ── 새 소식 팝업: 방 꾸미기 업데이트를 한 번만 알려줘요 (집이 있는 사람에게만, 짧게) ── */
 function newsOnce() {
   let seen = false; try { seen = !!localStorage.getItem('mn_news_room1'); } catch (e) {}
   if (seen || !S.slug || !$('#overlay').hidden) return;
+  if (!(S.owner || mineUnit())) return;   // 구경 온 친구에게는 띄우지 않아요
   try { localStorage.setItem('mn_news_room1', '1'); } catch (e) {}
-  const li = (ic, t, d) => `<li style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true">${ic}</span><span><b>${t}</b><br><span class="hint">${d}</span></span></li>`;
-  openSheet(L('새 소식 · 방이 꾸며져요', "What's new · Decorate your room"), `<p class="hint">${L('성탄맨션 방을 내 마음대로 꾸밀 수 있게 됐어요.', 'You can now decorate your Christmas Mansion room your way.')}</p>
-  <ul style="list-style:none;padding:0;margin:12px 0;display:grid;gap:12px">
-   ${li('🛋️', L('방 꾸미기', 'Decorate your room'), L('내 방을 열고 "방 꾸미기"를 누르면 가구를 끌어서 원하는 곳에 놓을 수 있어요. 캐릭터, 옷 색, 바닥, 자세도 바꿔요.', 'Open your room and tap "Decorate my room" to drag furniture anywhere. You can also change your character, outfit color, floor and pose.'))}
-   ${li('🎁', L('이웃 선물', 'Neighbor gifts'), L('다른 입주자 방에 선물을 놓고 올 수 있어요. 받은 사람에게는 어느 호수 이웃인지만 보이고, 마음에 안 들면 돌려보낼 수 있어요. 선물 도감도 모아요.', "Leave a gift in another resident's room. The owner only sees which unit it came from, and can return gifts they don't want. Collect them all in the gift collection."))}
-   ${li('💌', L('집주인 입주 선물', 'Owner move-in gifts'), L('집주인이 "입주해 줘서 고마워요" 하는 마음으로 특별한 선물을 놓아 줘요.', 'The mansion owner leaves special thank-you gifts for new residents.'))}
-   ${li('📄', L('입주 전단지', 'Move-in flyers'), L('입주하면 짜장면, 치킨 같은 전단지가 창문에 붙어요. 건물 창문에서도 보이고, 내 방에서 눌러 떼어낼 수 있어요.', 'Flyers (noodles, chicken…) get stuck on your window when you move in. They show on the building too, and you can peel them off from your room.'))}
-   ${li('❄️', L('겨울 한정 가구', 'Winter-only furniture'), L('겨울에만 열리는 가구가 있어요. 겨울이 지나면 잠시 숨겨지고, 다음 겨울에 같은 자리로 돌아와요.', 'Some furniture only opens in winter. It hides after winter and returns to the same spot next year.'))}
-   ${li('👆', L('톡 눌러 보세요', 'Give it a tap'), L('방 안의 가구와 캐릭터를 누르면 말풍선으로 반응해요.', 'Tap furniture or your character in a room and they will react.'))}
+  const li = (ic, t, d) => `<li style="display:flex;gap:10px;align-items:flex-start;line-height:1.45"><span aria-hidden="true">${ic}</span><span><b>${t}</b> <span class="hint" style="word-break:keep-all">${d}</span></span></li>`;
+  openSheet(L('새 소식 · 방이 꾸며져요', "What's new · Decorate your room"), `<ul style="list-style:none;padding:0;margin:4px 0 14px;display:grid;gap:10px;font-size:13px">
+   ${li('🛋️', L('방 꾸미기', 'Decorate'), L('가구를 끌어서 원하는 곳에 놓아요', 'Drag furniture anywhere in your room'))}
+   ${li('🎁', L('이웃 선물', 'Neighbor gifts'), L('다른 입주자 방에 선물을 놓고 와요', "Leave a gift in a neighbor's room"))}
+   ${li('📄', L('입주 전단지', 'Flyers'), L('창문에 붙은 전단지를 눌러 떼어요', 'Peel the flyers off your window'))}
   </ul><button class="btn wide" id="newsOk">${L('확인했어요', 'Got it')}</button>`);
   $('#newsOk').onclick = closeSheet;
 }
