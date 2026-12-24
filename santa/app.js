@@ -306,7 +306,7 @@ function renderHost() {
   let bar = $("#roomTools");
   if (room.boxes.length) {
     if (!bar) { bar = document.createElement("div"); bar.id = "roomTools"; bar.className = "room-tools"; $("#room").after(bar); }
-    bar.innerHTML = `<button class="room-card-btn" id="listBtn" aria-label="${L("받은 선물 목록", "Gift list")}">${L("☰ 선물 목록", "☰ Gift list")}</button>`
+    bar.innerHTML = `<button class="room-card-btn" id="listBtn" aria-label="${isOpen() ? L("2026 크리스마스 선물 앨범", "2026 Christmas gift album") : L("받은 선물 목록", "Gift list")}">${isOpen() ? L("📔 선물 앨범", "📔 Gift album") : L("☰ 선물 목록", "☰ Gift list")}</button>`
       + (visible.length ? `<button class="room-card-btn" id="roomCardBtn">${isOpen() ? L("📸 결과 카드", "📸 Result card") : L("📸 이미지 저장", "📸 Save image")}</button>` : "");
     $("#listBtn").onclick = openList;
     if ($("#roomCardBtn")) $("#roomCardBtn").onclick = openCard;
@@ -335,7 +335,7 @@ async function openList() {
       <span class="gl-text"><span class="gl-head"><b>${L("선물", "Gift")} ${i + 1}</b>${tag}</span>${body}</span>${action}</button></li>`;
   }).join("");
   const opened = list.filter(g => g.opened).length;
-  sheet(`<div><h2>${L(`받은 선물 ${list.length}개`, `${list.length} gift${list.length === 1 ? "" : "s"}`)}</h2><p class="sub">${open ? L(`${opened}개를 열어 봤어요. 선물을 누르면 단서를 보고 보낸 사람을 맞힐 수 있어요.`, `You've opened ${opened}. Tap a gift to read the clues and guess the sender.`) : L("메시지는 12월 25일에 선물을 열면 여기서 한 번에 볼 수 있어요.", "Once you open them on Dec 25, all the messages show up here.")}</p></div>
+  sheet(`<div><h2>${open ? L(`📔 2026 크리스마스 선물 앨범 · ${list.length}개`, `📔 2026 Christmas gift album · ${list.length}`) : L(`받은 선물 ${list.length}개`, `${list.length} gift${list.length === 1 ? "" : "s"}`)}</h2><p class="sub">${open ? L(`${opened}개를 열어 봤어요. 선물은 크리스마스가 지나도 이 앨범에 그대로 남아요. 선물을 누르면 단서를 보고 보낸 사람을 맞힐 수 있어요.`, `You've opened ${opened}. Your gifts stay in this album after Christmas. Tap a gift to read the clues and guess the sender.`) : L("메시지는 12월 25일에 선물을 열면 여기서 한 번에 볼 수 있어요.", "Once you open them on Dec 25, all the messages show up here.")}</p></div>
     <ul class="gift-list">${rows}</ul>`);
   document.querySelectorAll(".gl-row:not(:disabled)").forEach(b => b.onclick = () => {
     const box = room.boxes.find(x => x.id === b.dataset.id); if (box) openModal(box);
