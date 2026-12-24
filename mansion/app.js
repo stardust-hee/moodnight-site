@@ -729,33 +729,56 @@ async function loadGuest() {
 /* ── 공통 ── */
 let lastFocus = null;
 /* ── 추억함: 시즌이 끝날 때 서버가 남겨 둔 내 방 모습 ── */
-let MEM = null;
+let MEM = null, MEMO = [];
 async function loadMemories() {
   try { const { data } = await sb.rpc('get_my_memories', { p_device: DEVICE }); MEM = Array.isArray(data) ? data : []; } catch (e) { MEM = []; }
+  try { if (session) { const { data } = await sb.rpc('get_owner_memories'); MEMO = Array.isArray(data) ? data : []; } } catch (e) { MEMO = []; }
   syncMemBtn();
 }
-function syncMemBtn() { const b = $('#memBtn'); if (!b) return; const n = (MEM || []).length; b.hidden = !(S.slug && (n || mineUnit())); b.textContent = n ? L(`📔 추억함 (${n})`, `📔 Memory box (${n})`) : L('📔 추억함', '📔 Memory box'); }
-function memState(m) { const s = m.snap || {}; return { ...s, who: m.nick, lightColor: lc(s.light || 'amber') }; }
+function syncMemBtn() { const b = $('#memBtn'); if (!b) return; const n = (MEM || []).length + (MEMO || []).length; b.hidden = !(S.slug && (n || mineUnit() || S.owner)); b.textContent = n ? L(`📔 추억함 (${n})`, `📔 Memory box (${n})`) : L('📔 추억함', '📔 Memory box'); }
+function memStateOf(s, nick) { s = s || {}; return { ...s, who: nick, lightColor: lc(s.light || 'amber') }; }
+function memState(m) { return memStateOf(m.snap, m.nick); }
 function memDate(m) { const d = new Date(m.taken_at); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; }
 function openMemories() {
-  const list = MEM || [];
-  const body = list.length
-    ? `<div class="mem-grid">${list.map((m, i) => `<button class="mem-card" data-i="${i}"><canvas width="200" height="125"></canvas><b>${esc(m.label)}</b><span>${esc(m.mansion || '')} ${esc(m.unit)}${L('호', '')} · ${esc(m.nick)}</span></button>`).join('')}</div><p class="hint">${L('시즌이 끝날 때 내 방 모습을 한 장씩 남겨 둬요. 방을 새로 꾸며도 그때 모습은 그대로예요.', 'When a season ends, your home is saved as it was. Redecorate all you like; this keeps the old look.')}</p>`
-    : `<p class="hint">${L('아직 남은 추억이 없어요. 크리스마스 시즌이 끝나면(12월 26일) 입주한 집의 크리스마스 모습이 여기에 남아요.', 'Nothing here yet. When the Christmas season ends (Dec 26), your home as it was at Christmas will be saved here.')}</p>`;
+  const list = MEM || [], mlist = MEMO || [];
+  let body = '';
+  if (mlist.length) body += `<h3 class="mem-h">${L('우리 맨션', 'My mansion')}</h3><div class="mem-grid">${mlist.map((m, i) => `<button class="mem-card" data-m="${i}"><div class="mem-thumbs">${(m.snap.residents || []).slice(0, 4).map(() => '<canvas width="200" height="125"></canvas>').join('') || '<i class="mem-empty">' + L('빈 맨션', 'Empty') + '</i>'}</div><b>${esc(m.label)}</b><span>${esc(m.display_name || '')} · ${L(`${(m.snap.residents || []).length}집 입주`, `${(m.snap.residents || []).length} homes`)}</span></button>`).join('')}</div>`;
+  if (list.length) body += (mlist.length ? `<h3 class="mem-h">${L('내 방', 'My room')}</h3>` : '') + `<div class="mem-grid">${list.map((m, i) => `<button class="mem-card" data-i="${i}"><canvas width="200" height="125"></canvas><b>${esc(m.label)}</b><span>${esc(m.mansion || '')} ${esc(m.unit)}${L('호', '')} · ${esc(m.nick)}</span></button>`).join('')}</div>`;
+  body += list.length || mlist.length
+    ? `<p class="hint">${L('시즌이 끝날 때 서버가 그때 모습을 남겨 둬요. 새로 꾸며도 추억은 그대로예요.', 'When a season ends, the server keeps it as it was. Redecorate all you like; the memory stays.')}</p>`
+    : `<p class="hint">${L('아직 남은 추억이 없어요. 크리스마스 시즌이 끝나면(12월 26일) 크리스마스 모습이 여기에 남아요.', 'Nothing here yet. When the Christmas season ends (Dec 26), the Christmas look will be saved here.')}</p>`;
   openSheet(L('📔 추억함', '📔 Memory box'), body);
-  $$('.mem-card').forEach(b => {
+  $$('.mem-card[data-i]').forEach(b => {
     const m = list[+b.dataset.i], cv = b.querySelector('canvas');
     if (window.MNRoom) MNRoom.draw(cv, memState(m), 0, { off: false, key: 'mem' + m.id });
     b.onclick = () => openMemory(m);
   });
+  $$('.mem-card[data-m]').forEach(b => {
+    const m = mlist[+b.dataset.m], rs = m.snap.residents || [];
+    b.querySelectorAll('canvas').forEach((cv, k) => { if (window.MNRoom) MNRoom.draw(cv, memStateOf(rs[k], rs[k].nick), 0, { off: false, key: 'mm' + m.id + k }); });
+    b.onclick = () => openMansionMemory(m);
+  });
+}
+function memRoomView(title, who, sub, st, key, backLabel, back, msg) {
+  openSheet(title, `<div class="who"><b>${who}</b><span>${sub}</span></div><div class="room"><canvas class="mem-big" id="memCv" width="200" height="125"></canvas></div>${msg ? `<p class="mem-msg">“${esc(msg)}”</p>` : ''}<p class="hint">${L('그날의 모습이에요. 가구를 눌러도 반응해요.', 'This is how it looked that day. Tap furniture to see it react.')}</p><div class="row"><button class="btn ghost sm" id="memBack">${backLabel}</button></div>`);
+  const cv = $('#memCv'); let tt = 0;
+  const loop = () => { if ($('#overlay').hidden || !document.body.contains(cv)) return; if (window.MNRoom) MNRoom.draw(cv, st, tt, { off: false, key }); tt += 16; roomTimer = reduce ? null : setTimeout(loop, 60); };
+  loop();
+  if (window.MNRoom && MNRoom.bindReact) MNRoom.bindReact(cv, $('.room'), () => ({ st, off: false, mine: false }), key, () => { if (reduce) MNRoom.draw(cv, st, 0, { off: false, key }); }, () => {});
+  $('#memBack').onclick = back;
 }
 function openMemory(m) {
-  openSheet(m.label, `<div class="who"><b>${esc(m.mansion || '')} ${esc(m.unit)}${L('호', '')}</b><span>${esc(m.nick)} · ${memDate(m)}</span></div><div class="room"><canvas class="mem-big" id="memCv" width="200" height="125"></canvas></div><p class="hint">${L('그날의 우리 집이에요. 가구를 눌러도 반응해요.', 'Your home, as it was that day. Tap furniture to see it react.')}</p><div class="row"><button class="btn ghost sm" id="memBack">${L('← 추억함', '← Memory box')}</button></div>`);
-  const cv = $('#memCv'); let tt = 0; const st = memState(m);
-  const loop = () => { if ($('#overlay').hidden || !document.body.contains(cv)) return; if (window.MNRoom) MNRoom.draw(cv, st, tt, { off: false, key: 'mem' + m.id }); tt += 16; roomTimer = reduce ? null : setTimeout(loop, 60); };
-  loop();
-  if (window.MNRoom && MNRoom.bindReact) MNRoom.bindReact(cv, $('.room'), () => ({ st, off: false, mine: false }), 'mem' + m.id, () => { if (reduce) MNRoom.draw(cv, st, 0, { off: false, key: 'mem' + m.id }); }, () => {});
-  $('#memBack').onclick = () => openMemories();
+  memRoomView(m.label, `${esc(m.mansion || '')} ${esc(m.unit)}${L('호', '')}`, `${esc(m.nick)} · ${memDate(m)}`, memState(m), 'mem' + m.id, L('← 추억함', '← Memory box'), openMemories, '');
+}
+function openMansionMemory(m) {
+  const rs = (m.snap.residents || []).slice().sort((a, b) => String(a.unit).localeCompare(String(b.unit), undefined, { numeric: true }));
+  openSheet(`${m.label} · ${m.display_name || ''}`, `<p class="hint">${L('집을 누르면 누가 입주했는지, 편지와 방 안 모습을 볼 수 있어요.', 'Tap a home to see who lived there, their note and the room.')}</p><div class="mem-grid mem-units">${rs.map((r, i) => `<button class="mem-card" data-u="${i}"><canvas width="200" height="125"></canvas><b>${esc(r.unit)}${L('호', '')}</b><span>${esc(r.nick || L('이름 없음', 'No name'))}</span></button>`).join('') || `<p class="hint">${L('입주한 사람이 없었어요.', 'Nobody had moved in.')}</p>`}</div><div class="row"><button class="btn ghost sm" id="memBack">${L('← 추억함', '← Memory box')}</button></div>`);
+  $$('.mem-card[data-u]').forEach(b => {
+    const r = rs[+b.dataset.u];
+    if (window.MNRoom) MNRoom.draw(b.querySelector('canvas'), memStateOf(r, r.nick), 0, { off: false, key: 'mmu' + m.id + b.dataset.u });
+    b.onclick = () => memRoomView(`${m.display_name || ''} ${r.unit}${L('호', '')}`, `${esc(r.unit)}${L('호', '')} · ${esc(r.nick || '')}`, memDate(m), memStateOf(r, r.nick), 'mmv' + m.id + b.dataset.u, L('← 맨션', '← Mansion'), () => openMansionMemory(m), r.msg);
+  });
+  $('#memBack').onclick = openMemories;
 }
 function openSheet(t, h) { const ov = $('#overlay'); if (ov.hidden) lastFocus = document.activeElement; clearTimeout(roomTimer); $('#sheetTitle').textContent = t; $('#sheetBody').innerHTML = h; ov.hidden = false; $('#sheetClose').focus({ preventScroll: true }); }
 function closeSheet() { clearTimeout(roomTimer); $('#overlay').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
@@ -767,7 +790,6 @@ $('#moveBtn').onclick = () => { if (S.owner) return openBoard(); const mine = mi
 $('#saveBtn').onclick = saveImage;
 if ($('#boardBtn')) $('#boardBtn').onclick = () => openBoard();
 if ($('#memBtn')) $('#memBtn').onclick = () => openMemories();
-loadMemories();
 /* 다른 친구가 입주하면 보이게, 화면을 보고 있을 때 30초마다 새로고침 */
 setInterval(() => { if (S.slug && document.visibilityState === 'visible' && $('#overlay').hidden) reload(); }, 30000);
 
@@ -788,6 +810,7 @@ setInterval(() => { if (S.slug && document.visibilityState === 'visible' && $('#
 render(); requestAnimationFrame(frame);
 (async function init() {
   const { data } = await sb.auth.getSession(); session = data.session;
+  loadMemories();
   if (MODE === 'guest') return loadGuest();
   if (!session) { renderLogin(); return; }
   if (location.hash.includes('access_token')) history.replaceState(null, '', '/mansion/');
@@ -808,5 +831,5 @@ function newsOnce() {
   $('#newsOk').onclick = closeSheet;
 }
 setTimeout(newsOnce, 1800);
-sb.auth.onAuthStateChange((evt, s) => { if (MODE === 'host' && evt === 'SIGNED_IN' && !session) { session = s; loadHost(); } });
+sb.auth.onAuthStateChange((evt, s) => { if (MODE === 'host' && evt === 'SIGNED_IN' && !session) { session = s; loadHost(); loadMemories(); } });
 })();
