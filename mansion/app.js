@@ -11,6 +11,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 try { if (window.Kakao && !Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); } catch (e) {}
 
 const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, REDUCE = reduce;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const EN = window.LANG === 'en', L = window.L || ((k) => k);
@@ -324,6 +325,7 @@ function render() {
   if (live) {
     const mine = mineUnit(), full = n >= 12;
     $('#moveBtn').textContent = S.owner ? L('벽보 보기', 'Notice board') : mine ? L(`내 집 ${mine}호 보기`, `My home #${mine}`) : full ? L('벽보 붙이기', 'Post a note') : L('빈 집에 입주하기', 'Move into an empty unit');
+    syncMemBtn();
     const bb = $('#boardBtn'); if (bb) { bb.hidden = S.owner || (!mine && full); bb.textContent = S.notes.length ? L(`📌 벽보 보기·붙이기 (${S.notes.length})`, `📌 Notice board (${S.notes.length})`) : L('📌 벽보 붙이기', '📌 Post a note'); }
   }
   if (!live) return;
@@ -726,6 +728,35 @@ async function loadGuest() {
 
 /* ── 공통 ── */
 let lastFocus = null;
+/* ── 추억함: 시즌이 끝날 때 서버가 남겨 둔 내 방 모습 ── */
+let MEM = null;
+async function loadMemories() {
+  try { const { data } = await sb.rpc('get_my_memories', { p_device: DEVICE }); MEM = Array.isArray(data) ? data : []; } catch (e) { MEM = []; }
+  syncMemBtn();
+}
+function syncMemBtn() { const b = $('#memBtn'); if (!b) return; const n = (MEM || []).length; b.hidden = !(S.slug && (n || mineUnit())); b.textContent = n ? L(`📔 추억함 (${n})`, `📔 Memory box (${n})`) : L('📔 추억함', '📔 Memory box'); }
+function memState(m) { const s = m.snap || {}; return { ...s, who: m.nick, lightColor: lc(s.light || 'amber') }; }
+function memDate(m) { const d = new Date(m.taken_at); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; }
+function openMemories() {
+  const list = MEM || [];
+  const body = list.length
+    ? `<div class="mem-grid">${list.map((m, i) => `<button class="mem-card" data-i="${i}"><canvas width="200" height="125"></canvas><b>${esc(m.label)}</b><span>${esc(m.mansion || '')} ${esc(m.unit)}${L('호', '')} · ${esc(m.nick)}</span></button>`).join('')}</div><p class="hint">${L('시즌이 끝날 때 내 방 모습을 한 장씩 남겨 둬요. 방을 새로 꾸며도 그때 모습은 그대로예요.', 'When a season ends, your home is saved as it was. Redecorate all you like; this keeps the old look.')}</p>`
+    : `<p class="hint">${L('아직 남은 추억이 없어요. 크리스마스 시즌이 끝나면(12월 26일) 입주한 집의 크리스마스 모습이 여기에 남아요.', 'Nothing here yet. When the Christmas season ends (Dec 26), your home as it was at Christmas will be saved here.')}</p>`;
+  openSheet(L('📔 추억함', '📔 Memory box'), body);
+  $$('.mem-card').forEach(b => {
+    const m = list[+b.dataset.i], cv = b.querySelector('canvas');
+    if (window.MNRoom) MNRoom.draw(cv, memState(m), 0, { off: false, key: 'mem' + m.id });
+    b.onclick = () => openMemory(m);
+  });
+}
+function openMemory(m) {
+  openSheet(m.label, `<div class="who"><b>${esc(m.mansion || '')} ${esc(m.unit)}${L('호', '')}</b><span>${esc(m.nick)} · ${memDate(m)}</span></div><div class="room"><canvas class="mem-big" id="memCv" width="200" height="125"></canvas></div><p class="hint">${L('그날의 우리 집이에요. 가구를 눌러도 반응해요.', 'Your home, as it was that day. Tap furniture to see it react.')}</p><div class="row"><button class="btn ghost sm" id="memBack">${L('← 추억함', '← Memory box')}</button></div>`);
+  const cv = $('#memCv'); let tt = 0; const st = memState(m);
+  const loop = () => { if ($('#overlay').hidden || !document.body.contains(cv)) return; if (window.MNRoom) MNRoom.draw(cv, st, tt, { off: false, key: 'mem' + m.id }); tt += 16; roomTimer = reduce ? null : setTimeout(loop, 60); };
+  loop();
+  if (window.MNRoom && MNRoom.bindReact) MNRoom.bindReact(cv, $('.room'), () => ({ st, off: false, mine: false }), 'mem' + m.id, () => { if (reduce) MNRoom.draw(cv, st, 0, { off: false, key: 'mem' + m.id }); }, () => {});
+  $('#memBack').onclick = () => openMemories();
+}
 function openSheet(t, h) { const ov = $('#overlay'); if (ov.hidden) lastFocus = document.activeElement; clearTimeout(roomTimer); $('#sheetTitle').textContent = t; $('#sheetBody').innerHTML = h; ov.hidden = false; $('#sheetClose').focus({ preventScroll: true }); }
 function closeSheet() { clearTimeout(roomTimer); $('#overlay').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
 $('#sheetClose').onclick = closeSheet;
@@ -735,6 +766,8 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden =
 $('#moveBtn').onclick = () => { if (S.owner) return openBoard(); const mine = mineUnit(); if (mine) return openUnit(mine); F.unit = null; openMove(); };
 $('#saveBtn').onclick = saveImage;
 if ($('#boardBtn')) $('#boardBtn').onclick = () => openBoard();
+if ($('#memBtn')) $('#memBtn').onclick = () => openMemories();
+loadMemories();
 /* 다른 친구가 입주하면 보이게, 화면을 보고 있을 때 30초마다 새로고침 */
 setInterval(() => { if (S.slug && document.visibilityState === 'visible' && $('#overlay').hidden) reload(); }, 30000);
 

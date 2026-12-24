@@ -109,6 +109,12 @@ button{cursor:pointer}
 .btn:disabled{opacity:.45;cursor:default}
 .ctas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ctas .board-btn{grid-column:1/-1}
+.mem-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.mem-card{background:var(--night);border:0;color:var(--snow);text-align:left;padding:6px;cursor:pointer;display:grid;gap:4px;box-shadow:0 -2px var(--night3),0 2px var(--night3),-2px 0 var(--night3),2px 0 var(--night3)}
+.mem-card canvas{width:100%;height:auto;aspect-ratio:200/125;image-rendering:pixelated;background:#1a1220}
+.mem-card b{color:var(--candle);font-family:var(--px14);font-weight:400;font-size:13px}
+.mem-card span{color:var(--snow-soft);font-size:11px}
+.mem-big{width:100%;height:auto;aspect-ratio:200/125;image-rendering:pixelated;display:block}
 .how{list-style:none;margin:4px 0;padding:0;display:grid;gap:8px}
 .how li{position:relative;padding:8px 10px 8px 42px;background:var(--night);color:var(--snow-soft);font-size:12px;line-height:1.6;box-shadow:0 -2px var(--night3),0 2px var(--night3),-2px 0 var(--night3),2px 0 var(--night3);margin:2px}
 .how li::before{content:attr(data-i);position:absolute;left:11px;top:8px;font-size:17px;line-height:1.3}
@@ -239,6 +245,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
       <div class="ctas" id="ctas" hidden>
         <button class="btn" id="moveBtn">빈 집에 입주하기</button>
         <button class="btn ghost" id="saveBtn" data-en="Image for Instagram">인스타 공유 이미지</button>
+        <button class="btn ghost board-btn" id="memBtn" hidden>📔 추억함</button>
         <button class="btn ghost board-btn" id="boardBtn" hidden>📌 벽보 붙이기</button>
       </div>
     </section>
