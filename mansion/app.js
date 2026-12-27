@@ -776,7 +776,9 @@ function openMemory(m) {
 }
 function openMansionMemory(m) {
   const rs = (m.snap.residents || []).slice().sort((a, b) => String(a.unit).localeCompare(String(b.unit), undefined, { numeric: true }));
-  openSheet(`${m.label} · ${m.display_name || ''}`, `<p class="hint">${L('집을 누르면 누가 입주했는지, 편지와 방 안 모습을 볼 수 있어요.', 'Tap a home to see who lived there, their note and the room.')}</p><div class="mem-grid mem-units">${rs.map((r, i) => `<button class="mem-card" data-u="${i}"><canvas width="200" height="125"></canvas><b>${esc(r.unit)}${L('호', '')}</b><span>${esc(r.nick || L('이름 없음', 'No name'))}</span></button>`).join('') || `<p class="hint">${L('입주한 사람이 없었어요.', 'Nobody had moved in.')}</p>`}</div><div class="row"><button class="btn ghost sm" id="memBack">${L('← 추억함', '← Memory box')}</button></div>`);
+  const notes = m.snap.notes || [];
+  const noteHtml = notes.length ? `<h3 class="mem-h">${L(`벽보 ${notes.length}장`, `Notice board · ${notes.length}`)}</h3><ul class="mem-notes">${notes.slice().reverse().map(n => `<li><b>${esc(n.who || '')}</b> ${esc(n.text || '')}</li>`).join('')}</ul>` : '';
+  openSheet(`${m.label} · ${m.display_name || ''}`, `<p class="hint">${L('집을 누르면 누가 입주했는지, 편지와 방 안 모습을 볼 수 있어요.', 'Tap a home to see who lived there, their note and the room.')}</p><div class="mem-grid mem-units">${rs.map((r, i) => `<button class="mem-card" data-u="${i}"><canvas width="200" height="125"></canvas><b>${esc(r.unit)}${L('호', '')}</b><span>${esc(r.nick || L('이름 없음', 'No name'))}</span></button>`).join('') || `<p class="hint">${L('입주한 사람이 없었어요.', 'Nobody had moved in.')}</p>`}</div>${noteHtml}<div class="row"><button class="btn ghost sm" id="memBack">${L('← 추억함', '← Memory box')}</button></div>`);
   $$('.mem-card[data-u]').forEach(b => {
     const r = rs[+b.dataset.u];
     if (window.MNRoom) MNRoom.draw(b.querySelector('canvas'), memStateOf(r, r.nick), 0, { off: false, key: 'mmu' + m.id + b.dataset.u });
