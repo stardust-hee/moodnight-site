@@ -27,6 +27,7 @@ const errMsg = e => { const m = (e && e.message) || L('잠시 후 다시 시도�
   if (code === 'dup') return '이미 이 맨션에 입주했어요. 한 기기당 한 집이에요 (기기나 브라우저가 바뀌면 다시 입주할 수 있어요)';
   return m.includes(': ') ? m.split(': ').slice(1).join(': ') : m; };
 
+const MEMQ = new URLSearchParams(location.search).get('memory'); let MEMVIEW = null;   // 추억함에서 연 '그날의 맨션'(읽기 전용)
 const pathSlug = (location.pathname.match(/\/mansion\/r\/([a-z0-9]+)/i) || [])[1] || null;
 const MODE = pathSlug ? 'guest' : 'host';
 let session = null, S = { name: '', slug: null, res: {}, notes: [], owner: false }, view = 'visit', lastNew = null;
@@ -295,6 +296,7 @@ function apply(d) {
   view = S.owner ? 'owner' : 'visit';
 }
 async function reload() {
+  if (MEMVIEW) { render(); return; }
   const { data, error } = await sb.rpc('get_mansion', { p_slug: S.slug, p_device: DEVICE });
   if (!error && data) apply(data);
   render();
@@ -325,6 +327,14 @@ function render() {
   document.title = live ? `${MN(S.name)} | ${L('무드나잇', 'Moodnight')}` : L('한밤맨션 | 무드나잇', 'Midnight Mansion | Moodnight');
   const n = order().length;
   $('#hintChip').textContent = !live ? L('내 맨션을 만들면 친구들이 빈 집에 입주해요', 'Build your mansion and friends move in') : n ? L('불 켜진 창문을 누르면 그 집에 들어가 볼 수 있어요', 'Tap a lit window to peek inside') : (S.owner ? L('아직 빈 맨션이에요. 친구들에게 링크를 보내 보세요', 'Still empty. Send your link to friends!') : L('첫 번째 입주자가 되어 주세요', 'Be the first to move in'));
+  if (MEMVIEW) {
+    const m = MEMVIEW;
+    $('#hintChip').textContent = L('불 켜진 창문을 누르면 그날 그 집을 볼 수 있어요', 'Tap a lit window to see that home as it was');
+    $('#ctas').hidden = true; $('#viewPill').textContent = L('추억', 'Memory');
+    if ($('#seasonSign')) $('#seasonSign').textContent = String(m.label || '').replace(/^\d{4}\s*/, '') || L('추억', 'Memory');
+    const mn = $('#moveNotice'); if (mn) { mn.hidden = false; mn.innerHTML = L(`📔 <b>${esc(m.label)}</b>의 한밤맨션이에요. ${memDate(m)} 모습 그대로 남아 있어요. <a href="/mansion/">지금 맨션으로 →</a>`, `📔 This is the Midnight Mansion of <b>${esc(m.label)}</b>, kept as it was on ${memDate(m)}. <a href="/mansion/en">Back to the current mansion →</a>`); }
+    renderMemPanel(); return;
+  }
   $('#ctas').hidden = !live;
   if (live) {
     const mine = mineUnit(), full = n >= 12;
@@ -436,7 +446,7 @@ function openUnit(no) {
   openSheet(HO(no), `<div class="who"><b>${L(`${who}네 집`, `${who}'s home`)}${r.mine ? L(' (내 집)', ' (mine)') : ''}</b><span>${nm(LIGHTS, r.light)} · ${nm(SILS, r.sil)} · ${nm(POSES, r.pose)}</span></div>
    <div class="room"><canvas id="roomCv" width="200" height="125"></canvas><div class="bubble${ok ? '' : ' locked'}">${ok ? (r.msg ? esc(r.msg) : '…') : L(`이 집 편지는 ${esc(OWNER_NAME())}님만 볼 수 있어요`, `Only ${esc(OWNER_NAME())} can read this letter`)}</div></div>
    <p class="hint">${r.vis === 'owner' ? (view === 'owner' || r.mine ? L(`'주인만 보기'로 남긴 편지예요. 다른 친구에게는 잠겨 보여요.`, "This letter is 'owner only'. Other friends see it locked.") : L('입주한 친구가 맨션 주인만 읽게 해 뒀어요.', 'This resident made their letter owner-only.')) : L('이 집 편지는 놀러 온 친구 누구나 읽을 수 있어요.', 'Any visitor can read this letter.')}</p>
-   ${view === 'owner' && r.id ? `<div class="evict" id="evictBox"><p>${L('집주인 관리 · 이상한 말을 남긴 입주자는 내보낼 수 있어요.', 'Owner tools · You can evict residents who leave hurtful words.')}</p><div class="row"><button class="btn danger sm" id="evictBtn">${L(`${no}호 퇴거시키기`, `Evict #${no}`)}</button></div></div>` : ''}`);
+   ${view === 'owner' && r.id && !MEMVIEW ? `<div class="evict" id="evictBox"><p>${L('집주인 관리 · 이상한 말을 남긴 입주자는 내보낼 수 있어요.', 'Owner tools · You can evict residents who leave hurtful words.')}</p><div class="row"><button class="btn danger sm" id="evictBtn">${L(`${no}호 퇴거시키기`, `Evict #${no}`)}</button></div></div>` : ''}`);
   const eb = $('#evictBtn'); if (eb) eb.onclick = () => {
     $('#evictBox').innerHTML = `<p>${L(`${esc(whoOf(r))}님을 내보낼까요? 집과 편지가 모두 사라지고, 같은 닉네임이나 같은 기기로는 다시 입주할 수 없어요.`, `Evict ${esc(whoOf(r))}? Their home and letter will be removed, and they can't move back in with the same nickname or device.`)}</p>
       <label class="check"><input type="checkbox" id="evictReport"> ${L('욕설이나 괴롭힘이라 신고도 함께 할게요', "Also report it as abuse or harassment")}</label>
@@ -449,7 +459,7 @@ function openUnit(no) {
       lastNew = null; closeSheet(); await reload(); stamp(L(`${no}호 방 빼!`, `#${no}, out!`)); toast(L(`${whoOf(r)}님을 퇴거시켰어요. ${no}호가 빈 집이 됐어요`, `${whoOf(r)} was evicted. #${no} is empty now`));
     };
   };
-  roomExtras(no, r);
+  if (!MEMVIEW) roomExtras(no, r); else { const rm = $('.room'); if (rm) rm.insertAdjacentHTML('afterend', `<p class="hint">${L('그날의 모습이에요. 가구를 눌러도 반응해요.', 'This is how it looked that day. Tap furniture to see it react.')}</p>`); if (window.MNRoom) { MNRoom.injectCss(); MNRoom.bindReact($('#roomCv'), rm, () => (r.layout && r.layout.length ? { st: { ...r, lightColor: lc(r.light) }, off: false, mine: false } : null), 'v' + no, () => { if (reduce) drawRoom($('#roomCv'), r, no, 0); }, () => {}); } }
   const rc = $('#roomCv'); let tt = 0; const loop = () => { if ($('#overlay').hidden || !document.body.contains(rc)) return; drawRoom(rc, r, no, tt); tt += 16; roomTimer = reduce ? null : setTimeout(loop, 60); }; loop();
 }
 /* ── 방 꾸미기 · 선물 · 전단지 ── */
@@ -553,6 +563,7 @@ function openMove() {
 /* ── 벽보 ── */
 const B = { who: '', text: '' }; let newNote = -1;
 function openBoard(lead) {
+  if (MEMVIEW) return openMemBoard();
   const full = order().length >= 12;
   const h = `${lead || full ? `<p class="hint">${esc(lead || L('맨션이 꽉 찼어요. 들어오지 못한 친구는 벽보에 한마디 남겨요.', "The mansion is full. Friends who couldn't move in leave a note here."))}</p>` : `<p class="hint">${L('입주하지 않아도 누구나 벽보에 한마디 붙일 수 있어요. 벽보는 모두에게 보여요.', "Anyone can post a note, even without moving in. Notes are public.")}</p>`}
    <div class="notes">${S.notes.length ? S.notes.map((n, i) => `<div class="note${i === newNote ? ' new' : ''}" style="background:${NOTE_COLORS[i % 5]};transform:rotate(${(i % 3 - 1) * 2.5}deg)">${esc(n.text)}<b>— ${esc(n.who)}</b>${view === 'owner' && n.id ? `<button class="rm" data-rm="${n.id}" aria-label="${esc(L(`${n.who}님 벽보 떼기`, `Remove ${n.who}'s note`))}">${L('떼기', 'Remove')}</button>` : ''}</div>`).join('') : `<p class="hint" style="color:#F3E3D0">${L('아직 붙은 벽보가 없어요.', 'No notes yet.')}</p>`}</div>
@@ -786,6 +797,20 @@ function openMansionMemory(m) {
   });
   $('#memBack').onclick = openMemories;
 }
+function enterMemory(m) {
+  MEMVIEW = m; view = 'owner';
+  S = { name: m.display_name, slug: 'memory', owner: true, seasonOpen: true, res: {}, notes: ((m.snap && m.snap.notes) || []).map(n => ({ who: n.who, text: n.text })) };
+  ((m.snap && m.snap.residents) || []).forEach(r => { S.res[r.unit] = { id: null, who: r.nick, light: r.light, sil: r.sil, item: r.item, pose: r.pose, msg: r.msg, vis: r.vis || 'all', mine: false, avatar: r.avatar || 'old', sweater: r.sweater | 0, floor_kind: r.floor_kind | 0, layout: r.layout || [], gifts: r.gifts || [] }; });
+  render();
+}
+function renderMemPanel() {
+  const m = MEMVIEW;
+  panel(`<div class="who"><b>${esc(m.label)} · ${esc(MN(S.name))}</b></div><p class="sub">${L('불 켜진 창문이나 아래 명단을 누르면 그날 그 집의 방과 편지를 볼 수 있어요. 벽보는 1층 벽보판을 눌러 보세요.', 'Tap a lit window or the list below to see that home and its letter. Tap the board on the ground floor for the notes.')}</p>${statsHTML()}${listHTML()}<div class="row"><button class="btn ghost" id="memAll">${L('📔 전체 추억함', '📔 All memories')}</button><a class="btn" href="/mansion/${EN ? 'en' : ''}">${L('지금 맨션으로', 'Current mansion')}</a></div>`);
+  bindList(); $('#memAll').onclick = () => { location.href = '/mansion/memories/'; };
+}
+function openMemBoard() {
+  openSheet(L(`벽보 · ${S.notes.length}장`, `Notice board · ${S.notes.length}`), `<div class="notes">${S.notes.length ? S.notes.map((n, i) => `<div class="note" style="background:${NOTE_COLORS[i % 5]};transform:rotate(${(i % 3 - 1) * 2.5}deg)">${esc(n.text)}<b>— ${esc(n.who)}</b></div>`).join('') : `<p class="hint">${L('붙어 있던 벽보가 없어요.', 'There were no notes.')}</p>`}</div><p class="hint">${L('그날 붙어 있던 벽보예요.', 'The notes that were up that day.')}</p>`);
+}
 function openSheet(t, h) { const ov = $('#overlay'); if (ov.hidden) lastFocus = document.activeElement; clearTimeout(roomTimer); $('#sheetTitle').textContent = t; $('#sheetBody').innerHTML = h; ov.hidden = false; $('#sheetClose').focus({ preventScroll: true }); }
 function closeSheet() { clearTimeout(roomTimer); $('#overlay').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
 $('#sheetClose').onclick = closeSheet;
@@ -795,9 +820,9 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden =
 $('#moveBtn').onclick = () => { if (S.owner) return openBoard(); const mine = mineUnit(); if (mine) return openUnit(mine); F.unit = null; openMove(); };
 $('#saveBtn').onclick = saveImage;
 if ($('#boardBtn')) $('#boardBtn').onclick = () => openBoard();
-if ($('#memBtn')) $('#memBtn').onclick = () => { location.href = '/mansion/memories/'; };
+if ($('#memBtn')) $('#memBtn').onclick = () => { location.href = (MEMO && MEMO.length) ? `/mansion/${EN ? 'en' : ''}?memory=${MEMO[0].id}` : '/mansion/memories/'; };
 /* 다른 친구가 입주하면 보이게, 화면을 보고 있을 때 30초마다 새로고침 */
-setInterval(() => { if (S.slug && document.visibilityState === 'visible' && $('#overlay').hidden) reload(); }, 30000);
+setInterval(() => { if (S.slug && !MEMVIEW && document.visibilityState === 'visible' && $('#overlay').hidden) reload(); }, 30000);
 
 
 /* 맨션 옆으로 밀기: 왼쪽으로 밀면 옆 동네가 보여요 */
@@ -816,6 +841,11 @@ setInterval(() => { if (S.slug && document.visibilityState === 'visible' && $('#
 render(); requestAnimationFrame(frame);
 (async function init() {
   const { data } = await sb.auth.getSession(); session = data.session;
+  if (MEMQ) {
+    await loadMemories(); const m = (MEMO || []).find(x => String(x.id) === MEMQ);
+    if (!m) { location.replace('/mansion/memories/'); return; }
+    return enterMemory(m);
+  }
   loadMemories();
   if (MODE === 'guest') return loadGuest();
   if (!session) { renderLogin(); return; }

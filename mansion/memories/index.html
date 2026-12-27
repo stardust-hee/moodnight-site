@@ -124,7 +124,7 @@ function viewList() {
   app.querySelectorAll('.card[data-m]').forEach(b => {
     const m = MEMO[+b.dataset.m], rs = m.snap.residents || [];
     b.querySelectorAll('canvas').forEach((cv, k) => draw(cv, stOf(rs[k], rs[k].nick), 'mm' + m.id + k));
-    b.onclick = () => { location.hash = 'mansion:' + m.id; };
+    b.onclick = () => { location.href = '/mansion/' + (EN ? 'en' : '') + '?memory=' + m.id; };
   });
 }
 function viewRoom(m) {
