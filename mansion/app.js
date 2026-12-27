@@ -795,7 +795,7 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden =
 $('#moveBtn').onclick = () => { if (S.owner) return openBoard(); const mine = mineUnit(); if (mine) return openUnit(mine); F.unit = null; openMove(); };
 $('#saveBtn').onclick = saveImage;
 if ($('#boardBtn')) $('#boardBtn').onclick = () => openBoard();
-if ($('#memBtn')) $('#memBtn').onclick = () => openMemories();
+if ($('#memBtn')) $('#memBtn').onclick = () => { location.href = '/mansion/memories/'; };
 /* 다른 친구가 입주하면 보이게, 화면을 보고 있을 때 30초마다 새로고침 */
 setInterval(() => { if (S.slug && document.visibilityState === 'visible' && $('#overlay').hidden) reload(); }, 30000);
 

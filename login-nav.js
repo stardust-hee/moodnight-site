@@ -54,15 +54,16 @@
           return;
         }
         pop.innerHTML = `<p>${T("로그인하면 내 선물가게와 내 맨션을 볼 수 있어요.", "Log in to see your gift shop and your mansion.")}</p>
-          <button type="button" class="k" id="mnK">${T("카카오로 로그인", "Continue with Kakao")}</button><button type="button" class="g" id="mnG">${T("구글로 로그인", "Continue with Google")}</button>`;
+          <button type="button" class="k" id="mnK">${T("카카오로 로그인", "Continue with Kakao")}</button><button type="button" class="g" id="mnG">${T("구글로 로그인", "Continue with Google")}</button><a class="o" href="/mansion/memories/">${T("📔 추억함 (로그인 없이 내 방)", "📔 Memory box (my room, no login)")}</a>`;
         pop.querySelector("#mnK").onclick = () => sb.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: back, scopes: "profile_nickname profile_image" } });
         pop.querySelector("#mnG").onclick = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } });
       } else {
         const m = session.user.user_metadata || {}, nm = (m.name || m.full_name || m.nickname || "").trim().split(/\s+/)[0] || T("내 계정", "Account");
         btn.textContent = nm.slice(0, 8) + " ▾";
-        pop.innerHTML = `<button type="button" id="mnS">${T("내 선물가게", "My gift shop")}</button><button type="button" id="mnM">${T("내 맨션", "My mansion")}</button><button type="button" class="o" id="mnOut">${T("로그아웃", "Log out")}</button>`;
+        pop.innerHTML = `<button type="button" id="mnS">${T("내 선물가게", "My gift shop")}</button><button type="button" id="mnM">${T("내 맨션", "My mansion")}</button><button type="button" id="mnB">${T("📔 추억함", "📔 Memory box")}</button><button type="button" class="o" id="mnOut">${T("로그아웃", "Log out")}</button>`;
         pop.querySelector("#mnS").onclick = () => { location.href = "/santa/" + (EN ? "en" : ""); };
         pop.querySelector("#mnM").onclick = () => { location.href = "/mansion/" + (EN ? "en" : ""); };
+        pop.querySelector("#mnB").onclick = () => { location.href = "/mansion/memories/"; };
         pop.querySelector("#mnOut").onclick = async () => { try { if (sb) await sb.auth.signOut(); else localStorage.removeItem(KEYNAME); } catch (e) {} location.reload(); };
       }
     };

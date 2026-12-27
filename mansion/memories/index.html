@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko" data-en-title="Memory box | Midnight Mansion">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지난 한밤맨션 보관함 | 무드나잇</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/mansion/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Galmuri11";src:url(/mansion/fonts/Galmuri11.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Galmuri11";font-weight:700;src:url(/mansion/fonts/Galmuri11-Bold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Galmuri14";src:url(/mansion/fonts/Galmuri14.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--night:#0F1B28;--night2:#172738;--night3:#24384C;--edge:#060C14;--snow:#EEF3F8;--snow-soft:#9FB2C6;--amber:#FFA347;--amber-d:#C46A1E;--candle:#FFD27A;--mint:#6FE0D2;
+  --px:"Galmuri11","Apple SD Gothic Neo","Malgun Gothic",monospace;--px14:"Galmuri14","Galmuri11","Apple SD Gothic Neo",monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{background:var(--night);color:var(--snow)}
+body{margin:0;font-family:var(--px);font-size:13px;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:none;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 120px;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:6px 6px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px dashed var(--candle);outline-offset:3px}
+.site-nav{max-width:760px;margin:0 auto 18px;display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.site-nav a{color:var(--candle);text-decoration:none;font-weight:700;white-space:nowrap}
+.site-nav .lang-btn,.site-nav .mn-fb-btn,.site-nav .mn-login-btn{margin-left:0!important}
+.site-nav .mn-fb-btn{margin-left:auto!important}
+.site-nav .lang-btn,.site-nav .mn-fb-btn,.site-nav .mn-login-btn{background:var(--night2);border:0;color:var(--snow);padding:5px 9px;font-size:12px;box-shadow:0 -2px var(--edge),0 2px var(--edge),-2px 0 var(--edge),2px 0 var(--edge)}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-family:var(--px14);font-weight:400;font-size:22px;line-height:1.3;margin:6px 0 2px;word-break:keep-all}
+h1 em{font-style:normal;color:var(--mint)}
+.sub{color:var(--snow-soft);margin:0 0 18px;font-size:13px}
+.sec{font-family:var(--px14);font-weight:400;font-size:14px;color:var(--candle);margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{min-width:0;background:var(--night2);border:0;text-align:left;padding:0;display:grid;align-content:start;
+  box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge),5px 5px 0 3px rgba(0,0,0,.4)}
+.card:hover{background:#1c3045}
+.card .pic{background:#1a1220;line-height:0}
+.card canvas{width:100%;height:auto;aspect-ratio:200/125;image-rendering:pixelated;display:block}
+.card .thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--edge)}
+.card .thumbs canvas{aspect-ratio:100/62;min-width:0}
+.card .thumbs .empty{grid-column:1/-1;display:grid;place-items:center;line-height:1.4;color:var(--snow-soft);background:#1a1220}
+.card .txt{padding:12px 14px 14px;display:grid;gap:3px;background:var(--night3)}
+.card b{font-family:var(--px14);font-weight:400;font-size:15px;color:var(--snow)}
+.card span{color:var(--snow-soft);font-size:12px}
+.msg{margin:14px 0;padding:12px 14px;background:var(--night2);line-height:1.7;word-break:break-word}
+.notes{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.notes li{background:var(--night2);padding:9px 12px;line-height:1.6;word-break:break-word}
+.notes b{color:var(--candle);margin-right:5px}
+.big{margin:3px;position:relative;box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge),6px 6px 0 3px rgba(0,0,0,.45)}
+.big canvas{display:block;width:100%;height:auto;aspect-ratio:200/125;image-rendering:pixelated}
+.who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.who b{font-family:var(--px14);font-weight:400;font-size:17px;color:var(--candle)}
+.who span{color:var(--snow-soft)}
+.hint{color:var(--snow-soft);font-size:12px;margin:12px 0}
+.empty-state{text-align:center;padding:60px 10px;color:var(--snow-soft);line-height:1.9}
+.empty-state b{display:block;color:var(--snow);font-size:15px;margin-bottom:6px}
+.empty-state .btn{display:inline-block;margin-top:14px}
+.btn{border:0;padding:12px 16px 14px;font-family:var(--px);font-weight:700;font-size:14px;background:var(--amber);color:#2A1608;line-height:1.3;text-decoration:none;text-align:center;
+  box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge),inset 0 -4px 0 var(--amber-d),inset 0 3px 0 rgba(255,255,255,.35),4px 4px 0 3px rgba(0,0,0,.45)}
+.btn.ghost{background:var(--night3);color:var(--snow);box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge),inset 0 -4px 0 #172738,inset 0 3px 0 rgba(255,255,255,.08),4px 4px 0 3px rgba(0,0,0,.45)}
+.dock{position:fixed;left:0;right:0;bottom:0;display:grid;gap:10px;justify-items:center;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));background:linear-gradient(transparent,var(--night) 38%)}
+.dock .btn{width:min(560px,100%)}
+</style>
+</head>
+<body>
+<nav class="site-nav"><a href="/mansion/" data-en="← Mansion">← 한밤맨션</a></nav>
+
+<main class="wrap" id="app" aria-live="polite"><p class="sub" data-en="Loading…">불러오는 중…</p></main>
+
+<div class="dock"><button type="button" class="btn ghost" id="listBtn" hidden></button><a class="btn" id="homeBtn" href="/mansion/" data-en="Back to my mansion">내 맨션으로 돌아가기</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/lang.js?v=2"></script>
+<script src="/mansion/room.js?v=3"></script>
+<script src="/login-nav.js?v=5"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), app = $('#app');
+const EN = window.LANG === 'en', L = window.L;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sb = supabase.createClient('https://gbmlkyfguktjtroczqfw.supabase.co', 'sb_publishable_RO92ntdlSM5_Urctc5FD9w_4OHcZQzf', { auth: { autoRefreshToken: false, detectSessionInUrl: false } });
+const DEVICE = (() => { try { const d = localStorage.getItem('mn_device'); return d && /^[a-z0-9]{16,40}$/.test(d) ? d : null; } catch (e) { return null; } })();
+const LIGHT = { amber: '#FF9A3C', candle: '#FFD27A', rose: '#FF8F7A', leaf: '#D4E89A', moon: '#A9C8F0' };
+const stOf = (s, nick) => { s = s || {}; return { ...s, who: nick, lightColor: LIGHT[s.light] || LIGHT.amber }; };
+const dateOf = m => { const d = new Date(m.taken_at); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+const unitSort = (a, b) => String(a.unit).localeCompare(String(b.unit), undefined, { numeric: true });
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let MEM = [], MEMO = [], timer = 0, who = '';
+
+const draw = (cv, st, key, t = 0) => { try { if (window.MNRoom) window.MNRoom.draw(cv, st, t, { off: false, key }); } catch (e) {} };
+function bigRoom(st, key) {
+  const cv = $('#bigCv'); let tt = 0;
+  const loop = () => { if (!document.body.contains(cv)) return; draw(cv, st, key, tt); tt += 16; timer = reduce ? 0 : setTimeout(loop, 60); };
+  loop();
+  if (window.MNRoom && MNRoom.bindReact) MNRoom.bindReact(cv, $('.big'), () => ({ st, off: false, mine: false }), key, () => { if (reduce) draw(cv, st, key, 0); }, () => {});
+}
+function setDock(listLabel, listHash) {
+  const b = $('#listBtn'); b.hidden = !listLabel;
+  if (listLabel) { b.textContent = listLabel; b.onclick = () => { location.hash = listHash; }; }
+}
+function title(name, mid) { return `<h1>${name ? `<em>${esc(name)}</em>` : ''}${esc(mid)}</h1>`; }
+
+function viewList() {
+  const n = MEM.length + MEMO.length;
+  const nm = (MEMO[0] && MEMO[0].display_name) || (MEM[0] && MEM[0].nick) || '';
+  let h = title(nm, nm ? L('의 지난 한밤맨션 보관함', "'s past Midnight Mansions") : L('지난 한밤맨션 보관함', 'Past Midnight Mansions'));
+  if (!n) {
+    h += `<div class="empty-state"><b>${L('아직 쌓인 추억이 없어요', 'No memories yet')}</b>${L('시즌이 끝나면 그때의 맨션과 내 방이 여기에 남아요.<br>맨션 주인이라면 로그인하면 맨션 전체가 보여요.', 'When a season ends, the mansion and your room are kept here.<br>Mansion owners: log in to see the whole mansion.')}<br><a class="btn" href="/mansion/">${L('한밤맨션으로 가기', 'Go to the mansion')}</a></div>`;
+    app.innerHTML = h; setDock(''); return;
+  }
+  h += `<p class="sub">💌 ${L(`${n}개의 추억이 쌓여있어요`, `${n} memories saved`)}</p>`;
+  if (MEMO.length) {
+    h += `<h2 class="sec">${L('우리 맨션', 'My mansion')}</h2><div class="grid">${MEMO.map((m, i) => {
+      const rs = (m.snap.residents || []), nt = (m.snap.notes || []).length;
+      return `<button class="card" data-m="${i}"><div class="pic"><div class="thumbs">${rs.slice(0, 4).map(() => '<canvas width="200" height="125"></canvas>').join('') || `<i class="empty">${L('빈 맨션', 'Empty')}</i>`}</div></div><div class="txt"><b>${esc(m.label)}</b><span>${L(`${rs.length}집 입주`, `${rs.length} homes`)}${nt ? L(` · 벽보 ${nt}장`, ` · ${nt} notes`) : ''}</span></div></button>`;
+    }).join('')}</div>`;
+  }
+  if (MEM.length) {
+    h += `<h2 class="sec">${L('내 방', 'My room')}</h2><div class="grid">${MEM.map((m, i) => `<button class="card" data-i="${i}"><div class="pic"><canvas width="200" height="125"></canvas></div><div class="txt"><b>${esc(m.label)}</b><span>${esc(m.mansion || '')} ${esc(m.unit)}${L('호', '')} · ${esc(m.nick)}</span></div></button>`).join('')}</div>`;
+  }
+  h += `<p class="hint">${L('시즌이 끝날 때 서버가 그때 모습을 남겨 둬요. 새로 꾸며도 추억은 그대로예요.', 'When a season ends, the server keeps it as it was. Redecorate all you like; the memory stays.')}</p>`;
+  app.innerHTML = h; setDock('');
+  app.querySelectorAll('.card[data-i]').forEach(b => { const m = MEM[+b.dataset.i]; draw(b.querySelector('canvas'), stOf(m.snap, m.nick), 'mem' + m.id); b.onclick = () => { location.hash = 'room:' + m.id; }; });
+  app.querySelectorAll('.card[data-m]').forEach(b => {
+    const m = MEMO[+b.dataset.m], rs = m.snap.residents || [];
+    b.querySelectorAll('canvas').forEach((cv, k) => draw(cv, stOf(rs[k], rs[k].nick), 'mm' + m.id + k));
+    b.onclick = () => { location.hash = 'mansion:' + m.id; };
+  });
+}
+function viewRoom(m) {
+  app.innerHTML = `${title('', m.label)}<div class="who"><b>${esc(m.mansion || '')} ${esc(m.unit)}${L('호', '')}</b><span>${esc(m.nick)} · ${dateOf(m)}</span></div><div class="big"><canvas id="bigCv" width="200" height="125"></canvas></div><p class="hint">${L('그날의 모습이에요. 가구를 눌러도 반응해요.', 'This is how it looked that day. Tap furniture to see it react.')}</p>`;
+  setDock(L('추억함 목록으로 가기', 'Back to the list'), ''); bigRoom(stOf(m.snap, m.nick), 'mem' + m.id);
+}
+function viewMansion(m) {
+  const rs = (m.snap.residents || []).slice().sort(unitSort), notes = m.snap.notes || [];
+  app.innerHTML = `${title(m.display_name || '', L('의 ' + m.label + ' 맨션', "'s " + m.label + ' mansion'))}<p class="sub">${dateOf(m)} · ${L(`${rs.length}집 입주`, `${rs.length} homes`)}</p>
+    <p class="hint">${L('집을 누르면 누가 입주했는지, 편지와 방 안 모습을 볼 수 있어요.', 'Tap a home to see who lived there, their note and the room.')}</p>
+    <div class="grid">${rs.map((r, i) => `<button class="card" data-u="${i}"><div class="pic"><canvas width="200" height="125"></canvas></div><div class="txt"><b>${esc(r.unit)}${L('호', '')}</b><span>${esc(r.nick || L('이름 없음', 'No name'))}</span></div></button>`).join('') || `<p class="hint">${L('입주한 사람이 없었어요.', 'Nobody had moved in.')}</p>`}</div>
+    ${notes.length ? `<h2 class="sec">${L(`벽보 ${notes.length}장`, `Notice board · ${notes.length}`)}</h2><ul class="notes">${notes.slice().reverse().map(n => `<li><b>${esc(n.who || '')}</b>${esc(n.text || '')}</li>`).join('')}</ul>` : ''}`;
+  setDock(L('추억함 목록으로 가기', 'Back to the list'), '');
+  app.querySelectorAll('.card[data-u]').forEach(b => { const r = rs[+b.dataset.u]; draw(b.querySelector('canvas'), stOf(r, r.nick), 'mmu' + m.id + b.dataset.u); b.onclick = () => { location.hash = `unit:${m.id}:${b.dataset.u}`; }; });
+}
+function viewUnit(m, k) {
+  const rs = (m.snap.residents || []).slice().sort(unitSort), r = rs[k]; if (!r) return viewList();
+  app.innerHTML = `${title('', `${m.display_name || ''} ${m.label}`)}<div class="who"><b>${esc(r.unit)}${L('호', '')}</b><span>${esc(r.nick || '')} · ${dateOf(m)}</span></div><div class="big"><canvas id="bigCv" width="200" height="125"></canvas></div>${r.msg ? `<p class="msg">“${esc(r.msg)}”</p>` : ''}<p class="hint">${L('그날의 모습이에요. 가구를 눌러도 반응해요.', 'This is how it looked that day. Tap furniture to see it react.')}</p>`;
+  setDock(L('맨션으로 돌아가기', 'Back to the mansion'), 'mansion:' + m.id); bigRoom(stOf(r, r.nick), 'mmv' + m.id + k);
+}
+function route() {
+  clearTimeout(timer); window.scrollTo(0, 0);
+  const h = location.hash.slice(1), [t, a, b] = h.split(':');
+  if (t === 'room') { const m = MEM.find(x => String(x.id) === a); if (m) return viewRoom(m); }
+  if (t === 'mansion') { const m = MEMO.find(x => String(x.id) === a); if (m) return viewMansion(m); }
+  if (t === 'unit') { const m = MEMO.find(x => String(x.id) === a); if (m) return viewUnit(m, +b); }
+  viewList();
+}
+(async () => {
+  let session = null;
+  try { const r = await sb.auth.getSession(); session = r.data && r.data.session; } catch (e) {}
+  const jobs = [];
+  if (DEVICE) jobs.push(sb.rpc('get_my_memories', { p_device: DEVICE }).then(r => { MEM = Array.isArray(r.data) ? r.data : []; }).catch(() => {}));
+  if (session) jobs.push(sb.rpc('get_owner_memories').then(r => { MEMO = Array.isArray(r.data) ? r.data : []; }).catch(() => {}));
+  await Promise.all(jobs);
+  if (!window.MNRoom) await new Promise(r => setTimeout(r, 200));
+  window.addEventListener('hashchange', route); route();
+  /* 로그인/로그아웃 상태가 바뀌어도 맨션 추억이 맞게 보이도록 */
+  sb.auth.onAuthStateChange(async (evt, s) => { if (evt === 'SIGNED_IN' && s && !MEMO.length) { try { const r = await sb.rpc('get_owner_memories'); MEMO = Array.isArray(r.data) ? r.data : []; route(); } catch (e) {} } });
+})();
+})();
+</script>
+</body>
+</html>
