@@ -319,6 +319,7 @@ function render() {
   spot(0, 8, 240, 42, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa);
   spot(64, 203, 32, 23, L('지하 박살방 내려가기', 'Go down to the Smash Room'), openSmash); spot(196, 226, 44, 36, L('숲속 캠핑장 가는 길', 'Path to the forest camp'), openCamp);
   if (live) spot(138, 205, 38, 21, L(`벽보 보기, ${S.notes.length}장`, `Notice board, ${S.notes.length} notes`), () => openBoard());
+  if ($('#moveNotice')) $('#moveNotice').hidden = !(live && Date.now() < Date.UTC(2026, 11, 31, 15, 0, 0));
   if ($('#seasonSign')) $('#seasonSign').textContent = L(SEASON.ko, SEASON.en);
   $('#title').textContent = live ? MN(S.name) : L('한밤맨션', 'Midnight Mansion');
   document.title = live ? `${MN(S.name)} | ${L('무드나잇', 'Moodnight')}` : L('한밤맨션 | 무드나잇', 'Midnight Mansion | Moodnight');

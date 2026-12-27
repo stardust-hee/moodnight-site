@@ -65,6 +65,7 @@ button{cursor:pointer}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-mark{width:40px;height:40px;background:#2A2230;display:grid;place-items:center;box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge),inset 0 -4px 0 rgba(0,0,0,.3)}
 .brand-mark svg{image-rendering:pixelated}
+.move-notice{margin:10px 0;padding:10px 12px;background:#F3D9A4;color:#3A2418;font-size:13px;line-height:1.5;box-shadow:0 -2px #7A4A2A,0 2px #7A4A2A,-2px 0 #7A4A2A,2px 0 #7A4A2A}
 .season-sign{display:inline-block;font-family:var(--px);font-size:11px;line-height:1;letter-spacing:.06em;color:#3A2418;background:#F3D9A4;padding:4px 7px;margin-bottom:6px;box-shadow:0 -2px #7A4A2A,0 2px #7A4A2A,-2px 0 #7A4A2A,2px 0 #7A4A2A}
 .brand h1{font-family:var(--px14);font-weight:400;font-size:30px;line-height:1.1;margin:0;color:var(--candle);text-shadow:3px 3px 0 var(--ember-d)}
 .brand p{margin:2px 0 0;color:var(--snow-soft)}
@@ -234,6 +235,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
     </div>
     <span class="pill" id="viewPill" data-en="Loading">불러오는 중</span>
   </header>
+  <p class="move-notice" id="moveNotice" hidden>🎊 1월 1일 0시에 <b>새해 입주</b>가 시작돼요. 지금 우리 집은 <b>추억함</b>에 보관돼요. 새해에는 새 집에 다시 입주해 주세요!</p>
 
   <div class="main">
     <section class="yard" aria-label="맨션">
@@ -341,7 +343,7 @@ details.resbox>summary:focus-visible{outline:3px dashed var(--candle);outline-of
 <script src="/lang.js?v=2"></script>
 <script src="/mansion/room.js?v=3"></script>
 <script src="/login-nav.js?v=4"></script>
-<script src="/mansion/app.js?v=20"></script>
+<script src="/mansion/app.js?v=21"></script>
 <script src="/door.js"></script>
 <script src="/music/player.js?v=7" defer></script>
 <script src="/track.js?v=2" defer></script>
