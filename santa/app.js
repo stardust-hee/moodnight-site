@@ -146,9 +146,13 @@ function renderLogin() {
     <p class="fine">${L(`선물가게를 만드는 사람만 로그인해요. 로그인하면 <a href="/terms">이용약관</a>과 <a href="/privacy">개인정보처리방침</a>에 동의하는 것으로 봐요.`, `Only the gift shop owner logs in. Friends don't need an account. By logging in you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a> (in Korean).`)}</p>
   </div>`);
   const back = location.origin + "/santa/";
-  $("#loginKakao").onclick = () => sb.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: back, scopes: "profile_nickname profile_image" } });
-  $("#loginGoogle").onclick = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } });
+  $("#loginKakao").onclick = () => { try { localStorage.setItem("mn_last_login", "kakao"); } catch (e) {} sb.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: back, scopes: "profile_nickname profile_image" } }); };
+  $("#loginGoogle").onclick = () => { try { localStorage.setItem("mn_last_login", "google"); } catch (e) {} sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back } }); };
+  let last = ""; try { last = localStorage.getItem("mn_last_login") || ""; } catch (e) {}
+  const btn = last === "kakao" ? $("#loginKakao") : last === "google" ? $("#loginGoogle") : null;
+  if (btn) { btn.insertAdjacentHTML("afterend", `<p class="fine" id="lastLogin">${L("👆 이 기기에서는 지난번에 이 방법으로 로그인했어요", "👆 You used this one last time on this device")}</p>`); btn.style.outline = "3px solid #f2c14e"; }
 }
+const providerName = () => { const pv = (session && session.user && session.user.app_metadata && session.user.app_metadata.provider) || ""; return pv === "kakao" ? L("카카오", "Kakao") : pv === "google" ? L("구글", "Google") : ""; };
 
 function renderCreate() {
   const m = session.user.user_metadata || {};
@@ -161,7 +165,8 @@ function renderCreate() {
     <input type="text" id="roomName" maxlength="${EN ? 12 : 3}" value="${esc(guess)}" placeholder="${L("예: 하린", "e.g. Emily")}">
     <p class="err" id="createErr" hidden></p>
     <button class="btn red wide" id="createBtn">${L("선물가게 만들기", "Create my gift shop")}</button>
-    <button class="linkish" id="logout">${L("다른 계정으로 로그인", "Log in with another account")}</button>
+    <div class="note" style="border:2px dashed currentColor;padding:12px;border-radius:12px;display:grid;gap:8px"><p class="fine" style="margin:0">${L(`${providerName() ? `지금은 <b>${providerName()}</b> 계정으로 로그인돼 있어요. ` : ""}전에 선물가게를 만들었다면 <b>그때 쓴 방법(카카오 또는 구글)</b>으로 다시 로그인해야 내 선물가게가 보여요. 카카오와 구글은 서로 다른 계정으로 취급돼요.`, `${providerName() ? `You're logged in with <b>${providerName()}</b>. ` : ""}If you already made a gift shop, log in again with <b>the same method you used then (Kakao or Google)</b>. Kakao and Google count as separate accounts.`)}</p>
+    <button class="btn ghost wide" id="logout">${L("이전에 만들었어요. 다른 방법으로 로그인", "I made one before. Log in another way")}</button></div>
   </div>`);
   $("#createBtn").onclick = async () => {
     const name = cleanName($("#roomName").value);
@@ -514,7 +519,7 @@ let ideaPage = 0;
 function renderSend() {
   if (sent) return renderSent();
   if (isOpen()) {
-    panel(`<div class="stack"><div><h2>${L("선물 보내기가 마감됐어요", "Gift sending has closed")}</h2><p class="sub">${L(`${esc(room.display_name)}님은 이미 선물을 열어 보고 있어요. 내년에는 나만의 선물가게도 만들어 보세요.`, `${esc(room.display_name)} is already opening gifts. Make your own gift shop next year!`)}</p></div><a class="btn red wide" href="/santa/">${L("나도 선물가게 만들기", "Make my own gift shop")}</a></div>`);
+    panel(`<div class="stack"><div><h2>${L("선물 보내기가 마감됐어요", "Gift sending has closed")}</h2><p class="sub">${L(`${esc(room.display_name)}님은 이미 선물을 열어 보고 있어요. 내년에는 나만의 선물가게도 만들어 보세요.`, `${esc(room.display_name)} is already opening gifts. Make your own gift shop next year!`)}</p></div><a class="btn red wide" href="/santa/">${L("나도 선물가게 만들기", "Make my own gift shop")}</a><p class="fine">${L(`내 선물가게를 열러 왔다면 <a href="/santa/">여기서 로그인</a>해 주세요. 처음 만들 때 쓴 방법(카카오 또는 구글)으로 해야 보여요.`, `Opening your own gift shop? <a href="/santa/en">Log in here</a> with the same method you used to make it (Kakao or Google).`)}</p></div>`);
     return;
   }
   const d = draft, host = esc(room.display_name);
