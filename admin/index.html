@@ -342,10 +342,11 @@ function feedbackHTML() {
   const list = S.feedback.filter(f => fbShowHidden || f.status !== "hidden");
   const nNew = S.feedback.filter(f => f.status === "new").length, nHid = S.feedback.filter(f => f.status === "hidden").length;
   return `<section class="win"><h2>의견함.exe</h2><div class="body">
-    <p class="msg">"이런 기능 있었으면 좋겠어요" 창으로 들어온 익명 의견이에요. 새 의견 ${n(nNew)}개 · 전체 ${n(S.feedback.length)}개${nHid ? ` · 숨김 ${n(nHid)}개 <button type="button" id="fbToggle">${fbShowHidden ? "숨김 빼고 보기" : "숨김도 보기"}</button>` : ""}</p>
+    <p class="msg">"이런 기능 있었으면 좋겠어요" 창으로 들어온 의견이에요. 연락처를 남긴 의견에는 📮 표시가 있어요. 새 의견 ${n(nNew)}개 · 전체 ${n(S.feedback.length)}개${nHid ? ` · 숨김 ${n(nHid)}개 <button type="button" id="fbToggle">${fbShowHidden ? "숨김 빼고 보기" : "숨김도 보기"}</button>` : ""}</p>
     <div class="rep">${list.map(f => `<div${f.status === "new" ? ' style="border-left:4px solid #e0a83a;padding-left:10px"' : ""}>
       <small>${esc(new Date(f.at).toLocaleString("ko-KR"))} · ${esc(FB_PAGE[f.page] || f.page)} · ${f.status === "new" ? "새 의견" : f.status === "read" ? "읽음" : "숨김"}</small>
       <p style="margin:8px 0;white-space:pre-wrap">${esc(f.body)}</p>
+      ${f.contact ? `<p style="margin:0 0 8px"><small>📮 답장 받을 곳: <b>${esc(f.contact)}</b></small></p>` : ""}
       <div class="row">
         ${f.status !== "read" ? `<button type="button" data-fb-id="${esc(f.id)}" data-fb-st="read">읽음</button>` : `<button type="button" data-fb-id="${esc(f.id)}" data-fb-st="new">안 읽음으로</button>`}
         ${f.status !== "hidden" ? `<button type="button" data-fb-id="${esc(f.id)}" data-fb-st="hidden">숨기기</button>` : ""}

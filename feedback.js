@@ -1,7 +1,7 @@
 /*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
 /* 무드나잇 의견함 — "이런 기능 있었으면 좋겠어요"
  * 페이지 왼쪽 아래에 작은 버튼을 띄우고, 누르면 익명 의견 창이 열려요.
- * 저장되는 것: 쓴 내용(2~300자), 어느 서비스에서 보냈는지, 기기 구분 값(하루 5개 제한용). 이름·연락처·계정은 안 받아요.
+ * 저장되는 것: 쓴 내용(2~300자), 어느 서비스에서 보냈는지, 기기 구분 값(하루 5개 제한용). 이름·계정은 안 받아요. 연락처는 답장이 필요한 사람이 원할 때만 적는 선택 칸이에요(비워도 돼요).
  * 사용: <script src="/feedback.js" data-page="santa"></script>
  *   data-page: home|santa|mansion|sansa|smash|tray|camp|blog|other (없으면 주소로 추정)
  *   data-inline="#id" 를 주면 떠 있는 버튼 대신 그 요소 안에 버튼을 넣어요.
@@ -56,6 +56,9 @@
 .mnfb-send{border:0;background:var(--a);color:var(--ab)}
 .mnfb-send:disabled{opacity:.5;cursor:default}
 .mnfb-cancel{border:1px solid var(--l);background:none;color:var(--f)}
+.mnfb-card input.mnfb-ct{box-sizing:border-box;width:100%;border:1px solid var(--l);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:transparent;color:var(--f)}
+.mnfb-card input.mnfb-ct:focus{outline:2px solid var(--a);outline-offset:1px}
+.mnfb-card .mnfb-ctnote{font-size:.78rem}
 .mnfb-msg{min-height:1.4em;font-size:.88rem;color:var(--a)}
 .mnfb-done{text-align:center;display:grid;gap:12px;padding:8px 0}
 .mnfb-done b{font-size:2rem;font-weight:400}`;
@@ -70,12 +73,12 @@
     card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "mnfbT");
     const h = document.createElement("h2"); h.id = "mnfbT"; h.textContent = T("💌 이런 기능 있었으면 좋겠어요", "💌 I wish there was…");
     const p = document.createElement("p");
-    p.textContent = T("바라는 기능, 불편했던 점, 아무 말이나 좋아요. 이름 없이 익명으로 무드나잇에게만 전달돼요.",
-                      "Feature ideas, anything that bugged you, or just a hello. It goes anonymously to the moodnight team only.");
+    p.textContent = T("바라는 기능, 불편했던 점, 아무 말이나 좋아요. 기본은 이름 없이 익명으로 무드나잇에게만 전달돼요.",
+                      "Feature ideas, anything that bugged you, or just a hello. By default it goes anonymously to the moodnight team only.");
     const ta = document.createElement("textarea"); ta.maxLength = 300; ta.setAttribute("aria-label", T("의견 내용", "Your feedback"));
     ta.placeholder = T("예) 맨션에 친구 방 꾸미기도 있으면 좋겠어요!", "e.g. I'd love to decorate rooms in the mansion!");
     const row = document.createElement("div"); row.className = "mnfb-row";
-    const hint = document.createElement("span"); hint.textContent = T("답장이 필요하면 무드나잇 인스타그램 DM으로 와 주세요", "Need a reply? DM us on Instagram");
+    const hint = document.createElement("span"); hint.textContent = T("답장이 필요하면 아래에 연락처를 남겨 주세요", "Want a reply? Leave a contact below");
     const cnt = document.createElement("span"); cnt.textContent = "0/300";
     row.append(hint, cnt);
     const msg = document.createElement("div"); msg.className = "mnfb-msg"; msg.setAttribute("role", "status"); msg.setAttribute("aria-live", "polite");
@@ -83,14 +86,18 @@
     const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "mnfb-cancel"; cancel.textContent = T("닫기", "Close");
     const send = document.createElement("button"); send.type = "button"; send.className = "mnfb-send"; send.textContent = T("보내기", "Send"); send.disabled = true;
     acts.append(cancel, send);
-    card.append(h, p, ta, row, msg, acts); wrap.appendChild(card); document.body.appendChild(wrap);
+    const ct = document.createElement("input"); ct.type = "text"; ct.maxLength = 80; ct.autocomplete = "off"; ct.className = "mnfb-ct";
+    ct.setAttribute("aria-label", T("답장 받을 곳 (선택)", "Where to reply (optional)"));
+    ct.placeholder = T("답장 받을 곳: 이메일이나 카카오톡 ID (비워도 돼요)", "Reply to: email or KakaoTalk ID (optional)");
+    const ctNote = document.createElement("p"); ctNote.className = "mnfb-ctnote"; ctNote.textContent = T("적어 주신 연락처는 답장과 문제 해결에만 쓰고, 다른 곳에 공개하지 않아요.", "Your contact is only used to reply and fix problems. It is never shown to anyone else.");
+    card.append(h, p, ta, row, ct, ctNote, msg, acts); wrap.appendChild(card); document.body.appendChild(wrap);
 
     ta.addEventListener("input", () => { const n = ta.value.trim().length; cnt.textContent = ta.value.length + "/300"; send.disabled = n < 2; msg.textContent = ""; });
     function close() { document.removeEventListener("keydown", onKey, true); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch (e) {} }
     function onKey(e) {
       if (e.key === "Escape") { e.stopPropagation(); close(); return; }
       if (e.key === "Tab") {
-        const f = Array.from(card.querySelectorAll("button,textarea")).filter(x => !x.disabled && x.offsetParent !== null);
+        const f = Array.from(card.querySelectorAll("button,textarea,input")).filter(x => !x.disabled && x.offsetParent !== null);
         if (!f.length) return; const i = f.indexOf(document.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
         else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -101,10 +108,10 @@
     wrap.addEventListener("click", e => { if (e.target === wrap) close(); });
     send.onclick = async () => {
       const body = ta.value.trim(); if (body.length < 2) return;
-      send.disabled = true; ta.disabled = true; msg.textContent = T("보내는 중이에요…", "Sending…");
+      send.disabled = true; ta.disabled = true; ct.disabled = true; msg.textContent = T("보내는 중이에요…", "Sending…");
       try {
         const r = await fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ p_page: page, p_body: body, p_device: device() }) });
+          body: JSON.stringify({ p_page: page, p_body: body, p_device: device(), p_contact: ct.value.trim() || null }) });
         if (!r.ok) {
           let m = ""; try { m = (await r.json()).message || ""; } catch (e) {}
           throw new Error(m);
@@ -122,9 +129,10 @@
         const m = String(e && e.message || "");
         msg.textContent = m.startsWith("limit:") ? m.slice(6).trim()
           : m.startsWith("body:") ? m.slice(5).trim()
+          : m.startsWith("contact:") ? m.slice(8).trim()
           : m.startsWith("rate_limit:") ? m.slice(11).trim()
           : T("보내지 못했어요. 잠시 뒤에 다시 해 주세요.", "Couldn't send. Please try again shortly.");
-        send.disabled = false; ta.disabled = false;
+        send.disabled = false; ta.disabled = false; ct.disabled = false;
       }
     };
     ta.focus();
