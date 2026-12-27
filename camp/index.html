@@ -338,7 +338,7 @@ wayPost(WAYS[0][0],WAYS[0][1],'산사 가는 길','sansa',1);
 wayPost(WAYS[1][0],WAYS[1][1],'마을로','mansion',-1);
 function openWay(w){ track('act','camp_to_'+w);
   const W=w==='sansa'?{t:'🏯 무드나잇 산사 가는 길',d:'숲길을 따라 산 위로 올라가면 밤늦게 문을 여는 작은 절이 있어요. 목탁으로 번뇌를 흩어 보내고, 소원은 연등으로 띄워요.',go:'/sansa/?ref=camp_sign',b:'산사로 올라가기'}
-    :{t:'🏢 마을로 내려가는 길',d:'숲을 나가면 눈 오는 마을, 성탄맨션이 있어요. 1층엔 산타의 선물가게, 지하엔 박살방이 있어요.',go:'/mansion/?ref=camp_sign',b:'마을로 내려가기'};
+    :{t:'🏢 마을로 내려가는 길',d:'숲을 나가면 눈 오는 마을, 한밤맨션이 있어요. 1층엔 산타의 선물가게, 지하엔 박살방이 있어요.',go:'/mansion/?ref=camp_sign',b:'마을로 내려가기'};
   setCard(`<div class="hint">${W.t}<small>${W.d}</small></div><div class="row" style="margin-top:10px"><a class="btn" href="${W.go}" style="text-decoration:none;text-align:center">${W.b}</a><button class="btn ghost" id="wayNo">닫기</button></div>`);
   setTimeout(()=>{ const n=$('wayNo'); if(n) n.onclick=showWorldCard; },140); }
 

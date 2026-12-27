@@ -1,5 +1,5 @@
 /*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
-/* 성탄맨션 방 꾸미기 엔진: 방 그리기 · 가구 반응 · 방 꾸미기 · 선물 고르기
+/* 한밤맨션 방 꾸미기 엔진: 방 그리기 · 가구 반응 · 방 꾸미기 · 선물 고르기
    확인용 화면(방 꾸미기 데모)에서 옮겨 왔어요. 그림 코드는 window.MNRoom 하나로만 열려 있어요.
    글자는 window.LANG === 'en' 이면 영어로 나와요. */
 (function () {
@@ -318,7 +318,7 @@ function openEditor(o) {
         if (err) { toast(err); ask = false; tools(); return; }
         gifts.splice(gifts.indexOf(g), 1); st.layout = st.layout.filter(i => i !== it); sel = null; ask = false; tools(); pal(); kick(); toast(T('선물을 돌려보냈어요', 'Gift returned'));
       };
-    } else if (isGift && g && g.owner) h.innerHTML = `<b class="rm-tag">${T('선물', 'Gift')}</b> ${g.type === 'o_santa' ? T('메리 크리스마스! 🎄 올겨울 성탄맨션에 들러 주셔서 고마워요. 성탄맨션은 겨울에 다시 돌아올게요. 그전에 다른 맨션에서 또 만나요. – 무드나잇 올림', 'Merry Christmas! 🎄 Thank you for stopping by Christmas Mansion this winter. It will be back next winter. Until then, see you in another mansion. – Moodnight') : T('집주인이 놓아 준 입주 선물이에요. 옮기거나 선물함에 넣을 수 있어요', 'A move-in gift from the mansion owner. Move it or put it in the gift box')}`;
+    } else if (isGift && g && g.owner) h.innerHTML = `<b class="rm-tag">${T('선물', 'Gift')}</b> ${g.type === 'o_santa' ? T('메리 크리스마스! 🎄 올겨울 한밤맨션에 들러 주셔서 고마워요. 한밤맨션은 겨울에 다시 돌아올게요. 그전에 다른 맨션에서 또 만나요. – 무드나잇 올림', 'Merry Christmas! 🎄 Thank you for stopping by Midnight Mansion this winter. It will be back next winter. Until then, see you in another mansion. – Moodnight') : T('집주인이 놓아 준 입주 선물이에요. 옮기거나 선물함에 넣을 수 있어요', 'A move-in gift from the mansion owner. Move it or put it in the gift box')}`;
     else if (isGift && g && g.from) h.innerHTML = `<b class="rm-tag">${T('선물', 'Gift')}</b> ${T(`${esc(g.from)}호 이웃이 놓아 준 선물이에요. 옮기거나 선물함에 넣을 수 있어요`, `A gift from the neighbor in #${esc(g.from)}. Move it or put it in the gift box`)}`;
     else if (isFly) h.innerHTML = `<b class="rm-tag">${T('전단지', 'Flyer')}</b> ${T('문 앞에 붙은 광고지예요. 떼어내면 다시 붙일 수 없어요', 'A flyer stuck on your window. Once peeled off, it can’t be put back')}`;
     else h.innerHTML = `<b class="rm-tag">${T('끌기', 'Drag')}</b> ${T('가구를 잡고 옮기기 · 톡 누르면 반응해요 · 선택한 가구는 뒤집거나 치울 수 있어요', 'Drag pieces to move them · Tap one to see it react · Flip or remove the selected piece')}`;

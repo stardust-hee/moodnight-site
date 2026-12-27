@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>성탄맨션 체험판 | 무드나잇</title>
-<meta name="description" content="친구가 내 맨션 빈 집에 입주해 창문에 불을 켜고 말풍선 편지를 남기는 겨울밤 도트 놀이, 성탄맨션을 미리 체험해 보세요.">
+<title>한밤맨션 체험판 | 무드나잇</title>
+<meta name="description" content="친구가 내 맨션 빈 집에 입주해 창문에 불을 켜고 말풍선 편지를 남기는 겨울밤 도트 놀이, 한밤맨션을 미리 체험해 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="무드나잇">
-<meta property="og:title" content="성탄맨션 체험판 | 무드나잇">
+<meta property="og:title" content="한밤맨션 체험판 | 무드나잇">
 <meta property="og:description" content="친구가 내 맨션 빈 집에 입주해 창문에 불을 켜고 말풍선 편지를 남기는 겨울밤 도트 놀이.">
 <meta property="og:image" content="https://www.moodnight.co.kr/og.png">
 <meta property="og:image:width" content="1200">
@@ -180,13 +180,13 @@ a.btn{display:block;text-align:center;text-decoration:none}
 
 </style>
 
-<div class="demo-bar"><a href="/">← 무드나잇</a><span><b>성탄맨션 체험판</b></span><span>예시 친구 7명으로 움직이고, 새로고침하면 처음으로 돌아가요.</span><span class="acts"><button id="fillBtn">빈 집 다 채워 보기</button><button id="resetBtn">처음 상태로</button></span></div>
+<div class="demo-bar"><a href="/">← 무드나잇</a><span><b>한밤맨션 체험판</b></span><span>예시 친구 7명으로 움직이고, 새로고침하면 처음으로 돌아가요.</span><span class="acts"><button id="fillBtn">빈 집 다 채워 보기</button><button id="resetBtn">처음 상태로</button></span></div>
 
 <div class="app">
   <header class="top">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="5" y="3" width="14" height="19" fill="#4A3A3C"/><rect x="4" y="2" width="16" height="2" fill="#EEF3F8"/><rect x="7" y="6" width="4" height="3" fill="#FFA347"/><rect x="13" y="6" width="4" height="3" fill="#2A3B4E"/><rect x="7" y="11" width="4" height="3" fill="#FFD27A"/><rect x="13" y="11" width="4" height="3" fill="#FF8F7A"/><rect x="10" y="17" width="4" height="5" fill="#FFD27A"/></svg></div>
-      <div><h1>성탄맨션</h1><p>친구가 한 칸씩 입주해서 불을 밝히는 겨울밤 맨션</p></div>
+      <div><h1>한밤맨션</h1><p>친구가 한 칸씩 입주해서 불을 밝히는 겨울밤 맨션</p></div>
     </div>
     <span class="pill" id="viewPill">주인으로 보는 중</span>
   </header>
@@ -196,7 +196,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
       <div class="frame" id="frame">
         <canvas id="cv" width="240" height="264" role="img" aria-label="눈 내리는 밤, 창문마다 불이 켜진 작은 맨션"></canvas>
         <div class="hits" id="hits"></div>
-        <span class="plaque">성탄맨션</span><span class="shopsign">산타의 선물가게</span><span class="shoptip">눌러서 들어가기</span><span class="factsign">루돌프네 양말공장</span><span class="boardtag" id="boardTag">벽보</span>
+        <span class="plaque">한밤맨션</span><span class="shopsign">산타의 선물가게</span><span class="shoptip">눌러서 들어가기</span><span class="factsign">루돌프네 양말공장</span><span class="boardtag" id="boardTag">벽보</span>
         <span class="hint-chip" id="hintChip">불 켜진 창문을 누르면 그 집에 들어가 볼 수 있어요</span>
         <div class="stamp" id="stamp" hidden><b id="stampText"></b></div>
       </div>
@@ -569,11 +569,11 @@ async function saveImage() {
     if (line) { g.fillStyle = line; g.fillRect(lx - 3, ly - 3, tw + 6, h + 6); } g.fillStyle = bg; g.fillRect(lx, ly, tw, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, lx + tw / 2, ly + h / 2 + 1); };
   tag('산타의 선물가게', FX + FW * .116, FY + FH * .692 * 264 / SH, '#C8553D', '#FFF4DE', '#FFD27A', 19);
   tag('루돌프네 양말공장', FX + FW * .881, FY + FH * .692 * 264 / SH, '#5A3A2A', '#FFF4DE', '#C8423A', 19);
-  tag('성탄맨션', FX + FW * .5, FY + FH * .79 * 264 / SH, '#F3D9A4', '#3A2418', '#7A4A2A', 18);
+  tag('한밤맨션', FX + FW * .5, FY + FH * .79 * 264 / SH, '#F3D9A4', '#3A2418', '#7A4A2A', 18);
   // 글자
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#7A2E26'; g.font = '56px Galmuri14'; g.fillText(name ? `${name}의 성탄맨션` : '성탄맨션', W / 2 + 4, 78 + 4);
-  g.fillStyle = '#FFD27A'; g.fillText(name ? `${name}의 성탄맨션` : '성탄맨션', W / 2, 78);
+  g.fillStyle = '#7A2E26'; g.font = '56px Galmuri14'; g.fillText(name ? `${name}의 한밤맨션` : '한밤맨션', W / 2 + 4, 78 + 4);
+  g.fillStyle = '#FFD27A'; g.fillText(name ? `${name}의 한밤맨션` : '한밤맨션', W / 2, 78);
   g.fillStyle = '#C9D6E3'; g.font = '30px Galmuri11'; g.fillText(`12집 중 ${n}집에 불이 켜졌어요`, W / 2, 146);
   const msg = left ? `빈 집 ${left}채! 한 칸 골라서 불 켜 줘` : '12집 모두 불이 켜졌어요!';
   g.font = '44px Galmuri14'; const mw = g.measureText(msg).width + 56;
@@ -592,7 +592,7 @@ async function saveImage() {
     ${canFile ? '<button class="btn wide" id="cardShare">인스타·카톡으로 공유하기</button>' : ''}
     <a class="btn ${canFile ? 'ghost ' : ''}wide" id="cardSave" href="${url}" download="moodnight-mansion.png">이미지 저장하기</a>
     <p class="hint">편지 내용은 이미지에 들어가지 않아요. 휴대폰에서 저장이 안 되면 이미지를 꾹 눌러 저장해 주세요. 인스타 스토리에는 링크 스티커로 <b>${link}</b>를 붙여 주세요.</p>`);
-  if ($('#cardShare')) $('#cardShare').onclick = () => { window.mnTrack && mnTrack('share', 'card_native'); navigator.share({ files: [file], text: `${left ? `내 성탄맨션에 빈 집이 ${left}채 남았어. 하나 골라서 불 켜 줘!` : '내 성탄맨션이 꽉 찼어!'}\n${location.protocol}//${link}` }).catch(() => {}); };
+  if ($('#cardShare')) $('#cardShare').onclick = () => { window.mnTrack && mnTrack('share', 'card_native'); navigator.share({ files: [file], text: `${left ? `내 한밤맨션에 빈 집이 ${left}채 남았어. 하나 골라서 불 켜 줘!` : '내 한밤맨션이 꽉 찼어!'}\n${location.protocol}//${link}` }).catch(() => {}); };
 }
 
 /* ── 공통 ── */
@@ -608,7 +608,7 @@ $('#tabOwner').onclick=()=>setView('owner');$('#tabVisit').onclick=()=>setView('
 $('#moveBtn').onclick=()=>{F.unit=null;openMove()};
 $('#fillBtn').onclick=()=>{Object.entries(EXTRA).forEach(([k,v])=>{if(!S.res[k])S.res[k]={...v}});render();toast('빈 집이 모두 찼어요. 이제 새 친구는 벽보만 붙일 수 있어요')};
 $('#resetBtn').onclick=()=>{S=sample();lastNew=null;newNote=-1;render();toast('처음 상태로 돌아왔어요')};$('#saveBtn').onclick=saveImage;
-$('#shareBtn').onclick=async()=>{const n=12-Object.keys(S.res).length;const text=`우리 성탄맨션에 빈 집이 ${n}개 남았어. 하나 골라서 불 좀 켜 줘!`;
+$('#shareBtn').onclick=async()=>{const n=12-Object.keys(S.res).length;const text=`우리 한밤맨션에 빈 집이 ${n}개 남았어. 하나 골라서 불 좀 켜 줘!`;
   try{await navigator.clipboard.writeText(text);toast('공유 문구를 복사했어요')}catch(e){toast(text)}};
 render();requestAnimationFrame(frame);
 })();

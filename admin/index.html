@@ -102,7 +102,7 @@ td.z{color:#4A5E74}
   <div class="ctwrap" id="ctwrap" hidden><button class="ctarr l" type="button" aria-label="왼쪽 탭 보기">‹</button><nav class="ctabs" id="ctabs" role="tablist"></nav><button class="ctarr r" type="button" aria-label="오른쪽 탭 보기">›</button></div>
   <div id="dash" hidden></div>
 </div>
-<script src="/mansion/room.js?v=2"></script>
+<script src="/mansion/room.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (() => {
@@ -182,7 +182,7 @@ function santaPulseHTML() {
   </div></section>`;
 }
 function pulseHTML() {
-  const m = S.pulse; if (!m) return `<section class="win"><h2>성탄맨션 이야기·인기.exe</h2><div class="body"><p class="msg">이야기·인기 기록을 불러오지 못했어요.</p></div></section>`;
+  const m = S.pulse; if (!m) return `<section class="win"><h2>한밤맨션 이야기·인기.exe</h2><div class="body"><p class="msg">이야기·인기 기록을 불러오지 못했어요.</p></div></section>`;
   const nm = t => { try { return (window.MNRoom && MNRoom.nm(t)) || t; } catch (e) { return t; } };
   const t = m.today || {}, w = m.week || {};
   // 요즘 자주 나온 말: 벽보와 한마디에서 두 글자 이상 단어를 글마다 한 번씩 세요
@@ -194,7 +194,7 @@ function pulseHTML() {
   const list = (arr, fn) => (arr || []).length ? arr.map(fn).join("") : "<p class='msg'>아직 없어요</p>";
   const when = a => new Date(a).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
   return `
-  <section class="win"><h2>성탄맨션 이야기·인기.exe</h2><div class="body">
+  <section class="win"><h2>한밤맨션 이야기·인기.exe</h2><div class="body">
     <div class="grid">
       ${card("오늘 벽보", n(t.notes), `7일 ${n(w.notes)}`)}
       ${card("오늘 입주", n(t.residents), `7일 ${n(w.residents)}`)}
@@ -209,7 +209,7 @@ function pulseHTML() {
     <h3 style="margin:14px 0 4px">활발한 맨션 (7일 벽보)</h3>
     <div class="tbl"><table><thead><tr><th>맨션</th><th>벽보</th><th>입주자</th></tr></thead><tbody>${list(m.hot_houses, h => `<tr><td>${esc(h.house)}</td><td>${n(h.notes)}</td><td>${n(h.residents)}</td></tr>`)}</tbody></table></div>
   </div></section>
-  <section class="win"><h2>성탄맨션 방 인기.exe</h2><div class="body">
+  <section class="win"><h2>한밤맨션 방 인기.exe</h2><div class="body">
     <h3 style="margin:0 0 4px">입주자가 직접 놓은 가구 (놓은 집 수)</h3><div style="display:grid;gap:4px">${topBars(m.furniture || [], "type", "rooms")}</div>
     <h3 style="margin:14px 0 4px">선물 (받은 횟수)</h3><div style="display:grid;gap:4px">${topBars(m.gift_types || [], "type", "n")}</div>
     <small>선물은 누가 보냈는지 이곳에도 보이지 않아요. 종류와 횟수만 모아요.</small>
@@ -218,7 +218,7 @@ function pulseHTML() {
     <h3 style="margin:14px 0 4px">자세</h3><div style="display:grid;gap:4px">${bars(m.poses, POSE_KO, res)}</div>
     <h3 style="margin:14px 0 4px">창문 불빛</h3><div style="display:grid;gap:4px">${bars(m.lights, LIGHT_KO, res)}</div>
   </div></section>
-  <section class="win"><h2>성탄맨션 최근 이야기.exe</h2><div class="body">
+  <section class="win"><h2>한밤맨션 최근 이야기.exe</h2><div class="body">
     <h3 style="margin:0 0 4px">벽보</h3>
     <div class="rep">${list(m.notes, x => `<div><small>${esc(when(x.at))} · ${esc(x.house)}네 맨션${x.hidden ? " · 숨김" : ""}</small><p style="margin:2px 0">${esc(x.text)}</p><small>쓴 이: ${esc(x.who || "-")}</small></div>`)}</div>
     <h3 style="margin:14px 0 4px">입주자 한마디 (모두에게 공개한 것만)</h3>
@@ -226,7 +226,7 @@ function pulseHTML() {
   </div></section>`;
 }
 const SMASH_KO = { table: "테이블", snack: "과자", waxball: "왁스볼", monitor: "모니터", keyboard: "키보드", mug: "머그컵", alarm: "알람시계", plates: "접시", wine: "와인잔", printer: "프린터", pot: "냄비", laptop: "노트북" };
-const FROM_KO = { ig_story: "인스타 스토리 → 선물가게", ig_feed: "인스타 피드 → 선물가게", santa_win: "선물가게 → 성탄맨션", mansion_b1: "성탄맨션 지하 → 박살방", santa_guide: "선물가게 안내 → 읽을거리", mansion_sign: "성탄맨션 팻말 → 캠프", mansion_lantern: "성탄맨션 연등 → 산사", camp_sign: "캠프 팻말 → 산사·맨션", sansa_valley: "산사 골짜기 → 맨션·캠프" };
+const FROM_KO = { ig_story: "인스타 스토리 → 선물가게", ig_feed: "인스타 피드 → 선물가게", santa_win: "선물가게 → 한밤맨션", mansion_b1: "한밤맨션 지하 → 박살방", santa_guide: "선물가게 안내 → 읽을거리", mansion_sign: "한밤맨션 팻말 → 캠프", mansion_lantern: "한밤맨션 연등 → 산사", camp_sign: "캠프 팻말 → 산사·맨션", sansa_valley: "산사 골짜기 → 맨션·캠프" };
 const TEST_KO = { relation_start: "관계 테스트 시작", relation: "관계 테스트 공유", ohaeng_start: "오행 테스트 시작", ohaeng_save: "오행 결과 저장", ohaeng_wood: "오행 결과 목", ohaeng_metal: "오행 결과 금", ohaeng_water: "오행 결과 수", ohaeng_fire: "오행 결과 화", ohaeng_earth: "오행 결과 토", gift_start: "선물 테스트 시작", gift_pop: "선물 풍선 터뜨림", gift_ribbon: "선물 리본 풀기", party_start: "파티 테스트 시작", party_save: "파티 결과 이미지 저장", party: "파티 결과 공유", party_mirror: "파티 결과 인간 미러볼", party_audience: "파티 결과 인간 방청객", party_host: "파티 결과 인간 사회자", party_flash: "파티 결과 인간 플래시", party_truck: "파티 결과 인간 푸드트럭", party_mukbang: "파티 결과 먹방 요정", party_manager: "파티 결과 파티 총괄 매니저", party_gift: "파티 결과 인간 선물가게", party_playlist: "파티 결과 인간 플레이리스트", party_corner: "파티 결과 구석자리 고양이", party_counsel: "파티 결과 인간 상담소", party_santa: "파티 결과 집에 가고 싶은 산타" };
 const BASE_KO = { cake: "케이크", cupcake: "컵케이크", bread: "빵" };
 const TENT_KO = { bell: "종 모양", dome: "돔", aframe: "A자" };
@@ -242,7 +242,7 @@ function moreHTML() {
   const cross = (m.crosswalk || []).map(x => ({ k: x.page + ":" + x.from, n: x.n, from: x.from }));
   return `
   <section class="win"><h2>박살방 인기.exe</h2><div class="body">
-    <div class="grid">${card("부순 물건", n(m.smash_total), `오늘 ${n(m.smash_today)}`)}${card("성탄맨션 지하에서 온 방문", n(m.smash_from_b1))}</div>
+    <div class="grid">${card("부순 물건", n(m.smash_total), `오늘 ${n(m.smash_today)}`)}${card("한밤맨션 지하에서 온 방문", n(m.smash_from_b1))}</div>
     <h3 style="margin:14px 0 4px">많이 부순 물건</h3><div style="display:grid;gap:4px">${arr(m.smash_items, SMASH_KO)}</div>
   </div></section>
   <section class="win"><h2>산사 색·유입.exe</h2><div class="body">
@@ -259,7 +259,7 @@ function moreHTML() {
       ${card("방문한 사람", n(m.camp_visit_people))}
     </div>
     <h3 style="margin:14px 0 4px">텐트 모양</h3><div style="display:grid;gap:4px">${rows(m.camp_tent_types, TENT_KO, "개")}</div>
-    <h3 style="margin:14px 0 4px">캠프에서 한 일</h3><div style="display:grid;gap:4px">${rows(m.camp_flow, { camp_marsh: "마시멜로 굽기", camp_board: "게시판 열기", camp_note: "쪽지 남김", camp_to_sansa: "산사로 이동", camp_to_mansion: "성탄맨션으로 이동" }, "번")}</div>
+    <h3 style="margin:14px 0 4px">캠프에서 한 일</h3><div style="display:grid;gap:4px">${rows(m.camp_flow, { camp_marsh: "마시멜로 굽기", camp_board: "게시판 열기", camp_note: "쪽지 남김", camp_to_sansa: "산사로 이동", camp_to_mansion: "한밤맨션으로 이동" }, "번")}</div>
     <h3 style="margin:14px 0 4px">어디서 들어왔나</h3><div style="display:grid;gap:4px">${rows(m.camp_visit_from, FROM_KO, "번")}</div>
     <small>쪽지 글과 쓴 사람은 이곳에 보이지 않아요. 개수만 모아요.</small>
   </div></section>
@@ -336,7 +336,7 @@ function moderationHTML() {
     <p id="reviewStatus" class="msg" role="status" aria-live="polite"></p>
   </div></section>`;
 }
-const FB_PAGE = { home: "홈", santa: "선물가게", mansion: "성탄맨션", sansa: "산사", smash: "박살방", tray: "트레이", camp: "캠프", blog: "읽을거리", camp: "캠프", bakery: "한밤의 빵집(만들기)", bakery_r: "한밤의 빵집 링크", test: "심리테스트", other: "기타" };
+const FB_PAGE = { home: "홈", santa: "선물가게", mansion: "한밤맨션", sansa: "산사", smash: "박살방", tray: "트레이", camp: "캠프", blog: "읽을거리", camp: "캠프", bakery: "한밤의 빵집(만들기)", bakery_r: "한밤의 빵집 링크", test: "심리테스트", other: "기타" };
 function feedbackHTML() {
   if (!Array.isArray(S.feedback)) return '<section class="win"><h2>의견함.exe</h2><div class="body"><p class="msg">의견을 불러오지 못했어요. 새로고침해 주세요.</p></div></section>';
   const list = S.feedback.filter(f => fbShowHidden || f.status !== "hidden");
@@ -553,8 +553,8 @@ function bindReunion() {
   };
 }
 // 크롬 탭처럼: 섹션 제목으로 어느 탭에 둘지 정해요
-const TABS = [["home", "🌙", "전체"], ["members", "👤", "회원"], ["santa", "🎁", "선물가게"], ["mansion", "🏠", "성탄맨션"], ["sansa", "🏮", "산사"], ["smash", "🔨", "박살방"], ["tray", "🍽️", "실버 트레이"], ["camp", "⛺", "캠프"], ["bakery", "🎂", "한밤의 빵집"], ["blog", "📖", "읽을거리·테스트"], ["reunion", "🎓", "동창회"], ["report", "🚩", "신고"], ["feedback", "💌", "의견함"]];
-const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["선물가게", "santa"], ["성탄맨션", "mansion"], ["무드나잇 산사", "sansa"], ["산사", "sansa"], ["캠프", "camp"], ["한밤의 빵집", "bakery"], ["심리테스트", "blog"], ["읽을거리", "blog"], ["서비스 사이 이동", "home"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["동창회", "reunion"], ["의견함", "feedback"]];
+const TABS = [["home", "🌙", "전체"], ["members", "👤", "회원"], ["santa", "🎁", "선물가게"], ["mansion", "🏠", "한밤맨션"], ["sansa", "🏮", "산사"], ["smash", "🔨", "박살방"], ["tray", "🍽️", "실버 트레이"], ["camp", "⛺", "캠프"], ["bakery", "🎂", "한밤의 빵집"], ["blog", "📖", "읽을거리·테스트"], ["reunion", "🎓", "동창회"], ["report", "🚩", "신고"], ["feedback", "💌", "의견함"]];
+const SEC_TAB = [["한눈에", "home"], ["기간별", "home"], ["광고", "home"], ["최근 7일 페이지별", "home"], ["회원", "members"], ["산타의 선물가게", "santa"], ["선물가게", "santa"], ["한밤맨션", "mansion"], ["무드나잇 산사", "sansa"], ["산사", "sansa"], ["캠프", "camp"], ["한밤의 빵집", "bakery"], ["심리테스트", "blog"], ["읽을거리", "blog"], ["서비스 사이 이동", "home"], ["박살방", "smash"], ["Silver Tray", "tray"], ["마음 챙기기", "sansa smash tray"], ["신고", "report"], ["동창회", "reunion"], ["의견함", "feedback"]];
 let tab = (() => { try { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) return h; return localStorage.getItem("mn_admin_tab") || "home"; } catch (e) { return "home"; } })();
 if (!TABS.some(t => t[0] === tab)) tab = "home";
 let tabWired = false;
@@ -606,7 +606,7 @@ function render() {
     ${card("열어본 선물", n(s.gifts_opened), `맞힌 선물 ${n(s.gifts_right)} (${pct(s.gifts_right, s.gifts_opened)})`)}
   </div></div></section>
   ${santaPulseHTML()}
-  <section class="win"><h2>성탄맨션.exe</h2><div class="body"><div class="grid">
+  <section class="win"><h2>한밤맨션.exe</h2><div class="body"><div class="grid">
     ${card("맨션", n(s.mansions))}
     ${card("입주자", n(s.residents), `맨션당 ${s.mansions ? (s.residents / s.mansions).toFixed(1) : 0}집`)}
     ${card("벽보", n(s.notes), `퇴거·차단 ${n(s.bans)}`)}

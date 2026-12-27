@@ -9,7 +9,7 @@ const host = document.getElementById("sceneHost");
 const V = "?v=1";
 const FIRE = { l: 32.8, t: 57.75, w: 14.55, h: 12.15 };
 const WIN = { l: 11.08, t: 23.86, w: 17.93, h: 20.01 };
-// 창밖 오른쪽 아래 칸에 보이는 성탄맨션 (누르면 맨션 소개, app.js의 window.santaPeek)
+// 창밖 오른쪽 아래 칸에 보이는 한밤맨션 (누르면 맨션 소개, app.js의 window.santaPeek)
 const PEEK = { l: 20.9, t: 35.2, w: 7.2, h: 8.3 };
 // [x%, y%, 반지름(배경 너비 대비 %), 종류] 0 전구 1 랜턴 2 별
 const BULBS = [[29.75,47.1,4.2,1],[50.18,47.03,4.2,1],[74.53,35.14,4.2,1],
@@ -101,9 +101,9 @@ function mount() {
   host.innerHTML = `<div class="r3d" aria-hidden="true">
     <img class="bg" src="/santa/3d/room-1600.webp${V}" srcset="/santa/3d/room-1000.webp${V} 1000w, /santa/3d/room-1600.webp${V} 1600w"
       sizes="(max-width:600px) 130vw, 720px" alt="" decoding="async" fetchpriority="high">
-    <button class="peek" type="button" aria-label="${(window.LANG === "en") ? "Snow Mansion outside the window" : "창밖의 성탄맨션"}">${PEEK_SVG}</button>
+    <button class="peek" type="button" aria-label="${(window.LANG === "en") ? "Midnight Mansion outside the window" : "창밖의 한밤맨션"}">${PEEK_SVG}</button>
     <div class="win">${flakes}<span class="ss"></span><span class="sl">🛷</span></div>
-    <button class="tag" type="button">${(window.LANG === "en") ? "🏢 Mansion" : "🏢 성탄맨션"}</button>
+    <button class="tag" type="button">${(window.LANG === "en") ? "🏢 Mansion" : "🏢 한밤맨션"}</button>
     <div class="hearth"></div>
     <div class="fire"><img src="/santa/3d/fire0.webp${V}" alt=""><img src="/santa/3d/fire1.webp${V}" alt=""><img src="/santa/3d/fire2.webp${V}" alt=""></div>
     ${glows}

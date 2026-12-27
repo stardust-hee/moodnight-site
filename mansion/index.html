@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ko" data-en-title="Christmas Mansion | Moodnight">
+<html lang="ko" data-en-title="Midnight Mansion | Moodnight">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>성탄맨션 · 친구들이 입주하는 온라인 롤링페이퍼 | 무드나잇</title>
-<meta name="description" content="눈 내리는 밤, 내 이름이 붙은 맨션 한 동. 링크를 받은 친구가 빈 집에 입주해 창문에 불을 켜고 말풍선 편지를 남기는 겨울밤 도트 롤링페이퍼 놀이, 성탄맨션.">
+<title>한밤맨션 · 친구들이 입주하는 온라인 롤링페이퍼 | 무드나잇</title>
+<meta name="description" content="눈 내리는 밤, 내 이름이 붙은 맨션 한 동. 링크를 받은 친구가 빈 집에 입주해 창문에 불을 켜고 말풍선 편지를 남기는 겨울밤 도트 롤링페이퍼 놀이, 한밤맨션.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="무드나잇">
-<meta property="og:title" content="성탄맨션">
+<meta property="og:title" content="한밤맨션">
 <meta property="og:description" content="빈 집에 입주해 창문을 꾸미고 불을 켜고, 집주인에게 말풍선 편지를 남겨요. 입주 못 해도 1층 벽보판엔 누구나 한마디. 로그인 없이 1분.">
 <meta property="og:image" content="https://www.moodnight.co.kr/mansion/og.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -65,6 +65,7 @@ button{cursor:pointer}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-mark{width:40px;height:40px;background:#2A2230;display:grid;place-items:center;box-shadow:0 -3px var(--edge),0 3px var(--edge),-3px 0 var(--edge),3px 0 var(--edge),inset 0 -4px 0 rgba(0,0,0,.3)}
 .brand-mark svg{image-rendering:pixelated}
+.season-sign{display:inline-block;font-family:var(--px);font-size:11px;line-height:1;letter-spacing:.06em;color:#3A2418;background:#F3D9A4;padding:4px 7px;margin-bottom:6px;box-shadow:0 -2px #7A4A2A,0 2px #7A4A2A,-2px 0 #7A4A2A,2px 0 #7A4A2A}
 .brand h1{font-family:var(--px14);font-weight:400;font-size:30px;line-height:1.1;margin:0;color:var(--candle);text-shadow:3px 3px 0 var(--ember-d)}
 .brand p{margin:2px 0 0;color:var(--snow-soft)}
 .pill{background:var(--night2);color:var(--candle);padding:4px 12px;box-shadow:0 -3px var(--amber-d),0 3px var(--amber-d),-3px 0 var(--amber-d),3px 0 var(--amber-d)}
@@ -229,7 +230,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <header class="top">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="5" y="3" width="14" height="19" fill="#4A3A3C"/><rect x="4" y="2" width="16" height="2" fill="#EEF3F8"/><rect x="7" y="6" width="4" height="3" fill="#FFA347"/><rect x="13" y="6" width="4" height="3" fill="#2A3B4E"/><rect x="7" y="11" width="4" height="3" fill="#FFD27A"/><rect x="13" y="11" width="4" height="3" fill="#FF8F7A"/><rect x="10" y="17" width="4" height="5" fill="#FFD27A"/></svg></div>
-      <div><h1 id="title" data-en="Christmas Mansion">성탄맨션</h1><p data-en="Friends move into empty units, light up the windows and leave you letters">친구가 빈 집에 입주해 창문에 불을 켜고 편지를 남기는 겨울밤 맨션</p></div>
+      <div><span class="season-sign" id="seasonSign" aria-label="시즌">성탄</span><h1 id="title" data-en="Midnight Mansion">한밤맨션</h1><p data-en="Friends move into empty units, light up the windows and leave you letters">친구가 빈 집에 입주해 창문에 불을 켜고 편지를 남기는 겨울밤 맨션</p></div>
     </div>
     <span class="pill" id="viewPill" data-en="Loading">불러오는 중</span>
   </header>
@@ -240,7 +241,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
         <canvas id="cv" width="480" height="264" role="img" aria-label="눈 내리는 밤, 창문마다 불이 켜진 작은 맨션" data-en-label="A small mansion on a snowy night, with lit windows"></canvas>
         <button class="pan l" type="button" aria-label="앞으로 돌아오기">‹</button><button class="pan r" type="button" aria-label="옆 동네 보기">›</button>
         <div class="hits" id="hits"></div>
-        <span class="plaque" data-en="MANSION">성탄맨션</span><span class="shopsign" data-en="GIFT SHOP">산타의 선물가게</span><span class="shoptip" data-en="Tap to enter">눌러서 들어가기</span><span class="factsign" data-en="SOCK FACTORY">루돌프네 양말공장</span><span class="boardtag" id="boardTag" data-en="Notes">벽보</span><span class="b1sign" data-en="B1 SMASH">B1 박살방</span><span class="campsign" data-en="CAMP →">캠핑장 →</span>
+        <span class="plaque" data-en="MANSION">한밤맨션</span><span class="shopsign" data-en="GIFT SHOP">산타의 선물가게</span><span class="shoptip" data-en="Tap to enter">눌러서 들어가기</span><span class="factsign" data-en="SOCK FACTORY">루돌프네 양말공장</span><span class="boardtag" id="boardTag" data-en="Notes">벽보</span><span class="b1sign" data-en="B1 SMASH">B1 박살방</span><span class="campsign" data-en="CAMP →">캠핑장 →</span>
         <span class="nsign mart" data-en="Mugunghwa Mart">무궁화마트</span><span class="nsign shoe" data-en="Snowman Shoes">눈사람 신발가게</span>
         <span class="hint-chip" id="hintChip" data-en="Loading…">불러오는 중…</span>
         <div class="stamp" id="stamp" hidden><b id="stampText"></b></div>
@@ -258,8 +259,8 @@ a.btn{display:block;text-align:center;text-decoration:none}
 </div>
 
 <section class="mn-guide" lang="ko" aria-labelledby="mnGuideTitle">
-  <h2 id="mnGuideTitle">성탄맨션, 이렇게 놀아요</h2>
-  <p>성탄맨션은 링크 하나로 열리는 12채짜리 작은 맨션이에요. 맨션 주인이 링크를 뿌리면 친구들이 빈 집을 하나씩 골라 입주하고, 창문에 불을 켜 두고 짧은 편지를 남겨요. 롤링페이퍼를 건물 한 채로 바꿔 놓은 놀이라고 보면 돼요.</p>
+  <h2 id="mnGuideTitle">한밤맨션, 이렇게 놀아요</h2>
+  <p>한밤맨션은 링크 하나로 열리는 12채짜리 작은 맨션이에요. 맨션 주인이 링크를 뿌리면 친구들이 빈 집을 하나씩 골라 입주하고, 창문에 불을 켜 두고 짧은 편지를 남겨요. 롤링페이퍼를 건물 한 채로 바꿔 놓은 놀이라고 보면 돼요.</p>
   <details class="gfold" id="gfold"><summary>안내 전체 보기</summary>
 
   <h3>왜 만들었냐면요</h3>
@@ -337,10 +338,10 @@ details.resbox>summary:focus-visible{outline:3px dashed var(--candle);outline-of
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
-<script src="/lang.js?v=1"></script>
-<script src="/mansion/room.js?v=2"></script>
-<script src="/login-nav.js?v=3"></script>
-<script src="/mansion/app.js?v=19"></script>
+<script src="/lang.js?v=2"></script>
+<script src="/mansion/room.js?v=3"></script>
+<script src="/login-nav.js?v=4"></script>
+<script src="/mansion/app.js?v=20"></script>
 <script src="/door.js"></script>
 <script src="/music/player.js?v=7" defer></script>
 <script src="/track.js?v=2" defer></script>

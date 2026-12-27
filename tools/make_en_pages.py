@@ -9,8 +9,8 @@ PAGES = {
   "santa": dict(title="Santa's Gift Shop | Guess who sent your gift", desc="Friends leave you secret virtual gifts with a message and 3 clues. On Christmas you open them and guess who sent each one. Free, no sign-up for friends.",
                 og_title="Guess who? Leave me a secret gift", og_desc="Hide your name, leave a virtual gift with a message and clues. I'll guess who sent it on Christmas! Free, 1 minute, no sign-up.",
                 img="https://www.moodnight.co.kr/santa/og-en.png?v=1", canon="https://www.moodnight.co.kr/santa/en"),
-  "mansion": dict(title="Christmas Mansion | Moodnight", desc="A 12-unit pixel mansion with your name on it. Friends move into empty units, decorate their windows, light them up and leave you letters.",
-                og_title="Light up my Christmas Mansion!", og_desc="Move into an empty unit, decorate your window and turn on the light. Leave the owner a letter, or a note on the board. Free, no sign-up.",
+  "mansion": dict(title="Midnight Mansion | Moodnight", desc="A 12-unit pixel mansion with your name on it. Friends move into empty units, decorate their windows, light them up and leave you letters.",
+                og_title="Light up my Midnight Mansion!", og_desc="Move into an empty unit, decorate your window and turn on the light. Leave the owner a letter, or a note on the board. Free, no sign-up.",
                 img="https://www.moodnight.co.kr/mansion/og-en.png?v=1", canon="https://www.moodnight.co.kr/mansion/en"),
 }
 def sub(s, pat, rep):

@@ -1,5 +1,5 @@
 /*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
-/* 성탄맨션 — 실제 서비스
+/* 한밤맨션 — 실제 서비스
  * /mansion/        맨션 주인 (로그인, 만들기, 관리)
  * /mansion/r/코드  친구 (로그인 없이 입주, 벽보)
  * 그림 그리는 코드는 체험판(/mansion/demo/)과 같아요. 데이터만 서버(Supabase)에서 가져와요. */
@@ -16,7 +16,9 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, REDUCE = 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const EN = window.LANG === 'en', L = window.L || ((k) => k);
 const POSS = n => /s$/i.test(n) ? `${n}'` : `${n}'s`;
-const MN = n => L(`${n}의 성탄맨션`, `${POSS(n)} Christmas Mansion`);
+/* 한밤맨션은 이름이 그대로고, 시즌 간판만 바뀌어요. 새해에는 { ko: '새해', en: 'New Year' } 로 바꿔요 */
+const SEASON = { ko: '성탄', en: 'Christmas' };
+const MN = n => L(`${n}의 한밤맨션`, `${POSS(n)} Midnight Mansion`);
 const nameOk = n => EN ? n.length >= 2 && n.length <= 12 : n.length >= 2 && n.length <= 3;
 const cleanName = v => EN ? v.trim().replace(/\s+/g, ' ') : v.replace(/\s/g, '');
 const ERR_EN = { rate_limit: "Too many requests right now. Please try again later.", not_found: "We couldn't find that.", nick: 'Please choose a different nickname.', banned: "The owner has blocked you from this mansion.", dup: "You've already moved in. One home per device (a different device or browser counts as a new one).", taken: 'Someone just took that unit. Pick another one.', full: 'The mansion is full. Leave a note on the board instead!', text: 'Please write something.', limit: 'You can post up to 5 notes.', login: 'Please log in first.', auth: "Only residents (or the owner) can do that.", self: "You can't give a gift to your own home.", have: 'That home already has this gift.', room: "That isn't allowed in a room." };
@@ -317,8 +319,9 @@ function render() {
   spot(0, 8, 240, 42, L('연등 따라 무드나잇 산사 가기', 'Follow the lanterns to Moodnight Temple'), openSansa);
   spot(64, 203, 32, 23, L('지하 박살방 내려가기', 'Go down to the Smash Room'), openSmash); spot(196, 226, 44, 36, L('숲속 캠핑장 가는 길', 'Path to the forest camp'), openCamp);
   if (live) spot(138, 205, 38, 21, L(`벽보 보기, ${S.notes.length}장`, `Notice board, ${S.notes.length} notes`), () => openBoard());
-  $('#title').textContent = live ? MN(S.name) : L('성탄맨션', 'Christmas Mansion');
-  document.title = live ? `${MN(S.name)} | ${L('무드나잇', 'Moodnight')}` : L('성탄맨션 | 무드나잇', 'Christmas Mansion | Moodnight');
+  if ($('#seasonSign')) $('#seasonSign').textContent = L(SEASON.ko, SEASON.en);
+  $('#title').textContent = live ? MN(S.name) : L('한밤맨션', 'Midnight Mansion');
+  document.title = live ? `${MN(S.name)} | ${L('무드나잇', 'Moodnight')}` : L('한밤맨션 | 무드나잇', 'Midnight Mansion | Moodnight');
   const n = order().length;
   $('#hintChip').textContent = !live ? L('내 맨션을 만들면 친구들이 빈 집에 입주해요', 'Build your mansion and friends move in') : n ? L('불 켜진 창문을 누르면 그 집에 들어가 볼 수 있어요', 'Tap a lit window to peek inside') : (S.owner ? L('아직 빈 맨션이에요. 친구들에게 링크를 보내 보세요', 'Still empty. Send your link to friends!') : L('첫 번째 입주자가 되어 주세요', 'Be the first to move in'));
   $('#ctas').hidden = !live;
@@ -629,10 +632,10 @@ async function saveImage() {
     if (line) { g.fillStyle = line; g.fillRect(lx - 3, ly - 3, tw + 6, h + 6); } g.fillStyle = bg; g.fillRect(lx, ly, tw, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, lx + tw / 2, ly + h / 2 + 1); };
   tag(L('산타의 선물가게', "Santa's Gift Shop"), FX + FW * .116, FY + FH * .692 * 264 / SH, '#C8553D', '#FFF4DE', '#FFD27A', EN ? 16 : 19);
   tag(L('루돌프네 양말공장', 'Sock Factory'), FX + FW * .881, FY + FH * .692 * 264 / SH, '#5A3A2A', '#FFF4DE', '#C8423A', EN ? 16 : 19);
-  tag(L('성탄맨션', 'Xmas Mansion'), FX + FW * .5, FY + FH * .79 * 264 / SH, '#F3D9A4', '#3A2418', '#7A4A2A', EN ? 16 : 18);
+  tag(L('한밤맨션', 'Midnight Mansion'), FX + FW * .5, FY + FH * .79 * 264 / SH, '#F3D9A4', '#3A2418', '#7A4A2A', EN ? 16 : 18);
   // 글자
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  const ttl = name ? MN(name) : L('성탄맨션', 'Christmas Mansion');
+  const ttl = name ? MN(name) : L('한밤맨션', 'Midnight Mansion');
   g.font = '56px Galmuri14'; if (g.measureText(ttl).width > W - 80) g.font = '44px Galmuri14';
   g.fillStyle = '#7A2E26'; g.fillText(ttl, W / 2 + 4, 78 + 4);
   g.fillStyle = '#FFD27A'; g.fillText(ttl, W / 2, 78);
@@ -654,11 +657,11 @@ async function saveImage() {
     ${canFile ? `<button class="btn wide" id="cardShare">${L('인스타·카톡으로 공유하기', 'Share to Instagram & more')}</button>` : ''}
     <a class="btn ${canFile ? 'ghost ' : ''}wide" id="cardSave" href="${url}" download="moodnight-mansion.png">${L('이미지 저장하기', 'Save image')}</a>
     <p class="hint">${L(`편지 내용은 이미지에 들어가지 않아요. 휴대폰에서 저장이 안 되면 이미지를 꾹 눌러 저장해 주세요. 인스타 스토리에는 링크 스티커로 <b>${link}</b>를 붙여 주세요.`, `Letters are never in the image. If saving doesn't work on your phone, press and hold the image. On Instagram Stories, add <b>${link}</b> as a link sticker.`)}</p>`);
-  if ($('#cardShare')) $('#cardShare').onclick = () => { window.mnTrack && mnTrack('share', 'card_native'); navigator.share({ files: [file], text: `${left ? L(`내 성탄맨션에 빈 집이 ${left}채 남았어. 하나 골라서 불 켜 줘!`, `My Christmas Mansion has ${left} empty units. Pick one and turn on the light!`) : L('내 성탄맨션이 꽉 찼어!', 'My Christmas Mansion is full!')}\n${location.protocol}//${link}` }).catch(() => {}); };
+  if ($('#cardShare')) $('#cardShare').onclick = () => { window.mnTrack && mnTrack('share', 'card_native'); navigator.share({ files: [file], text: `${left ? L(`내 한밤맨션에 빈 집이 ${left}채 남았어. 하나 골라서 불 켜 줘!`, `My Midnight Mansion has ${left} empty units. Pick one and turn on the light!`) : L('내 한밤맨션이 꽉 찼어!', 'My Midnight Mansion is full!')}\n${location.protocol}//${link}` }).catch(() => {}); };
 }
 
 /* ── 공유 ── */
-const shareText = () => { const n = 12 - order().length; return n ? L(`${S.name}의 성탄맨션에 빈 집이 ${n}개 남았어. 하나 골라서 불 좀 켜 줘!`, `${MN(S.name)} has ${n} empty unit${n === 1 ? '' : 's'}. Move in and turn on a light!`) : L(`${S.name}의 성탄맨션이 꽉 찼어! 벽보에 한마디 남겨 줘`, `${MN(S.name)} is full! Leave a note on the board`); };
+const shareText = () => { const n = 12 - order().length; return n ? L(`${S.name}의 한밤맨션에 빈 집이 ${n}개 남았어. 하나 골라서 불 좀 켜 줘!`, `${MN(S.name)} has ${n} empty unit${n === 1 ? '' : 's'}. Move in and turn on a light!`) : L(`${S.name}의 한밤맨션이 꽉 찼어! 벽보에 한마디 남겨 줘`, `${MN(S.name)} is full! Leave a note on the board`); };
 async function copyLink() {
   window.mnTrack && mnTrack("share", "copy");
   try { await navigator.clipboard.writeText(`${shareText()}\n${shareUrl()}`); toast(L('링크를 복사했어요', 'Link copied')); }
@@ -670,7 +673,7 @@ function kakaoShare() {
   try {
     Kakao.Share.sendDefault({
       objectType: 'feed',
-      content: { title: n ? `${S.name}의 성탄맨션에 빈 집이 ${n}개 남았어요` : `${S.name}의 성탄맨션이 꽉 찼어요`, description: n ? '하나 골라서 입주하고 창문에 불을 켜 주세요' : '들어오지 못한 친구는 벽보에 한마디 남겨요',
+      content: { title: n ? `${S.name}의 한밤맨션에 빈 집이 ${n}개 남았어요` : `${S.name}의 한밤맨션이 꽉 찼어요`, description: n ? '하나 골라서 입주하고 창문에 불을 켜 주세요' : '들어오지 못한 친구는 벽보에 한마디 남겨요',
         imageUrl: 'https://www.moodnight.co.kr/mansion/og.png?v=2', imageWidth: 1200, imageHeight: 630, link: { mobileWebUrl: url, webUrl: url } },
       buttons: [{ title: n ? '입주하러 가기' : '벽보 붙이러 가기', link: { mobileWebUrl: url, webUrl: url } }]
     });
@@ -680,7 +683,7 @@ function kakaoShare() {
 /* ── 로그인과 맨션 만들기 ── */
 function renderLogin() {
   $('#viewPill').textContent = L('내 맨션 만들기', 'Build a mansion');
-  panel(`<div class="who"><b>${L('내 성탄맨션 만들기', 'Build your Christmas Mansion')}</b></div>
+  panel(`<div class="who"><b>${L('내 한밤맨션 만들기', 'Build your Midnight Mansion')}</b></div>
     <p class="sub">${L('눈 내리는 밤, 내 이름이 붙은 12집짜리 맨션 한 동이 생겨요.', 'On a snowy night, you get a 12-unit mansion with your name on it.')}</p>${HOW_HOST}
     ${EN ? '<button class="btn wide" id="loginGoogle">Continue with Google</button><button class="btn ghost wide" id="loginKakao">Continue with Kakao</button>' : '<button class="btn wide kakao" id="loginKakao">카카오로 시작하기</button><button class="btn ghost wide" id="loginGoogle">구글로 시작하기</button>'}
     <p class="fine">${L('맨션을 만드는 사람만 로그인해요. 로그인하면 <a href="/terms">이용약관</a>과 <a href="/privacy">개인정보처리방침</a>에 동의하는 것으로 봐요. 만 14세 이상만 만들 수 있어요.', "Only the mansion owner logs in. Friends don't need an account. By logging in you agree to our <a href=\"/terms.html\">Terms</a> and <a href=\"/privacy.html\">Privacy Policy</a> (in Korean). You must be 14 or older.")}</p>`);
@@ -695,7 +698,7 @@ function renderCreate() {
   const guess = nameOk(raw2) ? raw2 : '';
   $('#viewPill').textContent = L('내 맨션 만들기', 'Build a mansion');
   panel(`<div class="who"><b>${L('맨션 이름 정하기', 'Name your mansion')}</b></div>
-    <p class="sub">${L('친구들이 링크를 열면 "○○의 성탄맨션"으로 보여요. 친구들이 부르는 이름이나 별명을 2~3글자로 써 주세요.', `Friends will see "___'s Christmas Mansion". Use the name or nickname your friends call you (2–12 characters).`)}</p>
+    <p class="sub">${L('친구들이 링크를 열면 "○○의 한밤맨션"으로 보여요. 친구들이 부르는 이름이나 별명을 2~3글자로 써 주세요.', `Friends will see "___'s Midnight Mansion". Use the name or nickname your friends call you (2–12 characters).`)}</p>
     <div class="field"><input type="text" id="mName" maxlength="${EN ? 12 : 3}" value="${esc(guess)}" placeholder="${L('예: 하린', 'e.g. Emily')}"></div>
     <p class="err" id="mErr"></p>
     <button class="btn wide" id="mGo">${L('맨션 짓기', 'Build my mansion')}</button>

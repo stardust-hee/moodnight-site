@@ -1,4 +1,4 @@
-/* 산타의 선물가게 — 성탄맨션과 같은 32bit 도트 스타일 (index.html 기본 스타일 위에 덮어써요)
+/* 산타의 선물가게 — 한밤맨션과 같은 32bit 도트 스타일 (index.html 기본 스타일 위에 덮어써요)
    어두운 겨울밤 바탕, 갈무리 글꼴, 계단식(각진) 테두리와 딱 떨어지는 그림자 */
 @font-face{font-family:"Galmuri11";src:url(/mansion/fonts/Galmuri11.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Galmuri11";font-weight:700;src:url(/mansion/fonts/Galmuri11-Bold.woff2) format("woff2");font-display:swap}

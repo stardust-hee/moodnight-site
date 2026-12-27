@@ -1,5 +1,5 @@
 /*! © 2026 무드나잇 (moodnight.co.kr). All rights reserved. 무단 복제·배포·재사용 금지. */
-/* 무드나잇 상단 로그인 버튼: 성탄맨션·산타의 선물가게 맨 위 줄에 로그인(또는 이름)을 보여줘요.
+/* 무드나잇 상단 로그인 버튼: 한밤맨션·산타의 선물가게 맨 위 줄에 로그인(또는 이름)을 보여줘요.
  * 로그인하면 내 선물가게·내 맨션으로 가거나 로그아웃할 수 있어요. 로그인 정보는 두 서비스가 함께 써요. */
 (function () {
   const light = !window.supabase;   // 로그인 라이브러리가 없는 페이지는 가벼운 모드(상단 작은 띠 + 링크)로 보여요
@@ -47,8 +47,8 @@
       if (!session) {
         btn.textContent = T("로그인", "Log in");
         if (light) {
-          pop.innerHTML = `<p>${T("로그인은 성탄맨션이나 산타의 선물가게에서 할 수 있어요.", "You can log in from the Mansion or Santa's Gift Shop.")}</p>
-            <button type="button" id="mnM">${T("성탄맨션에서 로그인", "Log in at the Mansion")}</button><button type="button" class="o" id="mnS">${T("선물가게에서 로그인", "Log in at the Gift Shop")}</button>`;
+          pop.innerHTML = `<p>${T("로그인은 한밤맨션이나 산타의 선물가게에서 할 수 있어요.", "You can log in from the Mansion or Santa's Gift Shop.")}</p>
+            <button type="button" id="mnM">${T("한밤맨션에서 로그인", "Log in at the Mansion")}</button><button type="button" class="o" id="mnS">${T("선물가게에서 로그인", "Log in at the Gift Shop")}</button>`;
           pop.querySelector("#mnM").onclick = () => { location.href = "/mansion/"; };
           pop.querySelector("#mnS").onclick = () => { location.href = "/santa/"; };
           return;
