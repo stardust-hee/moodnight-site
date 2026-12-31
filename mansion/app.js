@@ -17,7 +17,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const EN = window.LANG === 'en', L = window.L || ((k) => k);
 const POSS = n => /s$/i.test(n) ? `${n}'` : `${n}'s`;
 /* 한밤맨션은 이름이 그대로고, 시즌 간판만 바뀌어요. 새해에는 { ko: '새해', en: 'New Year' } 로 바꿔요 */
-const SEASON = { ko: '성탄', en: 'Christmas' };
+const SEASON = { ko: '새해', en: 'New Year' };
 const MN = n => L(`${n}의 한밤맨션`, `${POSS(n)} Midnight Mansion`);
 const nameOk = n => EN ? n.length >= 2 && n.length <= 12 : n.length >= 2 && n.length <= 3;
 const cleanName = v => EN ? v.trim().replace(/\s+/g, ' ') : v.replace(/\s/g, '');
